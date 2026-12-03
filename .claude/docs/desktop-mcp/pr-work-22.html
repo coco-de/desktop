@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>#22 작업내역 — 기본 MCP에 law-mcp(법제처 법령 조회) 추가</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #1f2328; --bg: #fff; --line: #d1d9e0; --code: #f6f8fa; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e6edf3; --bg: #0d1117; --line: #3d444d; --code: #151b23; }
+    }
+    body { margin: 0; color: var(--fg); background: var(--bg); font: 16px/1.65 system-ui, sans-serif; }
+    main { max-width: 76ch; margin: auto; padding: 24px 16px; }
+    h2 { margin-top: 32px; border-bottom: 1px solid var(--line); }
+    code { background: var(--code); padding: 2px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+    li { margin: 8px 0; }
+    table { border-collapse: collapse; display: block; overflow-x: auto; }
+    th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+  </style>
+</head>
+<body><main>
+  <h1>기본 MCP에 law-mcp(법제처 법령 조회) 추가</h1>
+  <p>이슈 #22 · <code>feat/22-law-mcp-default</code> → <code>main</code></p>
+
+  <h2>무엇을 바꿨나</h2>
+  <p>OpenCode·Claude Code 기본 MCP(6.6단계)에 <code>law-mcp</code>(<code>https://www.law.go.kr/lawmcp</code>, 법제처 공개 읽기 전용 서버)를 더해 <strong>10개 → 11개</strong>로 늘렸습니다. 세 OS 스크립트가 같은 정의를 두 클라이언트 형식으로 변환해 등록합니다. 구현 커밋 <code>13a8877</code> · 12개 파일, 63줄 추가·45줄 삭제(아이콘 3개 포함).</p>
+  <ul>
+    <li><code>macos/mac-setup.sh</code> · <code>linux/linux-setup.sh</code> · <code>windows/win-setup.ps1</code>: 기본 MCP 정의에 <code>{"type":"http","url":…}</code> 한 줄, «기본 MCP 10개» 문구 6곳·이름 나열 주석·설치 검증 출력의 이름 목록 갱신. 인증이 없어 토큰 주입 단계는 없습니다.</li>
+    <li><code>macos|linux|windows/README.md</code> · <code>README.md</code>: 기술 스택 칸, 설치 요약 행, 기본 MCP 표(제목·행), 갱신 문단의 «10개» 문구.</li>
+    <li><code>*/assets/icons/law.png</code>: 법제처(국가법령정보센터) 사이트가 쓰는 파비콘.</li>
+    <li><code>tests/test_default_mcp.py</code> · <code>tests/default-mcp.Tests.ps1</code>: 기대 목록 11개, 그리고 <code>law-mcp</code>가 두 클라이언트에 헤더·토큰 없이 주소만으로 저장되는지 단언.</li>
+  </ul>
+
+  <h2>왜 이렇게 했나</h2>
+  <ul>
+    <li><strong>왜 기본 MCP인가.</strong> cocode-skills의 <code>cc-security:legal-lookup</code> 스킬이 «법률 검토 필요» 자리에 조문 원문·시행일·벌칙을 붙이는 데 이 서버를 씁니다. 서버가 없으면 스킬은 조회를 건너뛰고 «근거를 못 붙였다»고만 적으므로, 새 장비에서 조용히 근거 없이 넘어갑니다. 지금의 안내(<code>claude mcp add</code> 한 줄)는 Claude Code만 다루고 OpenCode 사용자는 빠집니다.</li>
+    <li><strong>왜 기존 항목과 같은 모양인가.</strong> 인증이 없는 원격 서버라 <code>figma</code>·<code>mobbin</code>과 같은 <code>http</code> 항목이면 충분합니다. 새 헬퍼·분기를 만들지 않아 «세 플랫폼 정의가 같다»는 기존 회귀 검사가 그대로 이 항목도 지킵니다.</li>
+    <li><strong>이름은 <code>law-mcp</code>.</strong> 스킬이 <code>/mcp</code>에서 <code>law-mcp</code>를 확인하라고 안내하고, 서버도 자기 이름을 <code>law-mcp</code>로 알립니다.</li>
+    <li><strong>기술 스택 칸은 이름만.</strong> 사이트의 공식 아이콘이 16px 하나뿐이라(<code>favicon.ico</code> 1개, 더 큰 공식 자산을 찾지 못함) 36px 칸에서는 뭉개집니다. 20px MCP 표에서만 쓰고, 기술 스택 칸은 기존 선례(MesloLGS NF)처럼 텍스트로 두었습니다.</li>
+  </ul>
+
+  <h2>리뷰 가이드 — 여기부터 보세요</h2>
+  <ol>
+    <li><code>macos/mac-setup.sh</code>의 6.6단계 <code>MCP_DEFAULTS</code> JSON(한 줄 추가)과 변환 코드가 그대로인지. 세 스크립트의 같은 위치가 같은 한 줄인지(<code>test_three_platform_definitions_match…</code>가 검사).</li>
+    <li><code>tests/test_default_mcp.py</code>의 <code>law-mcp</code> 단언 두 줄 — 두 클라이언트에 <code>headers</code>·<code>oauth</code> 없이 저장되는지.</li>
+    <li>README 표의 <code>law-mcp</code> 행 마지막 칸 — 질문이 외부(법제처) 서버로 나간다는 경고 문구가 비개발자에게 충분한지.</li>
+  </ol>
+
+  <h2>로컬 검증 결과</h2>
+  <table>
+    <tr><th>검사</th><th>결과</th></tr>
+    <tr><td><code>python3 -m unittest discover -s tests</code></td><td>37개 중 35개 통과, 1개 실패(<code>test_ego_lite_install … reports_install_command_and_each_agent_separately</code>), 1개 건너뜀(OpenCode CLI 미설치). 실패 1건은 <strong><code>origin/main</code>을 따로 풀어 같은 명령으로 돌려도 똑같이 실패</strong>함을 확인했습니다 — 시험한 맥에 ego lite가 설치돼 있어 생기는 환경 의존 실패로 보이며 이번 변경과 무관합니다.</td></tr>
+    <tr><td><code>bash -n</code> macOS·Linux 스크립트</td><td>통과</td></tr>
+    <tr><td><code>shellcheck -S warning</code></td><td>두 스크립트 모두 <code>main</code>과 경고 목록 동일(새 경고 없음)</td></tr>
+    <tr><td>PowerShell 7.7.0 (공식 macOS arm64 빌드, SHA256 일치 확인)</td><td><code>win-setup.ps1</code> <code>PARSE OK</code>, <code>tests/default-mcp.Tests.ps1</code> 통과(<code>MCP 11개</code>). 같은 시험이 <code>main</code>에서는 <code>MCP 10개</code>로 통과해 시험 자체가 유효함을 확인했습니다.</td></tr>
+    <tr><td>인코딩</td><td>Windows 스크립트 BOM·CRLF 유지(줄 수 +2만큼만 증가), macOS·Linux는 CRLF·BOM 없음</td></tr>
+    <tr><td>서버 응답 확인</td><td><code>initialize</code> 인사만 보내 <code>HTTP 200</code> · JSON-RPC 응답 · <code>serverInfo.name = law-mcp</code> · 인증 없음 확인 (<code>http</code> 방식이 맞음)</td></tr>
+  </table>
+
+  <h2>범위 밖 · 확인하지 못한 것</h2>
+  <ul>
+    <li><strong>전체 설치는 실행하지 않았습니다.</strong> 6.6단계 블록만 임시 홈에서 실행하는 기존 회귀 검사로 확인했습니다. 실제 Claude Code·OpenCode가 <code>law-mcp</code>에 붙어 도구 24개를 불러오는 것까지는 이 PR에서 확인하지 않았습니다(서버가 인사에 응답하는 것까지만).</li>
+    <li><strong>OpenCode의 컨텍스트 부담은 측정하지 않았습니다.</strong> 스킬 저장소는 «자동 등록하면 모든 세션에 도구 24개가 실린다»는 이유로 플러그인 <code>.mcp.json</code> 자동 등록을 뺐습니다. Claude Code는 MCP 도구를 이름만 먼저 싣는 방식이라 부담이 작지만, OpenCode에서는 확인하지 못했습니다. 문제가 확인되면 기본 목록에서 빼고 README 안내로 돌리면 됩니다(이 PR을 되돌리는 것으로 충분).</li>
+    <li><strong>데이터가 나가는 곳.</strong> 질의는 법제처 서버로 전송됩니다. 그래서 스킬은 쟁점을 일반화해서만 묻도록 정해 두었고, README 표에도 같은 경고를 적었습니다. 이 서버는 공공기관 공식 서비스지만 코드를 감사한 것은 아닙니다.</li>
+    <li><strong>아이콘 해상도.</strong> 저장소 규칙(128px 이상)을 채우지 못했습니다. 공식 아이콘이 16px뿐이고, 임의로 키우거나 새로 그리지 않았습니다.</li>
+    <li>고시·법령해석례·헌재결정을 조회하는 <code>korean-law-mcp</code>(개인 운영 오픈소스, 법제처 Open API 인증키 필요)는 넣지 않습니다.</li>
+    <li><code>cc-security:legal-lookup</code> 스킬의 «직접 켜는 도구» 문단은 이 PR이 머지된 뒤 cocode-skills 저장소에서 따로 고칩니다.</li>
+  </ul>
+</main></body>
+</html>
