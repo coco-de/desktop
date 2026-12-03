@@ -11,7 +11,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = {"cob", "dart", "figma", "marionette", "atlassian", "mobbin", "slack", "zenhub", "chrome-devtools", "playwright"}
+NAMES = {"cob", "dart", "figma", "marionette", "atlassian", "mobbin", "slack", "zenhub", "law-mcp", "chrome-devtools", "playwright"}
 SCRIPTS = [ROOT / "macos/mac-setup.sh", ROOT / "linux/linux-setup.sh"]
 WINDOWS = ROOT / "windows/win-setup.ps1"
 IMAGE = "ghcr.io/sooperset/mcp-atlassian:latest"
@@ -31,7 +31,7 @@ class DefaultMcpTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return home / ".claude.json", home / "별도 config/opencode/opencode.json"
 
-    def test_fresh_install_all_ten_and_client_specific_formats(self):
+    def test_fresh_install_all_eleven_and_client_specific_formats(self):
         for script in SCRIPTS:
             with self.subTest(script=script), tempfile.TemporaryDirectory() as tmp:
                 paths = self.run_step(script, Path(tmp))
@@ -44,6 +44,9 @@ class DefaultMcpTests(unittest.TestCase):
                 self.assertEqual(opencode["mcp"]["zenhub"]["headers"]["Authorization"], "{env:ZENHUB_API_TOKEN}")
                 self.assertFalse(opencode["mcp"]["zenhub"]["oauth"])
                 self.assertEqual(opencode["mcp"]["dart"]["command"], ["dart", "mcp-server"])
+                # law-mcp 는 인증이 없는 원격 서버다 — 토큰·헤더·OAuth 설정 없이 주소만 저장한다.
+                self.assertEqual(claude["mcpServers"]["law-mcp"], {"type": "http", "url": "https://www.law.go.kr/lawmcp"})
+                self.assertEqual(opencode["mcp"]["law-mcp"], {"type": "remote", "url": "https://www.law.go.kr/lawmcp", "enabled": True})
                 self.assertIn("cob:cob_mcp", opencode["mcp"]["cob"]["command"])
                 browser_args = ["-y", "chrome-devtools-mcp@latest"]
                 if script == SCRIPTS[0]:

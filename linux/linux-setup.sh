@@ -54,7 +54,7 @@
 #   6.   Node.js (nvm)
 #   6.1. codex 재시도 (2.6단계는 Node.js 이전이라 그때 건너뛴 경우)
 #   6.5. Claude Code 상태줄 (ccstatusline)
-#   6.6. OpenCode CLI + 두 도구의 기본 MCP 10개 직접 등록 (기존 설정 병합)
+#   6.6. OpenCode CLI + 두 도구의 기본 MCP 11개 직접 등록 (기존 설정 병합)
 #   6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI 설치 + 사용 통계 끄기
 #        (npm, 6단계 Node 이후 · 레포 연결 `trail init` 은 사람이 레포별로 선택해 실행)
 #   7.   oh-my-zsh + powerlevel10k
@@ -127,7 +127,7 @@ usage() {
 
   (옵션 없음)    co:code 팀 표준 개발환경 전체 설치 (0~10단계)
                  필요한 저장소·도구는 스크립트가 알아서 등록·설치합니다.
-                 OpenCode·Claude Code에 기본 MCP 10개를 함께 등록합니다(6.6단계).
+                 OpenCode·Claude Code에 기본 MCP 11개를 함께 등록합니다(6.6단계).
   --env-only     1Password(op)에서 팀 공용 토큰(ZENHUB_API_TOKEN·JIRA_API_TOKEN·
                  SLANG_GPT_API_KEY·DCM_EMAIL·DCM_CI_KEY·SLACK_TEAM_ID·
                  SLACK_BOT_TOKEN·TYPESAFE_API_KEY·OPENAI_API_KEY·COCODE_ASC_*·
@@ -1374,7 +1374,7 @@ fi
 
 # ------------------------------------------------------------
 # 2.5. Claude Code Figma 보조 플러그인
-#   디자인 작업용 스킬을 설치한다. 기본 MCP 10개는 런타임 설치가 끝난 6.6단계에서
+#   디자인 작업용 스킬을 설치한다. 기본 MCP 11개는 런타임 설치가 끝난 6.6단계에서
 #   OpenCode·Claude Code에 직접 등록하므로 사설 플러그인 설치 여부에 의존하지 않는다.
 # ------------------------------------------------------------
 log "2.5. Claude Code Figma 보조 플러그인 설치 (기본 MCP 등록은 6.6단계)"
@@ -2256,14 +2256,15 @@ fi
 
 # ------------------------------------------------------------
 # 6.6. OpenCode CLI + OpenCode·Claude Code 기본 MCP
-#   기본 10개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
-#              chrome-devtools, playwright
+#   기본 11개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
+#              law-mcp, chrome-devtools, playwright
 #   로컬 실행 파일은 4단계(Dart)·6단계(Node)에서 준비한다. Figma·Mobbin은 OAuth,
 #   Atlassian·Slack·ZenHub는 8.5~8.9단계에서 주입하는 팀 공용 토큰으로 인증한다.
+#   law-mcp(법제처 법령 조회)는 인증이 없는 읽기 전용 서버라 준비할 것이 없다.
 #   두 클라이언트의 설정을 백업 후 병합한다. 토큰 값 대신 각 클라이언트의 환경변수
 #   참조 문법을 저장하며, 등록 확인과 실제 연결·인증 확인은 구분한다.
 # ------------------------------------------------------------
-log "6.6. OpenCode CLI 설치 + 기본 MCP 10개 등록 (OpenCode·Claude Code)"
+log "6.6. OpenCode CLI 설치 + 기본 MCP 11개 등록 (OpenCode·Claude Code)"
 if have opencode; then
   ok "opencode 이미 설치됨"
 elif have npm; then
@@ -2284,6 +2285,7 @@ if have jq; then
   "mobbin": {"type":"http","url":"https://api.mobbin.com/mcp"},
   "slack": {"type":"stdio","command":"npx","args":["-y","@modelcontextprotocol/server-slack"],"env":{"SLACK_TEAM_ID":"${SLACK_TEAM_ID}","SLACK_BOT_TOKEN":"${SLACK_BOT_TOKEN}"}},
   "zenhub": {"type":"http","url":"https://api.zenhub.com/mcp","headers":{"Authorization":"${ZENHUB_API_TOKEN}","X-zh-workspace":"69ae742925c359000f5acf14"}},
+  "law-mcp": {"type":"http","url":"https://www.law.go.kr/lawmcp"},
   "chrome-devtools": {"type":"stdio","command":"npx","args":["-y","chrome-devtools-mcp@latest"]},
   "playwright": {"type":"stdio","command":"npx","args":["-y","@playwright/mcp@latest","--browser","chrome"]}
 }
@@ -2326,7 +2328,7 @@ MCP_JSON
         then del(.[$key]["mcp-atlassian"]) else . end
       | if $key == "mcp" then .["$schema"] = "https://opencode.ai/config.json" else . end
       ' "$mcp_source" > "$mcp_tmp" && mv "$mcp_tmp" "$mcp_config"; then
-      ok "$mcp_client 기본 MCP 10개 등록/갱신 (기존 설정 병합)"
+      ok "$mcp_client 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
     else
       rm -f "$mcp_tmp"
       warn "$mcp_client MCP 설정 저장 실패 → 건너뜀"
@@ -3602,7 +3604,7 @@ for mcp_client in claude opencode; do
   if [[ "$mcp_client" == opencode ]]; then
     mcp_config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.json"; mcp_key="mcp"
   fi
-  for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub chrome-devtools playwright; do
+  for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub law-mcp chrome-devtools playwright; do
     if have jq && jq -e --arg key "$mcp_key" --arg name "$mcp_name" \
       '.[$key][$name] != null' "$mcp_config" >/dev/null 2>&1; then
       echo "  mcp:$mcp_client:$mcp_name: ✓ 등록됨 (연결·인증은 새 세션에서 확인)"
@@ -3712,7 +3714,7 @@ echo "  7. Claude Code 로그인: claude"
 echo "     ↳ 함께 설치된 다른 AI 코딩 CLI도 최초 1회 로그인이 필요합니다: codex(실행: codex) · agy(실행: agy)"
 echo "     ↳ Claude Code에서 /mcp 실행 → figma·mobbin OAuth 로그인 (최초 1회, Mobbin 유료 플랜 필요)"
 echo "     ↳ OpenCode도 재시작한 뒤 /connect로 모델 계정 연결, opencode mcp auth figma · opencode mcp auth mobbin 실행"
-echo "     ↳ claude mcp list · opencode mcp list 로 기본 MCP 10개의 실제 연결을 확인하세요"
+echo "     ↳ claude mcp list · opencode mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요"
 echo "  8. 안드로이드 실기기로 테스트하려면 기기에서 '개발자 옵션 > USB 디버깅'을 켜고 USB로 연결하세요"
 echo "     ↳ 9단계에서 넣은 USB 규칙 덕분에 sudo 없이 인식됩니다 — 'adb devices' 로 확인"
 echo "     ↳ 'no permissions' 로 뜨면 다시 로그인했는지 확인하고, 그래도 안 되면: ./linux-setup.sh --system-only"

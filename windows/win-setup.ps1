@@ -109,7 +109,7 @@ function Show-Usage {
 
   (옵션 없음)   co:code 팀 표준 개발환경 전체 설치 (0~10단계)
                 winget·Scoop이 없으면 0단계에서 자동으로 설치합니다.
-                OpenCode·Claude Code에 기본 MCP 10개를 함께 등록합니다(6.6단계).
+                OpenCode·Claude Code에 기본 MCP 11개를 함께 등록합니다(6.6단계).
   -EnvOnly      1Password(op)에서 팀 공용 토큰(ZENHUB_API_TOKEN·JIRA_API_TOKEN·
                 SLANG_GPT_API_KEY·DCM_EMAIL·DCM_CI_KEY·SLACK_TEAM_ID·
                 SLACK_BOT_TOKEN·TYPESAFE_API_KEY·OPENAI_API_KEY·COCODE_ASC_*·
@@ -612,7 +612,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   5.   Python 최신 3.x (pyenv-win)
 #   6.   Node.js LTS (nvm-windows)
 #   6.5. Claude Code 상태줄
-#   6.6. OpenCode CLI + 두 도구의 기본 MCP 10개 직접 등록 (기존 설정 병합)
+#   6.6. OpenCode CLI + 두 도구의 기본 MCP 11개 직접 등록 (기존 설정 병합)
 #   6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI 설치 + 사용 통계 끄기
 #        (npm, 6단계 Node 이후 · 레포 연결 `trail init` 은 사람이 레포별로 선택해 실행)
 #   7.   PowerShell 프로필 + PSReadLine (맥의 oh-my-zsh 자리)
@@ -1995,7 +1995,7 @@ Write-Info "네이티브 윈도우 Claude Code는 샌드박스 기능을 지원�
 
 # ============================================================
 # 2.5. Claude Code Figma 보조 플러그인
-#   디자인 작업용 스킬을 설치합니다. 기본 MCP 10개는 6.6단계에서 두 도구에 직접
+#   디자인 작업용 스킬을 설치합니다. 기본 MCP 11개는 6.6단계에서 두 도구에 직접
 #   등록하므로 사설 플러그인 설치 여부에 의존하지 않습니다.
 #   git이 아직 없으면 3.5단계에서 플러그인 설치를 다시 시도합니다.
 # ============================================================
@@ -4249,14 +4249,15 @@ else {
 
 # ============================================================
 # 6.6. OpenCode CLI + OpenCode·Claude Code 기본 MCP
-#   기본 10개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
-#              chrome-devtools, playwright
+#   기본 11개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
+#              law-mcp, chrome-devtools, playwright
 #   로컬 실행 파일은 4단계(Dart)·6단계(Node)에서 준비합니다. Figma·Mobbin은 OAuth,
 #   Atlassian·Slack·ZenHub는 8.5단계의 팀 공용 토큰으로 인증합니다.
+#   law-mcp(법제처 법령 조회)는 인증이 없는 읽기 전용 서버라 준비할 것이 없습니다.
 #   npx와 dart는 Windows 배치 파일이므로 cmd /c로 감싸 두 클라이언트에 등록합니다.
 #   실제 토큰 대신 환경변수 참조를 저장하고, 기존 설정은 백업 후 병합합니다.
 # ============================================================
-Write-Step "6.6. OpenCode CLI 설치 + 기본 MCP 10개 등록 (OpenCode·Claude Code)"
+Write-Step "6.6. OpenCode CLI 설치 + 기본 MCP 11개 등록 (OpenCode·Claude Code)"
 if (Test-Cmd 'opencode') {
     Write-Ok "opencode 이미 설치됨"
 } elseif (Test-Cmd 'npm') {
@@ -4280,6 +4281,7 @@ $McpDefaults = @'
   "mobbin": {"type":"http","url":"https://api.mobbin.com/mcp"},
   "slack": {"type":"stdio","command":"cmd","args":["/c","npx","-y","@modelcontextprotocol/server-slack"],"env":{"SLACK_TEAM_ID":"${SLACK_TEAM_ID}","SLACK_BOT_TOKEN":"${SLACK_BOT_TOKEN}"}},
   "zenhub": {"type":"http","url":"https://api.zenhub.com/mcp","headers":{"Authorization":"${ZENHUB_API_TOKEN}","X-zh-workspace":"69ae742925c359000f5acf14"}},
+  "law-mcp": {"type":"http","url":"https://www.law.go.kr/lawmcp"},
   "chrome-devtools": {"type":"stdio","command":"cmd","args":["/c","npx","-y","chrome-devtools-mcp@latest"]},
   "playwright": {"type":"stdio","command":"cmd","args":["/c","npx","-y","@playwright/mcp@latest","--browser","chrome"]}
 }
@@ -4346,7 +4348,7 @@ foreach ($mcpClient in @('claude', 'opencode')) {
         $mcpTmp = "$mcpConfig.tmp.$([Guid]::NewGuid().ToString('N'))"
         [IO.File]::WriteAllText($mcpTmp, ($cfg | ConvertTo-Json -Depth 100), (New-Object Text.UTF8Encoding($false)))
         Move-Item -LiteralPath $mcpTmp -Destination $mcpConfig -Force -ErrorAction Stop
-        Write-Ok "$mcpClient 기본 MCP 10개 등록/갱신 (기존 설정 병합)"
+        Write-Ok "$mcpClient 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
     } catch {
         if ($mcpTmp -and (Test-Path -LiteralPath $mcpTmp)) { Remove-Item -LiteralPath $mcpTmp -Force -ErrorAction SilentlyContinue }
         Write-Warn "$mcpClient MCP 설정 저장 실패 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
@@ -5255,7 +5257,7 @@ foreach ($mcpClient in @('claude', 'opencode')) {
     $cfg = $null; $mcpKey = 'mcpServers'; $mcpConfig = Join-Path $env:USERPROFILE '.claude.json'
     if ($mcpClient -eq 'opencode') { $mcpKey = 'mcp'; $mcpConfig = $OpenCodeConfigPath }
     try { $cfg = [IO.File]::ReadAllText($mcpConfig) | ConvertFrom-Json -ErrorAction Stop } catch { }
-    foreach ($name in @('cob','dart','figma','marionette','atlassian','mobbin','slack','zenhub','chrome-devtools','playwright')) {
+    foreach ($name in @('cob','dart','figma','marionette','atlassian','mobbin','slack','zenhub','law-mcp','chrome-devtools','playwright')) {
         $state = '❌ 미등록 (.\win-setup.ps1 재실행 · 6.6단계 확인)'
         if ($null -ne $cfg -and $null -ne $cfg.$mcpKey -and $null -ne $cfg.$mcpKey.$name) {
             $state = '✓ 등록됨 (연결·인증은 새 세션에서 확인)'
@@ -5317,7 +5319,7 @@ Write-Host '  4. AI 코딩 CLI 최초 1회 로그인'
 Write-Host '     ↳ claude (Anthropic 계정) · codex (ChatGPT 계정) · agy (Google 계정) · slack login (Slack 워크스페이스)'
 Write-Host '  5. Claude Code에서 /mcp 실행 → figma·mobbin OAuth 로그인 (최초 1회, Mobbin 유료 플랜 필요)'
 Write-Host '     ↳ OpenCode도 재시작한 뒤 /connect로 모델 계정 연결, opencode mcp auth figma · opencode mcp auth mobbin 실행'
-Write-Host '     ↳ claude mcp list · opencode mcp list 로 기본 MCP 10개의 실제 연결을 확인하세요'
+Write-Host '     ↳ claude mcp list · opencode mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요'
 Write-Host '     ↳ zenhub·jira·slack은 OAuth 로그인이 필요 없습니다 — 아래 6번의 1Password 팀 공용 토큰으로 인증합니다'
 Write-Host '     ↳ atlassian(Jira) MCP는 Docker로 뜹니다. Docker Desktop을 먼저 실행해 두세요'
 Write-Host '  6. 토큰이 ❌ 미주입으로 나왔다면 1Password CLI 통합을 켜고 다시 주입하세요'
