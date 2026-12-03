@@ -237,11 +237,12 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 <td align="center" width="100"><img src="assets/icons/mobbin.png" width="36" height="36" alt="Mobbin MCP"><br><sub><b>Mobbin MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/atlassian.svg" width="36" height="36" alt="Atlassian MCP"><br><sub><b>Atlassian MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/zenhub.png" width="36" height="36" alt="ZenHub MCP"><br><sub><b>ZenHub MCP</b></sub></td>
+<td align="center" width="100"><sub><b>Law MCP</b><br>(법제처)</sub></td>
 <td align="center" width="100"><img src="assets/icons/chrome.svg" width="36" height="36" alt="Chrome DevTools MCP"><br><sub><b>Chrome DevTools</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/playwright.png" width="36" height="36" alt="Playwright MCP"><br><sub><b>Playwright MCP</b></sub></td>
 </tr></table>
 
-<sub>※ OpenCode·Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다.</sub>
+<sub>※ OpenCode·Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다.</sub>
 
 **🐦 Flutter / Dart 패키지**
 
@@ -303,7 +304,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 | 🪟 윈도우 시스템 설정 | **개발자 모드**(Flutter가 쓰는 심볼릭 링크 허용 — 꺼져 있으면 빌드가 실패합니다), **긴 경로 허용**(260자 제한 해제), **Git 긴 경로 지원**(`core.longpaths`). 셋 다 관리자 권한이 있을 때만 자동 적용되고, 없으면 켜는 방법만 안내합니다 (재부팅 후 적용) |
 | 🧩 브라우저 확장 프로그램 | Chrome·Edge에 [ZenHub for GitHub](https://chromewebstore.google.com/detail/zenhub-for-github/ogcgkffhplmphkaahpmffcafajaocjbd) 확장을 레지스트리 '외부 확장' 방식으로 자동 등록(관리자 권한 필요) — 브라우저를 실행하면 확인 창이 뜨고, 거기서 '확장 사용'을 눌러야 켜집니다. 강제설치 정책은 일부러 쓰지 않습니다([이유](#vs-mac)) |
 | 🌐 브라우저 번역 언어 | Chrome·Edge의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정 — 브라우저가 실행 중이면 건너뛰고 경고만 표시 |
-| 🔌 OpenCode·Claude Code MCP | **6.6단계**에서 OpenCode CLI(`npm install -g opencode-ai`) 설치 + 두 도구에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `chrome-devtools` · `playwright` 직접 등록. 기존 설정은 백업 후 병합합니다. Figma 보조 플러그인도 설치합니다. 인증·실행 조건은 [기본 MCP 표](#default-mcp)를 참고하세요 |
+| 🔌 OpenCode·Claude Code MCP | **6.6단계**에서 OpenCode CLI(`npm install -g opencode-ai`) 설치 + 두 도구에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록. 기존 설정은 백업 후 병합합니다. Figma 보조 플러그인도 설치합니다. 인증·실행 조건은 [기본 MCP 표](#default-mcp)를 참고하세요 |
 | 🔑 팀 공용 토큰 | MCP용 `ZENHUB_API_TOKEN`·`JIRA_API_TOKEN`·`SLACK_TEAM_ID`·`SLACK_BOT_TOKEN`에 더해, 다국어 자동 번역 도구 `slang_gpt`가 쓰는 `SLANG_GPT_API_KEY`, DCM을 CI 모드로 인증하는 `DCM_EMAIL`·`DCM_CI_KEY`, TypeSafe SDK가 쓰는 `TYPESAFE_API_KEY`, OpenAI SDK가 쓰는 `OPENAI_API_KEY`(1Password 항목 `OPENAI_API_KEY`)도 1Password CLI → 윈도우 사용자 환경변수로 자동 주입 — ⚠ `OPENAI_API_KEY`를 이미 개인 키로 직접 설정해 두었다면 팀 키로 **바뀝니다**(개인 키가 필요하면 그 PowerShell 창에서만 `$env:OPENAI_API_KEY = '개인키'`로 덮어쓰세요 — 창을 닫으면 사라집니다) ([설정 방법](#after-install)) |
 | 🔑 GitHub 인증(gh) | coco-de 조직의 비공개 레포(`co-bricks`·`skills`) 접근용 로그인을 팀 공용 1Password 토큰으로 자동 처리(`gh auth login` + `gh auth setup-git`) — 이미 인증돼 있으면 건너뜀 |
 | 🧩 cocode-skills 팀 플러그인 | 사설 레포 `coco-de/skills` 설치 스크립트로 cc-\* 플러그인 번들 동기화 (⚠️ **현재 윈도우에서는 자동 설치가 되지 않습니다** — 아래 [알려진 제약](#known-gap) 참고) |
@@ -545,7 +546,7 @@ scoop   : ...
 
 <a id="default-mcp"></a>
 
-### 🔌 OpenCode·Claude Code 기본 MCP 10개
+### 🔌 OpenCode·Claude Code 기본 MCP 11개
 
 | | 등록 이름 | 하는 일 · 실행 방법 | 인증·준비 |
 |---|---|---|---|
@@ -557,10 +558,11 @@ scoop   : ...
 | <img src="assets/icons/mobbin.png" width="20"> | `mobbin` | 실제 제품의 디자인 사례 검색 · `https://api.mobbin.com/mcp` | 최초 OAuth 로그인 + Mobbin Pro·Team·Enterprise 플랜 |
 | <img src="assets/icons/slack.png" width="20"> | `slack` | 팀 메시지 읽기·쓰기 · `npx -y @modelcontextprotocol/server-slack` | `SLACK_TEAM_ID` + `SLACK_BOT_TOKEN` |
 | <img src="assets/icons/zenhub.png" width="20"> | `zenhub` | 이슈 보드 관리 · `https://api.zenhub.com/mcp` | `ZENHUB_API_TOKEN`, 팀 워크스페이스 자동 지정 |
+| <img src="assets/icons/law.png" width="20"> | `law-mcp` | 한국 법령 조문·시행일·벌칙 조회(법제처 공식·읽기 전용) · `https://www.law.go.kr/lawmcp` | 인증 없음. 조회 질문이 법제처 서버로 전송되므로 제품명·회사명·미공개 기획은 적지 않습니다 |
 | <img src="assets/icons/chrome.svg" width="20"> | `chrome-devtools` | 브라우저·네트워크·성능 분석 · `npx -y chrome-devtools-mcp@latest` | Node.js LTS + Chrome |
 | <img src="assets/icons/playwright.png" width="20"> | `playwright` | 웹 화면 자동 조작·검증 · `npx -y @playwright/mcp@latest --browser chrome` | Node.js LTS + Chrome |
 
-실제 Windows 설정에서는 `dart`·`npx`를 **`cmd /c`로 감쌉니다**. 등록 위치는 Claude Code의 `%USERPROFILE%\.claude.json`(`mcpServers`, 사용자 범위)과 OpenCode의 `%USERPROFILE%\.config\opencode\opencode.json`(`mcp`)입니다. `XDG_CONFIG_HOME`을 지정했다면 OpenCode는 그 아래에 저장합니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 10개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 기존 `opencode.jsonc`에 같은 이름의 MCP가 있으면 그 설정이 우선합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
+실제 Windows 설정에서는 `dart`·`npx`를 **`cmd /c`로 감쌉니다**. 등록 위치는 Claude Code의 `%USERPROFILE%\.claude.json`(`mcpServers`, 사용자 범위)과 OpenCode의 `%USERPROFILE%\.config\opencode\opencode.json`(`mcp`)입니다. `XDG_CONFIG_HOME`을 지정했다면 OpenCode는 그 아래에 저장합니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 11개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 기존 `opencode.jsonc`에 같은 이름의 MCP가 있으면 그 설정이 우선합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
 
 실제 토큰 대신 Claude Code에는 `${VAR}`, OpenCode에는 `{env:VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 **사용자 환경변수**에 주입됩니다. **새 PowerShell 창에서 두 도구를 완전히 종료했다 다시 실행**하고 아래를 확인하세요. OpenCode 모델 계정은 `/connect`로 연결합니다.
 

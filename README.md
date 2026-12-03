@@ -10,7 +10,7 @@ co:code는 엔지니어뿐 아니라 디자이너, PM도 하나의 엔지니어�
 
 쓰는 컴퓨터를 고르면 됩니다. 세 안내는 **같은 도구 목록을 각자의 OS 방식으로** 설치합니다.
 
-**OpenCode·Claude Code에는 기본 MCP 10개가 함께 등록됩니다:** `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `chrome-devtools` · `playwright`. 설치 후 두 도구를 새 터미널에서 다시 실행하고, Figma·Mobbin의 최초 OAuth 로그인을 마쳐 주세요. 자세한 인증·확인 방법은 각 OS 안내에 있습니다.
+**OpenCode·Claude Code에는 기본 MCP 11개가 함께 등록됩니다:** `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright`. 설치 후 두 도구를 새 터미널에서 다시 실행하고, Figma·Mobbin의 최초 OAuth 로그인을 마쳐 주세요. 자세한 인증·확인 방법은 각 OS 안내에 있습니다.
 
 **브라우저 디버깅(`chrome-devtools`)은 macOS에서 실행 중인 Dia에 연결**합니다. [Dia 리모트 디버깅 허용 순서](./macos/README.md#dia-remote-debugging)를 따라 주세요. Windows·Linux에서는 별도 Chrome을 실행합니다.
 

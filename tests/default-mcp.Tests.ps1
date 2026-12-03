@@ -29,7 +29,7 @@ try {
     $opencodePath = Join-Path $env:XDG_CONFIG_HOME 'opencode/opencode.json'
     $claude = [IO.File]::ReadAllText($claudePath) | ConvertFrom-Json
     $opencode = [IO.File]::ReadAllText($opencodePath) | ConvertFrom-Json
-    $names = @('cob','dart','figma','marionette','atlassian','mobbin','slack','zenhub','chrome-devtools','playwright')
+    $names = @('cob','dart','figma','marionette','atlassian','mobbin','slack','zenhub','law-mcp','chrome-devtools','playwright')
     foreach ($name in $names) {
         Assert-True ($null -ne $claude.mcpServers.$name) "Claude MCP 누락: $name"
         Assert-True ($opencode.mcp.$name.enabled) "OpenCode MCP 누락: $name"
@@ -40,6 +40,9 @@ try {
     Assert-True ($claude.mcpServers.atlassian.env.JIRA_API_TOKEN -ceq '${JIRA_API_TOKEN}') 'Claude 토큰 참조 손상'
     Assert-True ($opencode.mcp.zenhub.headers.Authorization -ceq '{env:ZENHUB_API_TOKEN}') 'ZenHub 헤더 손상'
     Assert-True ($opencode.mcp.zenhub.oauth -eq $false) 'ZenHub 토큰 인증 설정 누락'
+    # law-mcp 는 인증이 없는 원격 서버입니다 — 토큰·헤더·OAuth 설정 없이 주소만 저장합니다.
+    Assert-True ($claude.mcpServers.'law-mcp'.type -eq 'http' -and $claude.mcpServers.'law-mcp'.url -ceq 'https://www.law.go.kr/lawmcp') 'Claude law-mcp 항목 손상'
+    Assert-True ($opencode.mcp.'law-mcp'.type -eq 'remote' -and $opencode.mcp.'law-mcp'.url -ceq 'https://www.law.go.kr/lawmcp' -and $null -eq $opencode.mcp.'law-mcp'.headers) 'OpenCode law-mcp 항목 손상'
 
     # 계정 정보와 개인 MCP를 보존하면서 팀의 예전 Docker 이름만 정리해야 합니다.
     $original = '{"account":"keep-me","mcpServers":{"personal":{"command":"user-server","args":[]},"mcp-atlassian":{"command":"docker","args":["run","ghcr.io/sooperset/mcp-atlassian:latest"]}}}'
@@ -63,7 +66,7 @@ try {
         Assert-True ([IO.File]::ReadAllText($claudePath) -ceq $invalid) '잘못된 원본 설정 덮어씀'
         Assert-True (Test-Path -LiteralPath $opencodePath) '다른 클라이언트 등록 중단'
     }
-    Write-Host 'PASS: Windows 문법 · MCP 10개 · cmd 래핑 · 토큰 참조 · 설정 보존 · 멱등성 · 오류 격리'
+    Write-Host 'PASS: Windows 문법 · MCP 11개 · cmd 래핑 · 토큰 참조 · 설정 보존 · 멱등성 · 오류 격리'
 } finally {
     $env:USERPROFILE = $originalHome
     $env:XDG_CONFIG_HOME = $originalXdg

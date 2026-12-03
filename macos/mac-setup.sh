@@ -106,7 +106,7 @@ usage() {
 
   (옵션 없음)   co:code 팀 표준 개발환경 전체 설치 (0~10단계)
                 Homebrew가 없으면 0단계에서 자동으로 설치합니다.
-                OpenCode·Claude Code에 기본 MCP 10개를 함께 등록합니다(6.6단계).
+                OpenCode·Claude Code에 기본 MCP 11개를 함께 등록합니다(6.6단계).
   --env-only    1Password(op)에서 팀 공용 토큰(ZENHUB_API_TOKEN·JIRA_API_TOKEN·
                 SLANG_GPT_API_KEY·DCM_EMAIL·DCM_CI_KEY·SLACK_TEAM_ID·
                 SLACK_BOT_TOKEN·TYPESAFE_API_KEY·OPENAI_API_KEY·COCODE_ASC_*·
@@ -345,7 +345,7 @@ fi
 #   6.5. Claude Code 상태줄 (ccstatusline 먼저 시도 → 대화형이라 자동 등록에 보통 실패 →
 #        Awesome CC Statusline(small)로 자동 대체 설치, node 설치 직후에 실행 ·
 #        ~/.claude/settings.json 자동 등록)
-#   6.6. OpenCode CLI + 두 도구의 기본 MCP 10개 직접 등록 (기존 설정 병합)
+#   6.6. OpenCode CLI + 두 도구의 기본 MCP 11개 직접 등록 (기존 설정 병합)
 #   6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI 설치 + 사용 통계 끄기
 #        (npm, 6단계 Node 이후 · 레포 연결 `trail init` 은 사람이 레포별로 선택해 실행)
 #   7.   oh-my-zsh + powerlevel10k
@@ -1130,7 +1130,7 @@ fi
 
 # ------------------------------------------------------------
 # 2.5. Claude Code Figma 보조 플러그인
-#   디자인 작업용 스킬을 설치한다. 기본 MCP 10개는 런타임 설치가 끝난 6.6단계에서
+#   디자인 작업용 스킬을 설치한다. 기본 MCP 11개는 런타임 설치가 끝난 6.6단계에서
 #   OpenCode·Claude Code에 직접 등록하므로 사설 플러그인 설치 여부에 의존하지 않는다.
 # ------------------------------------------------------------
 log "Claude Code Figma 보조 플러그인 설치 (기본 MCP 등록은 6.6단계)"
@@ -1628,17 +1628,18 @@ fi
 
 # ------------------------------------------------------------
 # 6.6. OpenCode CLI + OpenCode·Claude Code 기본 MCP
-#   기본 10개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
-#              chrome-devtools, playwright
+#   기본 11개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
+#              law-mcp, chrome-devtools, playwright
 #   chrome-devtools는 실행 중인 Dia에 연결한다 (--autoConnect + Dia 프로필 경로).
 #   dia://inspect/#remote-debugging의 허용 체크박스는 사용자가 직접 켠다.
 #   Dia의 DevToolsActivePort에서 현재 포트·WebSocket 주소를 읽으므로 재시작에도 대응한다.
 #   로컬 실행 파일은 4단계(Dart)·6단계(Node)에서 준비한다. Figma·Mobbin은 OAuth,
 #   Atlassian·Slack·ZenHub는 8.5~8.9단계에서 주입하는 팀 공용 토큰으로 인증한다.
+#   law-mcp(법제처 법령 조회)는 인증이 없는 읽기 전용 서버라 준비할 것이 없다.
 #   두 클라이언트의 설정을 백업 후 병합한다. 토큰 값 대신 각 클라이언트의 환경변수
 #   참조 문법을 저장하며, 등록 확인과 실제 연결·인증 확인은 구분한다.
 # ------------------------------------------------------------
-log "6.6. OpenCode CLI 설치 + 기본 MCP 10개 등록 (OpenCode·Claude Code · 브라우저 디버깅: Dia)"
+log "6.6. OpenCode CLI 설치 + 기본 MCP 11개 등록 (OpenCode·Claude Code · 브라우저 디버깅: Dia)"
 if have opencode; then
   echo "  ✓ opencode 이미 설치됨"
 elif have npm; then
@@ -1659,6 +1660,7 @@ if have jq; then
   "mobbin": {"type":"http","url":"https://api.mobbin.com/mcp"},
   "slack": {"type":"stdio","command":"npx","args":["-y","@modelcontextprotocol/server-slack"],"env":{"SLACK_TEAM_ID":"${SLACK_TEAM_ID}","SLACK_BOT_TOKEN":"${SLACK_BOT_TOKEN}"}},
   "zenhub": {"type":"http","url":"https://api.zenhub.com/mcp","headers":{"Authorization":"${ZENHUB_API_TOKEN}","X-zh-workspace":"69ae742925c359000f5acf14"}},
+  "law-mcp": {"type":"http","url":"https://www.law.go.kr/lawmcp"},
   "chrome-devtools": {"type":"stdio","command":"npx","args":["-y","chrome-devtools-mcp@latest","--autoConnect"]},
   "playwright": {"type":"stdio","command":"npx","args":["-y","@playwright/mcp@latest","--browser","chrome"]}
 }
@@ -1706,7 +1708,7 @@ MCP_JSON
         then del(.[$key]["mcp-atlassian"]) else . end
       | if $key == "mcp" then .["$schema"] = "https://opencode.ai/config.json" else . end
       ' "$mcp_source" > "$mcp_tmp" && mv "$mcp_tmp" "$mcp_config"; then
-      echo "  ✓ $mcp_client 기본 MCP 10개 등록/갱신 (기존 설정 병합)"
+      echo "  ✓ $mcp_client 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
     else
       rm -f "$mcp_tmp"
       echo "  ⚠ $mcp_client MCP 설정 저장 실패 → 건너뜀"
@@ -2732,7 +2734,7 @@ for mcp_client in claude opencode; do
   if [[ "$mcp_client" == opencode ]]; then
     mcp_config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.json"; mcp_key="mcp"
   fi
-  for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub chrome-devtools playwright; do
+  for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub law-mcp chrome-devtools playwright; do
     if have jq && jq -e --arg key "$mcp_key" --arg name "$mcp_name" \
       '.[$key][$name] != null' "$mcp_config" >/dev/null 2>&1; then
       if [[ "$mcp_name" == chrome-devtools ]]; then
@@ -2844,7 +2846,7 @@ echo "     ↳ Slack CLI로 직접 앱을 개발하려면 최초 1회 워크스�
 echo "     ↳ Claude Code 하단 상태줄(모델·비용·컨텍스트·git 상태)은 6.5단계에서 이미 자동으로 설정됐을 겁니다 — ccstatusline이 대화형이라 등록에 실패하면 Awesome CC Statusline(size: small)이 자동으로 대신 등록됩니다. 직접 위젯을 골라 커스터마이징하고 싶다면 \`npx -y ccstatusline@latest\`를, 다른 크기로 바꾸고 싶다면 \`curl -fsSL https://raw.githubusercontent.com/AwesomeJun/CC-statusline/main/install.sh | bash -s -- <크기>\`를 실행하면 됩니다(크기: xs/s/m/l/xl). 되돌리려면 settings.json의 statusLine 키만 지우면 됩니다"
 echo "  6. Claude Code에서 /mcp 실행 → figma·mobbin OAuth 로그인 (최초 1회, Mobbin 유료 플랜 필요)"
 echo "     ↳ OpenCode도 재시작한 뒤 /connect로 모델 계정 연결, opencode mcp auth figma · opencode mcp auth mobbin 실행"
-echo "     ↳ 두 도구에서 claude mcp list · opencode mcp list 로 기본 MCP 10개의 실제 연결을 확인하세요"
+echo "     ↳ 두 도구에서 claude mcp list · opencode mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요"
 echo "     ↳ chrome-devtools: Dia의 dia://inspect/#remote-debugging에서 'Allow remote debugging for this browser instance'를 켜고, MCP 연결 허용 창이 뜨면 허용하세요"
 echo "       서버 주소(예: 127.0.0.1:9222)는 Dia가 알려주며 MCP가 프로필에서 자동으로 읽습니다. 연결 실패 시 Dia 실행·허용 상태 확인 후 두 AI 도구를 재시작하세요"
 echo "     ↳ jira(atlassian)는 더 이상 OAuth 로그인이 필요 없습니다 — zenhub처럼 1Password 팀 공용 토큰으로 인증합니다"
