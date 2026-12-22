@@ -20,7 +20,7 @@ jobs:
           bash -n macos/mac-setup.sh
           bash -n linux/linux-setup.sh
           for f in macos/disk-cleanup/*.sh; do sh -n "$f"; done
-      - name: MCP 설정 병합·Dia 연결 인자·디스크 자동 정리 회귀 검사
+      - name: MCP 설정 병합·디스크 자동 정리 회귀 검사
         run: |
           python3 -m unittest discover -s tests -v
       - name: Windows 문법·MCP 설정 검사

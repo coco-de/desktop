@@ -37,7 +37,7 @@
 #   0.   apt 기본 구성 + 빌드 필수 패키지 (build-essential, curl, git, unzip 등)
 #   0.5. 팀 셸 설정(.zshrc·.p10k.zsh) 확보 — 스크립트 옆에 둘 다 없으면 레포에서 내려받기
 #   1.   GUI 앱 (Android Studio·Slack·Chrome·1Password·Tailscale·Orca·Lumide·Zed·Claude Desktop)
-#   1.6. Chrome 확장 프로그램 자동 추가 (ZenHub for GitHub)
+#   1.6. Chrome 확장 프로그램 자동 추가 (1Password Nightly · 예전에 등록한 ZenHub 확장은 등록 해제)
 #   1.7. Pretendard 폰트 설치 (9개 스타일)
 #   1.8. 1Password CLI(op) — 화면 없는 환경 보완 (1단계를 건너뛴 경우에만 동작)
 #   2.   Claude Code CLI
@@ -48,7 +48,9 @@
 #   3.2. Git 사용자 이메일 (git config --global user.email, TTY면 입력·s로 건너뜀)
 #   3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어로 자동 번역)
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login + gh auth setup-git)
+#        안 되면 TTY에서 브라우저 로그인
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh, gh 인증 필요)
+#   3.6. AWS CLI 로그인 (aws login 브라우저 로그인 · TTY면 Enter, s로 건너뜀)
 #   4.   Flutter/Dart(FVM) · Dart 글로벌 · gcloud · DCM · Android SDK/AVD
 #   5.   Python (pyenv)
 #   6.   Node.js (nvm)
@@ -1049,7 +1051,7 @@ else
   # --- Slack (팀 메신저) ---
   snap_install slack || true
 
-  # --- Google Chrome (기본 브라우저 · 1.6단계의 ZenHub 확장도 여기에 붙는다) ---
+  # --- Google Chrome (기본 브라우저 · 1.6단계의 1Password Nightly 확장도 여기에 붙는다) ---
   #   ⚠ 구글이 제공하는 리눅스 Chrome은 amd64(x86_64)뿐이다. ARM64 PC에서는 설치가
   #     실패하는데, 그 경우 우분투 기본 저장소의 chromium을 쓰면 확장·로그인 모두 동일하게 동작한다.
   if is_installed google-chrome-stable; then
@@ -1231,7 +1233,6 @@ EOF
 
   # 리눅스에는 Figma 데스크톱 앱이 없어 생략 — 대체: 웹(figma.com)으로 사용
   # 리눅스에는 Rive 데스크톱 앱이 없어 생략 — 대체: 웹(editor.rive.app)으로 사용
-  # 리눅스에는 Dia 브라우저가 없어 생략 — 대체: 위에서 설치한 Chrome 사용
 
   # --- Stats 대체: btop (터미널 시스템 모니터) ---
   # 맥의 메뉴막대 모니터 Stats는 macOS 전용이라 생략 — 대체: btop
@@ -1242,36 +1243,45 @@ EOF
   # 같은 이유로 mas(App Store CLI)·CocoaPods도 생략한다 (안드로이드·웹 빌드는 리눅스에서 그대로 된다)
 
   # ------------------------------------------------------------
-  # 1.6. Chrome 확장 프로그램 자동 추가 (ZenHub for GitHub)
+  # 1.6. Chrome 확장 프로그램 자동 추가 (1Password Nightly)
   #   구글이 공식 문서화한 "External Extensions" 드롭인 방식을 쓴다:
   #   리눅스 Chrome은 /opt/google/chrome/extensions/<확장ID>.json 파일을 심어 두면
   #   다음 실행 시 스토어에서 자동으로 받아 설치한다(Preferences 파일을 직접 고치는 방식은
   #   브라우저의 변조 감지로 되돌아가므로 이 공식 경로만 동작한다).
   #   시스템 폴더라 관리자 권한이 필요하고, 권한이 없으면 방법만 안내하고 건너뛴다.
+  #   예전 스크립트가 심어 둔 ZenHub 확장 등록 파일은 지운다 (ZenHub MCP와 토큰은 그대로 쓴다).
   # ------------------------------------------------------------
-  log "1.6. Chrome 확장 프로그램 자동 추가 (ZenHub for GitHub)"
+  log "1.6. Chrome 확장 프로그램 자동 추가 (1Password Nightly)"
 
-  ZENHUB_EXT_ID="ogcgkffhplmphkaahpmffcafajaocjbd"
-  ZENHUB_EXT_DIR="/opt/google/chrome/extensions"
-  ZENHUB_EXT_FILE="$ZENHUB_EXT_DIR/$ZENHUB_EXT_ID.json"
+  OP_EXT_ID="gejiddohjgogedgjnonbofjigllpkmbf"   # 1Password Nightly – Password Manager
+  OP_EXT_DIR="/opt/google/chrome/extensions"
+  OP_EXT_FILE="$OP_EXT_DIR/$OP_EXT_ID.json"
+  OLD_ZENHUB_EXT_FILE="$OP_EXT_DIR/ogcgkffhplmphkaahpmffcafajaocjbd.json"
+  if [[ -f "$OLD_ZENHUB_EXT_FILE" ]]; then
+    if need_sudo && $SUDO rm -f "$OLD_ZENHUB_EXT_FILE"; then
+      ok "예전 ZenHub 확장 등록 해제 (Chrome을 다시 실행하면 확장이 제거됩니다)"
+    else
+      warn "예전 ZenHub 확장 등록을 지우지 못함 → 건너뜀 (수동: sudo rm $OLD_ZENHUB_EXT_FILE)"
+    fi
+  fi
   if [[ ! -d /opt/google/chrome ]]; then
     warn "Chrome 미설치 → 확장 등록 건너뜀"
     info "Chrome을 설치한 뒤 이 스크립트를 다시 실행하면 자동으로 등록됩니다"
-  elif [[ -f "$ZENHUB_EXT_FILE" ]]; then
-    ok "Chrome: ZenHub for GitHub 확장 이미 등록됨"
+  elif [[ -f "$OP_EXT_FILE" ]]; then
+    ok "Chrome: 1Password Nightly 확장 이미 등록됨"
   elif need_sudo; then
-    if $SUDO install -d -m 0755 "$ZENHUB_EXT_DIR" \
-      && echo '{"external_update_url": "https://clients2.google.com/service/update2/crx"}' | $SUDO tee "$ZENHUB_EXT_FILE" >/dev/null; then
-      ok "Chrome: ZenHub for GitHub 확장 등록 완료 (다음 Chrome 실행 시 자동 설치됩니다)"
+    if $SUDO install -d -m 0755 "$OP_EXT_DIR" \
+      && echo '{"external_update_url": "https://clients2.google.com/service/update2/crx"}' | $SUDO tee "$OP_EXT_FILE" >/dev/null; then
+      ok "Chrome: 1Password Nightly 확장 등록 완료 (다음 Chrome 실행 시 자동 설치됩니다)"
     else
       warn "Chrome: 확장 등록 실패 → 건너뜀"
-      info "수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/$ZENHUB_EXT_ID"
+      info "수동 설치: https://chromewebstore.google.com/detail/$OP_EXT_ID"
     fi
   else
     warn "관리자 권한이 없어 확장 등록을 건너뜁니다"
-    info "수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/$ZENHUB_EXT_ID"
+    info "수동 설치: https://chromewebstore.google.com/detail/$OP_EXT_ID"
   fi
-  unset ZENHUB_EXT_ID ZENHUB_EXT_DIR ZENHUB_EXT_FILE
+  unset OP_EXT_ID OP_EXT_DIR OP_EXT_FILE OLD_ZENHUB_EXT_FILE
 
   # ------------------------------------------------------------
   # 1.7. Pretendard 폰트 설치 (9개 스타일)
@@ -1722,8 +1732,6 @@ fi
 #   심어둔 값이 되돌려진다 — 그래서 실행 중이면 건너뛰고 안내만 남긴다.
 #   프로필이 아직 없으면(최초 설치, 한 번도 실행 안 함) Default 프로필 폴더를 새로 만들어
 #   심어둔다 — 최초 실행 때 이 파일을 그대로 읽는다.
-#
-#   ※ 맥의 Dia 브라우저는 리눅스에 없어 생략 — 대체: Chrome 한 곳만 설정한다.
 # ------------------------------------------------------------
 log "3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어로 자동 번역, 영어는 번역 안 함)"
 if (( HAS_GUI != 0 )); then
@@ -1803,6 +1811,21 @@ else
   info "1Password 앱 > 설정 > 개발자 > '1Password CLI와 통합' 을 켠 뒤 다시 실행하면 자동으로 로그인됩니다"
 fi
 
+# 1Password 자동 로그인이 안 됐을 때의 대안 — 사람이 보고 있는 터미널이면 브라우저 로그인을 바로 이어서 한다.
+#   s 를 입력하면 건너뛰고, 파이프 실행(TTY 없음)이면 묻지 않는다. 실패해도 경고 후 계속 진행한다.
+if have gh && [[ -t 0 ]] && ! gh auth status >/dev/null 2>&1; then
+  printf "  ⏸  브라우저로 GitHub에 로그인하려면 Enter · 건너뛰려면 s 입력 후 Enter: "
+  read -r gh_ans || gh_ans="s"
+  if [[ "$gh_ans" == "s" || "$gh_ans" == "S" ]]; then
+    warn "GitHub 로그인 건너뜀 (수동: gh auth login → gh auth setup-git)"
+  elif gh auth login --hostname github.com --git-protocol https --web && gh auth setup-git; then
+    ok "gh 브라우저 로그인 완료 (git도 이 인증을 그대로 사용)"
+  else
+    warn "gh 브라우저 로그인 실패 → 건너뜀 (수동: gh auth login → gh auth setup-git)"
+  fi
+  unset gh_ans
+fi
+
 # ------------------------------------------------------------
 # 3.5. cocode-skills 팀 플러그인 설치 (사설 레포 coco-de/skills)
 #   marionette·dart·figma(serve)·dev-cycle·coui 등 cc-* 플러그인 번들을 설치한다.
@@ -1832,6 +1855,52 @@ if have gh && gh auth status >/dev/null 2>&1; then
 else
   warn "gh 인증 필요 → 위 3.4단계(1Password 자동 로그인) 확인 또는 'gh auth login' 수동 실행 후"
   info "재실행하면 cocode-skills 팀 플러그인이 설치됩니다"
+fi
+
+# ------------------------------------------------------------
+# 3.6. AWS CLI 로그인 (aws login — 브라우저 로그인)
+#
+#   [이 단계가 하는 일 — 비개발자용 설명]
+#   awscli는 설치만으로는 쓸 수 없고 내 AWS 계정으로 로그인해야 한다. `aws login` 은 브라우저에서
+#   평소 AWS 콘솔에 들어가듯 로그인하면 잠깐만 유효한 임시 자격 증명을 받아 온다.
+#   오래 쓰는 비밀 키(Access Key)를 만들거나 파일에 적어 둘 필요가 없다.
+#   · 사람마다 계정이 달라 GitHub처럼 1Password 공용 토큰으로 대신하지 않는다.
+#   · 기본 리전이 없으면 aws 가 직접 물어본다 (예: 서울은 ap-northeast-2).
+#   · AWS CLI 2.32.0 이상이 필요하고(apt 판 v1에는 없다), IAM 사용자라면 로그인 권한
+#     (SignInLocalDevelopmentAccess)이 있어야 한다.
+#   · 화면 없는 서버에서는 주소를 다른 기기 브라우저에 붙여 넣는 `aws login --remote` 를 쓴다.
+#
+#   [멱등성] 이미 쓸 수 있는 자격 증명(aws login·SSO·키)이 있으면 건너뛴다.
+#   [건너뛰기] s 를 입력하거나 파이프 실행(TTY 없음)이면 건너뛴다. AWS를 안 쓰는 팀원은 s 를 누르면 된다.
+# ------------------------------------------------------------
+# 지금 자격 증명으로 AWS를 실제로 호출할 수 있는지 확인한다 (10단계 검증에서도 쓴다).
+#   네트워크가 막혀도 오래 멈추지 않도록 시간 제한을 두고, EC2 서버용 자격 증명 탐색은 끈다.
+aws_logged_in() {
+  have aws && AWS_EC2_METADATA_DISABLED=true AWS_PAGER="" AWS_MAX_ATTEMPTS=1 \
+    aws sts get-caller-identity --cli-connect-timeout 5 --cli-read-timeout 10 >/dev/null 2>&1 </dev/null
+}
+
+log "3.6. AWS CLI 로그인 (aws login)"
+if ! have aws; then
+  warn "awscli 미설치 → AWS 로그인 건너뜀 (3단계 설치 결과 확인 후 재실행)"
+elif aws_logged_in; then
+  ok "AWS 이미 로그인됨 (건너뜀)"
+elif [[ -t 0 ]]; then
+  aws_login_args=(login)
+  if (( HAS_GUI != 0 )); then aws_login_args+=(--remote); fi
+  printf "  ⏸  브라우저로 AWS에 로그인하려면 Enter · AWS를 쓰지 않으면 s 입력 후 Enter: "
+  read -r aws_ans || aws_ans="s"
+  if [[ "$aws_ans" == "s" || "$aws_ans" == "S" ]]; then
+    warn "AWS 로그인 건너뜀 (나중에 직접: aws login)"
+  elif aws "${aws_login_args[@]}"; then
+    ok "AWS 로그인 완료 (만료되면 다시: aws login)"
+  else
+    warn "AWS 로그인 실패 → 건너뜀 (수동: aws login)"
+    info "'login' 명령이 없다고 나오면 AWS CLI를 2.32.0 이상으로 업데이트하세요: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
+  fi
+  unset aws_ans aws_login_args
+else
+  warn "비대화형 실행 → AWS 로그인 건너뜀 (수동: aws login)"
 fi
 
 
@@ -3564,6 +3633,8 @@ echo "  gh(GitHub CLI): $(ver gh '(수동 설치: sudo apt install gh)' --versio
 echo "  GitHub 인증(gh): $(have gh && gh auth status >/dev/null 2>&1 \
   && echo '✓ 인증됨' \
   || echo '❌ (1Password "API Token" 볼트의 "GitHub API Token" 항목 확인 또는 gh auth login 후 재실행)')"
+# AWS 로그인: 3.6단계 결과 — 로그인은 시간이 지나면 만료되므로 실제 호출로 확인한다.
+echo "  AWS 로그인: $(aws_logged_in && echo '✓ 로그인됨' || echo '❌ (AWS를 쓴다면: aws login)')"
 # docker는 '설치됨'과 '내 계정으로 쓸 수 있음'이 다르다 — 그룹에 없으면 명령마다 sudo가 필요하다.
 echo "  docker  : $(ver docker '(수동 설치: 3단계 참고 — 도커 공식 저장소)' --version)"
 echo "  docker 그룹: $(in_group docker && echo '✓ 가입됨' || echo '❌ 미가입 (sudo usermod -aG docker '"$(id -un)"' 후 다시 로그인 · 또는 ./linux-setup.sh --system-only)')"
@@ -3722,6 +3793,7 @@ echo "  9. GitHub 인증(gh)이 '❌'이면 cocode-skills·cob(co-bricks) 둘 �
 echo "     ↳ 팀 'API Token' 볼트 > 'GitHub API Token' > 'credential' 필드에서 읽어 자동 로그인합니다"
 echo "     ↳ 그래도 안 되면 수동으로: gh auth login 후 스크립트 재실행"
 echo "       (cob만 다시 깔면 되는 상황이면 './linux-setup.sh --dart-only' 가 더 빠릅니다)"
+echo "     ↳ AWS를 쓴다면 — 로그인을 건너뛰었거나 만료됐을 때: aws login (화면 없는 서버는 aws login --remote)"
 echo " 10. Trail-code(trail)를 레포에서 쓰려면(선택) — AGENTS.md가 trail 안내를 담은 프로젝트 폴더에서: trail init --dry-run"
 echo "     ↳ 먼저 --dry-run 으로 어떤 파일이 생기고 바뀌는지 확인한 뒤, 괜찮을 때만 trail init 을 실행하세요 (필수가 아닙니다)"
 echo "     ↳ trail init 으로 생기는 .claude/settings.json·.trail/ 을 커밋할지는 레포 성격에 따라 팀이 정합니다 — 이 스크립트는 권하지 않습니다"

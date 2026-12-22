@@ -591,7 +591,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #        Tailscale, Orca, Lumide, Zed, Rive, TrafficMonitor) + op + Pretendard 폰트
 #   1.5. 윈도우 시스템 설정 — 맥의 1.5 Xcode / 1.6 확장 / 3.3 번역 / 9 앱 권한 자리를 한데 모았다.
 #        개발자 모드와 긴 경로는 4단계 Flutter보다 **반드시 먼저** 와야 한다.
-#        1.5.1 브라우저 확장(ZenHub — Chrome·Edge)   1.5.2 브라우저 번역 언어(한국어)
+#        1.5.1 브라우저 확장(1Password Nightly — Chrome·Edge)   1.5.2 브라우저 번역 언어(한국어)
 #        1.5.3 개발자 모드(심볼릭 링크 허용)          1.5.4 긴 경로 허용
 #        1.5.5 빌드를 방해할 수 있는 보안 기능 안내 (-DefenderExclusions 를 붙였을 때만
 #              Defender 검사 제외 폴더를 실제로 등록한다)
@@ -602,8 +602,9 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   3.   CLI 도구 (git, go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop,
 #        direnv, lefthook, JDK 17)
 #   3.2. Git 사용자 이메일 (git config --global user.email)
-#   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login)
+#   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login, 안 되면 브라우저 로그인)
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh — Git Bash로 실행)
+#   3.6. AWS CLI 로그인 (aws login 브라우저 로그인 · Enter, s로 건너뜀)
 #   4-a. FVM + 팀 표준 Flutter($TeamFlutterVersion)  (+ 4-a-7 Windows 데스크톱 빌드 도구 — Visual Studio Build Tools)
 #   4-b. Dart 글로벌 패키지
 #   4-c. Google Cloud CLI
@@ -972,7 +973,7 @@ if (Test-Cmd 'scoop') {
 #   [맥과 다른 점 — 미리 알고 있으면 덜 당황한다]
 #   · 일부 앱은 "이 앱이 장치를 변경하도록 허용할까요?"(UAC) 창이 반드시 뜬다. 예를 눌러 주면 된다.
 #     (Android Studio · Chrome · 1Password · Tailscale · Orca · Zed)
-#   · Dia 브라우저와 Stats는 윈도우판이 없어 설치하지 않는다 (아래 안내 참고).
+#   · Stats는 윈도우판이 없어 설치하지 않는다 (아래 안내 참고).
 #   · 방금 깐 명령(op 등)은 지금 열려 있는 창의 PATH에는 안 잡힐 수 있어, 스크립트가 직접 보정한다.
 # ============================================================
 Write-Step "1. GUI 앱 설치 (Android Studio, Slack, Figma, Claude Desktop, Chrome, 1Password, Tailscale, Orca, Lumide, Zed, Rive, TrafficMonitor) + 1Password CLI(op) + Pretendard 폰트"
@@ -1030,10 +1031,8 @@ if (-not $WingetReady) {
   }
 }
 
-# 맥에서 설치하던 Dia 브라우저는 윈도우 정식 빌드가 아직 없다 (2026년 8월 기준 비공개 베타).
+# 맥 메뉴막대 앱 Stats는 윈도우판이 없어, 가장 비슷한 TrafficMonitor를 위에서 대신 설치했다.
 # 목록에서 조용히 사라지면 "빠뜨린 건가?" 하고 헷갈리므로, 왜 없는지 화면에 남긴다.
-Write-Info "Dia 브라우저는 윈도우 정식 빌드가 없어 건너뜁니다 → 함께 설치되는 Google Chrome을 사용해 주세요"
-# 맥 메뉴막대 앱 Stats도 윈도우판이 없어, 가장 비슷한 TrafficMonitor를 위에서 대신 설치했다.
 Write-Info "맥의 Stats(메뉴막대 시스템 모니터)는 윈도우판이 없어, 같은 역할의 TrafficMonitor를 대신 설치했습니다"
 
 # ------------------------------------------------------------
@@ -1277,9 +1276,8 @@ if ($RunInstall -or $SystemOnly -or $DefenderExclusions) {
 #     · 개발자 모드    — 꺼져 있으면 Flutter 앱 빌드가 아예 실패한다 (심볼릭 링크 필요)
 #     · 긴 경로 허용   — Flutter/Gradle 캐시 경로가 260자를 넘어 나는 빌드 실패를 줄인다
 #     · 보안 팝업 안내 — 방화벽·랜섬웨어 방지 때문에 생기는 '원인 모를 실패'를 미리 알려준다
-#   여기에 맥의 1.6단계(ZenHub 확장 자동 등록)와 3.3단계(번역 언어 한국어 설정)를
-#   Windows 방식으로 옮겨 함께 처리한다. Windows에는 Dia 브라우저가 아직 없으므로
-#   (2026-08 기준 비공개 베타) Chrome과 Edge 두 개만 다룬다.
+#   여기에 맥의 1.6단계(1Password Nightly 확장 자동 등록)와 3.3단계(번역 언어 한국어 설정)를
+#   Windows 방식으로 옮겨 함께 처리한다. 대상은 Chrome과 Edge 두 개다.
 #
 #   [왜 중간에 관리자 권한을 묻나]
 #   확장 등록 · 개발자 모드 · 긴 경로는 전부 '컴퓨터 전체 설정(HKLM 레지스트리)'이라
@@ -1319,7 +1317,7 @@ if ([Environment]::Is64BitOperatingSystem) {
 }
 
 # ------------------------------------------------------------
-# 1.5.1. 브라우저 확장 프로그램 자동 등록 (ZenHub for GitHub) — macOS 1.6단계 이식
+# 1.5.1. 브라우저 확장 프로그램 자동 등록 (1Password Nightly) — macOS 1.6단계 이식
 #   맥에서는 /Library/Application Support/<브라우저>/External Extensions/<ID>.json 파일을
 #   심어두는 '드롭인' 방식을 썼다. Windows는 같은 기능이 파일이 아니라 레지스트리로
 #   제공된다(구글 공식 문서 "External Extensions"). 확장 ID 이름의 키를 만들고
@@ -1334,17 +1332,38 @@ if ([Environment]::Is64BitOperatingSystem) {
 #   팀 세팅의 성격에 맞지 않아 일부러 쓰지 않는다.
 #
 #   [Edge는 한 가지가 더 필요하다]
-#   ZenHub는 Edge 애드온 스토어에 없고 크롬 웹스토어에만 있다. 그래서 Edge에도 크롬
+#   여기서 쓰는 Nightly 확장(ID)은 크롬 웹스토어의 것이다. 그래서 Edge에도 크롬
 #   웹스토어 주소(clients2.google.com)를 update_url로 넣어야 하고, Edge의
 #   '다른 스토어의 확장 허용' 토글이 켜져 있어야 실제로 설치된다. 그 토글의 기본값을
 #   미리 켜주는 '권장(Recommended) 정책'을 함께 넣는다 — 권장 정책이라 사용자가
 #   언제든 끌 수 있고 강제성이 없다.
+#
+#   [예전에 등록한 ZenHub 확장은 뺀다]
+#   예전 스크립트가 넣은 ZenHub 확장 키를 지우면 다음 브라우저 실행 때 확장도 빠진다.
+#   ZenHub MCP와 토큰은 그대로 쓴다.
 # ------------------------------------------------------------
-Write-Step "1.5.1. 브라우저 확장 프로그램 자동 등록 (ZenHub for GitHub — Chrome·Edge)"
+Write-Step "1.5.1. 브라우저 확장 프로그램 자동 등록 (1Password Nightly — Chrome·Edge)"
 
-$ZenHubExtId    = 'ogcgkffhplmphkaahpmffcafajaocjbd'                        # ZenHub for GitHub (크롬 웹스토어 ID)
+$OpExtId        = 'gejiddohjgogedgjnonbofjigllpkmbf'                        # 1Password Nightly (크롬 웹스토어 ID)
+$OldZenHubExtId = 'ogcgkffhplmphkaahpmffcafajaocjbd'                        # 예전에 등록하던 ZenHub for GitHub
 $ChromeStoreCrx = 'https://clients2.google.com/service/update2/crx'          # 크롬 웹스토어 배포 주소 (Edge도 이 주소를 써야 한다)
-$ZenHubStoreUrl = "https://chromewebstore.google.com/detail/zenhub-for-github/$ZenHubExtId"
+$OpExtStoreUrl  = "https://chromewebstore.google.com/detail/$OpExtId"
+
+# 예전 스크립트가 넣은 ZenHub 확장 등록을 지운다. 멱등: 없으면 아무것도 안 한다.
+foreach ($oldExtRoot in @($ChromeExtRoot, $EdgeExtRoot)) {
+  $oldExtKey = Join-Path $oldExtRoot $OldZenHubExtId
+  if (-not (Test-Path -LiteralPath $oldExtKey)) { continue }
+  if (-not $IsAdminNow) {
+    Write-Warn "예전 ZenHub 확장 등록을 지우려면 관리자 권한이 필요합니다 → 건너뜀 (수동: 관리자 PowerShell에서 Remove-Item '$oldExtKey')"
+    continue
+  }
+  try {
+    Remove-Item -LiteralPath $oldExtKey -Recurse -Force -ErrorAction Stop
+    Write-Ok "예전 ZenHub 확장 등록 해제 (브라우저를 다시 실행하면 확장이 제거됩니다)"
+  } catch {
+    Write-Warn "예전 ZenHub 확장 등록 해제 실패 ($($_.Exception.Message)) → 건너뜀 (수동: 관리자 PowerShell에서 Remove-Item '$oldExtKey')"
+  }
+}
 
 # 브라우저가 깔려 있는지 확인한다 (실행 파일이 있는 대표 위치 몇 군데만 본다).
 function Test-CocodeBrowserInstalled {
@@ -1378,7 +1397,7 @@ function Register-CocodeExternalExtension {
   try {
     $cur = (Get-ItemProperty -Path $key -Name 'update_url' -ErrorAction SilentlyContinue).update_url
     if ($cur -eq $UpdateUrl) {
-      Write-Ok "$BrowserName : ZenHub for GitHub 확장 이미 등록됨"
+      Write-Ok "$BrowserName : 1Password Nightly 확장 이미 등록됨"
       return
     }
   } catch {
@@ -1387,18 +1406,18 @@ function Register-CocodeExternalExtension {
   }
 
   if (-not $IsAdminNow) {
-    Write-Warn "$BrowserName : 확장 등록에 관리자 권한이 필요합니다 → 건너뜀 (수동 설치: $ZenHubStoreUrl 에서 '$($BrowserName)에 추가')"
+    Write-Warn "$BrowserName : 확장 등록에 관리자 권한이 필요합니다 → 건너뜀 (수동 설치: $OpExtStoreUrl 에서 '$($BrowserName)에 추가')"
     return
   }
 
   try {
     New-Item -Path $key -Force -ErrorAction Stop | Out-Null
     New-ItemProperty -Path $key -Name 'update_url' -Value $UpdateUrl -PropertyType String -Force -ErrorAction Stop | Out-Null
-    Write-Ok "$BrowserName : ZenHub for GitHub 확장 등록 완료"
+    Write-Ok "$BrowserName : 1Password Nightly 확장 등록 완료"
     Write-Info "  다음 $BrowserName 실행 때 자동으로 내려받습니다. 처음에는 '사용 안 함' 상태라"
     Write-Info "  브라우저 오른쪽 위 퍼즐/점 3개 메뉴에 뜨는 확인 창에서 '확장 사용'을 한 번 눌러 주세요"
   } catch {
-    Write-Warn "$BrowserName : 확장 등록 실패 ($($_.Exception.Message)) → 건너뜀 (수동 설치: $ZenHubStoreUrl)"
+    Write-Warn "$BrowserName : 확장 등록 실패 ($($_.Exception.Message)) → 건너뜀 (수동 설치: $OpExtStoreUrl)"
   }
 }
 
@@ -1416,8 +1435,8 @@ if ($env:ProgramFiles)          { $EdgeExePaths += (Join-Path $env:ProgramFiles 
 $ChromePresent = Test-CocodeBrowserInstalled -Paths $ChromeExePaths
 $EdgePresent   = Test-CocodeBrowserInstalled -Paths $EdgeExePaths
 
-Register-CocodeExternalExtension -BrowserName 'Chrome' -ExtRoot $ChromeExtRoot -ExtId $ZenHubExtId -UpdateUrl $ChromeStoreCrx -BrowserPresent $ChromePresent
-Register-CocodeExternalExtension -BrowserName 'Edge'   -ExtRoot $EdgeExtRoot   -ExtId $ZenHubExtId -UpdateUrl $ChromeStoreCrx -BrowserPresent $EdgePresent
+Register-CocodeExternalExtension -BrowserName 'Chrome' -ExtRoot $ChromeExtRoot -ExtId $OpExtId-UpdateUrl $ChromeStoreCrx -BrowserPresent $ChromePresent
+Register-CocodeExternalExtension -BrowserName 'Edge'   -ExtRoot $EdgeExtRoot   -ExtId $OpExtId-UpdateUrl $ChromeStoreCrx -BrowserPresent $EdgePresent
 
 # Edge 전용 — '다른 스토어의 확장 허용' 토글 기본값을 미리 켜 둔다.
 #   ⚠ 경로 끝의 \Recommended 가 핵심이다. 이 정책은 '권장' 전용이라 일반(강제) 경로에
@@ -1434,7 +1453,7 @@ if ($EdgePresent) {
     try {
       New-Item -Path $edgeRecommendedKey -Force -ErrorAction Stop | Out-Null
       New-ItemProperty -Path $edgeRecommendedKey -Name $edgeOtherStoresName -Value 1 -PropertyType DWord -Force -ErrorAction Stop | Out-Null
-      Write-Ok "Edge : '다른 스토어의 확장 허용' 기본값 켜짐 (ZenHub는 크롬 웹스토어에만 있어서 필요합니다)"
+      Write-Ok "Edge : '다른 스토어의 확장 허용' 기본값 켜짐 (1Password Nightly를 크롬 웹스토어에서 받기 때문에 필요합니다)"
       Write-Info "  권장 설정이라 언제든 edge://extensions 에서 다시 끌 수 있습니다"
     } catch {
       Write-Warn "Edge : '다른 스토어의 확장 허용' 설정 실패 ($($_.Exception.Message)) → 건너뜀 (수동: edge://extensions 에서 토글 켜기)"
@@ -2774,6 +2793,27 @@ if (-not (Test-Cmd 'gh')) {
   }
 }
 
+# 1Password 자동 로그인이 안 됐을 때의 대안 — 사람이 보고 있는 창이면 브라우저 로그인을 바로 이어서 한다.
+#   s 를 입력하면 건너뛰고, 비대화형 실행이면 묻지 않는다. 실패해도 경고 후 계속 진행한다.
+if ((Test-Cmd 'gh') -and (Test-Interactive) -and -not (Test-CoGhAuth)) {
+  try {
+    $ghAnswer = Read-Host '  ⏸  브라우저로 GitHub에 로그인하려면 Enter · 건너뛰려면 s 입력 후 Enter'
+    if ("$ghAnswer".Trim() -eq 's') {
+      Write-Warn "GitHub 로그인 건너뜀 (수동: gh auth login → gh auth setup-git)"
+    } else {
+      & gh auth login --hostname github.com --git-protocol https --web
+      if (Test-CoGhAuth) {
+        & gh auth setup-git
+        Write-Ok "gh 브라우저 로그인 완료 (git도 이 인증을 그대로 사용)"
+      } else {
+        Write-Warn "gh 브라우저 로그인 실패 → 건너뜀 (수동: gh auth login → gh auth setup-git)"
+      }
+    }
+  } catch {
+    Write-Warn "gh 브라우저 로그인 중 오류 → 건너뜀 (수동: gh auth login → gh auth setup-git)"
+  }
+}
+
 # ============================================================
 # 3.5. cocode-skills 팀 플러그인 설치 (사설 레포 coco-de/skills)
 #
@@ -2886,6 +2926,77 @@ if (-not (Test-CoGhAuth)) {
     Write-Ok "cocode-skills 팀 플러그인 설치 완료"
   } else {
     Write-Warn "cocode-skills가 설치되지 않았습니다 → 위 안내 확인 후 스크립트를 다시 실행하세요"
+  }
+}
+
+# ============================================================
+# 3.6. AWS CLI 로그인 (aws login — 브라우저 로그인)
+#
+# 왜 이걸 하나요?
+#   awscli는 설치만으로는 쓸 수 없고 내 AWS 계정으로 로그인해야 합니다. `aws login` 은
+#   브라우저에서 평소 AWS 콘솔에 들어가듯 로그인하면 잠깐만 유효한 임시 자격 증명을 받아 옵니다.
+#   오래 쓰는 비밀 키(Access Key)를 만들거나 파일에 적어 둘 필요가 없습니다.
+#   · 사람마다 계정이 달라 GitHub처럼 1Password 공용 토큰으로 대신하지 않습니다.
+#   · 기본 리전이 없으면 aws 가 직접 물어봅니다 (예: 서울은 ap-northeast-2).
+#   · AWS CLI 2.32.0 이상이 필요하고, IAM 사용자라면 로그인 권한(SignInLocalDevelopmentAccess)이 있어야 합니다.
+#
+# 멱등성: 이미 쓸 수 있는 자격 증명(aws login·SSO·키)이 있으면 건너뜁니다.
+# 건너뛰기: s 를 입력하거나 비대화형 실행이면 건너뜁니다. AWS를 안 쓰는 팀원은 s 를 누르면 됩니다.
+# ============================================================
+Write-Step "3.6. AWS CLI 로그인 (aws login)"
+
+# 방금 설치한 직후에는 이 창의 PATH에 aws 가 없을 수 있어 기본 설치 위치도 함께 본다.
+function Get-CoAwsPath {
+  if (Test-Cmd 'aws') { return 'aws' }
+  if ($env:ProgramFiles) {
+    $awsExe = Join-Path $env:ProgramFiles 'Amazon\AWSCLIV2\aws.exe'
+    if (Test-Path -LiteralPath $awsExe) { return $awsExe }
+  }
+  return $null
+}
+
+# 지금 자격 증명으로 AWS를 실제로 호출할 수 있는지 확인한다 (10단계 검증에서도 쓴다).
+#   네트워크가 막혀도 오래 멈추지 않도록 시간 제한을 두고, EC2 서버용 자격 증명 탐색은 끈다.
+function Test-CoAwsAuth {
+  $awsCmd = Get-CoAwsPath
+  if (-not $awsCmd) { return $false }
+  $prevMetadata = $env:AWS_EC2_METADATA_DISABLED
+  $prevAttempts = $env:AWS_MAX_ATTEMPTS
+  try {
+    $env:AWS_EC2_METADATA_DISABLED = 'true'
+    $env:AWS_MAX_ATTEMPTS = '1'
+    & $awsCmd sts get-caller-identity --no-cli-pager --cli-connect-timeout 5 --cli-read-timeout 10 2>&1 | Out-Null
+    return ($LASTEXITCODE -eq 0)
+  } catch {
+    return $false
+  } finally {
+    $env:AWS_EC2_METADATA_DISABLED = $prevMetadata
+    $env:AWS_MAX_ATTEMPTS = $prevAttempts
+  }
+}
+
+$coAws = Get-CoAwsPath
+if (-not $coAws) {
+  Write-Warn "awscli 미설치 → AWS 로그인 건너뜀 (수동: winget install -e --id Amazon.AWSCLI 로 설치한 뒤 새 창에서 aws login)"
+} elseif (Test-CoAwsAuth) {
+  Write-Ok "AWS 이미 로그인됨 (건너뜀)"
+} elseif (-not (Test-Interactive)) {
+  Write-Warn "비대화형 실행 → AWS 로그인 건너뜀 (수동: aws login)"
+} else {
+  try {
+    $awsAnswer = Read-Host '  ⏸  브라우저로 AWS에 로그인하려면 Enter · AWS를 쓰지 않으면 s 입력 후 Enter'
+    if ("$awsAnswer".Trim() -eq 's') {
+      Write-Warn "AWS 로그인 건너뜀 (나중에 직접: aws login)"
+    } else {
+      & $coAws login
+      if ($LASTEXITCODE -eq 0) {
+        Write-Ok "AWS 로그인 완료 (만료되면 다시: aws login)"
+      } else {
+        Write-Warn "AWS 로그인 실패 → 건너뜀 (수동: aws login · 'login' 명령이 없다고 나오면 먼저 winget upgrade -e --id Amazon.AWSCLI)"
+      }
+    }
+  } catch {
+    Write-Warn "AWS 로그인 중 오류 → 건너뜀 (수동: aws login)"
   }
 }
 
@@ -5252,6 +5363,8 @@ Write-Host ("  agy(antigravity): " + $(if (Test-Cmd 'agy') { "✓ 설치됨 (최
 Write-Host ("  slack   : " + $(if (Test-Cmd 'slack') { $v = (& slack version 2>$null | Select-Object -First 1); if ($v) { $v } else { "✓ 설치됨" } } else { "❌ (수동 설치: PowerShell 7에서 irm https://downloads.slack-edge.com/slack-cli/install-windows.ps1 | iex)" }))
 Write-Host ("  Claude Bash 경로: " + $(if ($env:CLAUDE_CODE_GIT_BASH_PATH -and (Test-Path $env:CLAUDE_CODE_GIT_BASH_PATH)) { "✓ " + $env:CLAUDE_CODE_GIT_BASH_PATH } else { "❌ (Git for Windows 확인 — 없으면 Claude Code가 Bash 대신 PowerShell을 씁니다)" }))
 $ghOk = $false; if (Test-Cmd 'gh') { & gh auth status 2>&1 | Out-Null; $ghOk = ($LASTEXITCODE -eq 0) }; Write-Host ("  GitHub 인증(gh): " + $(if ($ghOk) { "✓ 인증됨" } else { "❌ (1Password 'API Token' 볼트의 'GitHub API Token' 확인 · 수동: gh auth login)" }))
+# AWS 로그인: 3.6단계 결과 — 로그인은 시간이 지나면 만료되므로 실제 호출로 확인합니다.
+Write-Host ("  AWS 로그인: " + $(if ((Test-Cmd 'Test-CoAwsAuth') -and (Test-CoAwsAuth)) { "✓ 로그인됨" } else { "❌ (AWS를 쓴다면: aws login)" }))
 # 연결을 시도하지 않고 설정 파일의 등록 여부만 확인합니다. 인증은 새 세션에서 확인합니다.
 foreach ($mcpClient in @('claude', 'opencode')) {
     $cfg = $null; $mcpKey = 'mcpServers'; $mcpConfig = Join-Path $env:USERPROFILE '.claude.json'
@@ -5281,8 +5394,8 @@ Write-Host "  npm       : $(if (Get-Command npm -ErrorAction SilentlyContinue) {
 
 Write-Host ''
 Write-Host '── 윈도우 시스템 설정 · 브라우저 ─────────────' -ForegroundColor DarkCyan
-Write-Host "  ZenHub 확장(Chrome): $(if ((Test-Path 'HKLM:\SOFTWARE\Wow6432Node\Google\Chrome\Extensions\ogcgkffhplmphkaahpmffcafajaocjbd') -or (Test-Path 'HKLM:\SOFTWARE\Google\Chrome\Extensions\ogcgkffhplmphkaahpmffcafajaocjbd')) { '✓ 등록됨 (Chrome 실행 후 확인 창에서 확장 사용 클릭 필요)' } else { '❌ (수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/ogcgkffhplmphkaahpmffcafajaocjbd)' })"
-Write-Host "  ZenHub 확장(Edge)  : $(if ((Test-Path 'HKLM:\SOFTWARE\Wow6432Node\Microsoft\Edge\Extensions\ogcgkffhplmphkaahpmffcafajaocjbd') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Edge\Extensions\ogcgkffhplmphkaahpmffcafajaocjbd')) { '✓ 등록됨 (Edge 실행 후 확인 창에서 확장 사용 클릭 필요)' } else { '❌ (수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/ogcgkffhplmphkaahpmffcafajaocjbd)' })"
+Write-Host "  1Password Nightly 확장(Chrome): $(if ((Test-Path 'HKLM:\SOFTWARE\Wow6432Node\Google\Chrome\Extensions\gejiddohjgogedgjnonbofjigllpkmbf') -or (Test-Path 'HKLM:\SOFTWARE\Google\Chrome\Extensions\gejiddohjgogedgjnonbofjigllpkmbf')) { '✓ 등록됨 (Chrome 실행 후 확인 창에서 확장 사용 클릭 필요)' } else { '❌ (수동 설치: https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf)' })"
+Write-Host "  1Password Nightly 확장(Edge)  : $(if ((Test-Path 'HKLM:\SOFTWARE\Wow6432Node\Microsoft\Edge\Extensions\gejiddohjgogedgjnonbofjigllpkmbf') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Edge\Extensions\gejiddohjgogedgjnonbofjigllpkmbf')) { '✓ 등록됨 (Edge 실행 후 확인 창에서 확장 사용 클릭 필요)' } else { '❌ (수동 설치: https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf)' })"
 Write-Host "  Edge 다른 스토어 확장 허용: $(if ((Get-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\Recommended' -Name ControlDefaultStateOfAllowExtensionFromOtherStoresSettingEnabled -ErrorAction SilentlyContinue).ControlDefaultStateOfAllowExtensionFromOtherStoresSettingEnabled -eq 1) { '✓ 켜짐' } else { '❌ (edge://extensions 에서 다른 스토어의 확장 허용 토글을 직접 켜기)' })"
 Write-Host "  브라우저 번역(Chrome): $(if ((Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Preferences')) -and ((Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Preferences') -Raw -Encoding UTF8 | ConvertFrom-Json).translate_recent_target -eq 'ko')) { '✓ 한국어로 번역 설정됨' } else { '❌ (chrome://settings/languages 에서 직접 설정 · Chrome 완전 종료 후 스크립트 재실행)' })"
 Write-Host "  브라우저 번역(Edge)  : $(if ((Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data\Default\Preferences')) -and ((Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data\Default\Preferences') -Raw -Encoding UTF8 | ConvertFrom-Json).translate_recent_target -eq 'ko')) { '✓ 한국어로 번역 설정됨' } else { '❌ (edge://settings/languages 에서 직접 설정 · Edge 완전 종료 후 스크립트 재실행)' })"
@@ -5329,6 +5442,7 @@ Write-Host '       확인: op account list 에 팀 계정이 보이면 성공 �
 Write-Host '  7. GitHub 인증(gh)이 ❌ 이면 cocode-skills·cob(co-bricks) 둘 다 설치되지 않습니다'
 Write-Host '     ↳ 자동 로그인은 팀 "API Token" 볼트 > "GitHub API Token" > credential 필드에서 읽어 처리됩니다'
 Write-Host '     ↳ 안 되면 수동으로: gh auth login → 그 뒤  .\win-setup.ps1 -DartOnly (cob만 다시 깔면 되는 경우)'
+Write-Host '     ↳ AWS를 쓴다면 — 로그인을 건너뛰었거나 만료됐을 때: aws login (브라우저 로그인)'
 Write-Host '  8. lefthook(Git 훅)은 레포마다 한 번씩 켜야 합니다 — lefthook.yml 이 있는 프로젝트 폴더에서: lefthook install'
 Write-Host '  9. Tailscale·Slack·Figma·Claude Desktop은 각각 처음 실행할 때 팀 계정으로 로그인해 주세요'
 Write-Host ' 10. 프롬프트 아이콘이 □ 로 보이면 터미널 폰트가 아직 안 바뀐 것입니다'

@@ -302,7 +302,7 @@ chmod +x linux-setup.sh
 | **0** | apt 기반 구성 — 빌드 필수 패키지, Flutter 리눅스 데스크톱 빌드 의존성, 에뮬레이터 라이브러리 |
 | **0.5** | 팀 셸 설정(`.zshrc`·`.p10k.zsh`) 확보 |
 | **1** | GUI 앱 — Android Studio · Slack · Chrome · 1Password · Tailscale · Orca · Lumide · Zed · Claude Desktop · btop |
-| **1.6** | Chrome 확장 자동 등록 (ZenHub for GitHub) |
+| **1.6** | Chrome 확장 자동 등록 ([1Password Nightly](https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf)) · 예전에 등록한 ZenHub 확장은 등록 해제 |
 | **1.7** | Pretendard 폰트 9개 스타일 |
 | **1.8** | 1Password CLI(`op`) — 화면 없는 환경에서 1단계를 건너뛴 경우에만 동작 |
 | **2** | Claude Code CLI |
@@ -312,8 +312,9 @@ chmod +x linux-setup.sh
 | **3** | CLI 도구 — go · git · gh · jq · docker · direnv · JDK 17 · awscli · lefthook |
 | **3.2** | Git 사용자 이메일 설정 |
 | **3.3** | Chrome 번역 언어 자동 설정 (한국어) |
-| **3.4** | GitHub 인증 자동화 (1Password 팀 토큰 → `gh auth login`) |
+| **3.4** | GitHub 인증 자동화 (1Password 팀 토큰 → `gh auth login`, 안 되면 브라우저 로그인) |
 | **3.5** | cocode-skills 팀 플러그인 |
+| **3.6** | AWS CLI 로그인 (`aws login` 브라우저 로그인 · AWS를 안 쓰면 `s`로 건너뜀) |
 | **4** | Flutter/Dart(fvm) · Dart 글로벌 패키지 · gcloud · DCM · Android SDK/AVD |
 | **5** | Python (pyenv로 최신 3.x) |
 | **6** | Node.js (nvm으로 LTS) |
@@ -360,7 +361,7 @@ chmod +x linux-setup.sh
 | <img src="assets/icons/nvm.svg" width="20"> | **nvm** | Node.js 버전 관리 (공식 설치 스크립트) |
 | <img src="assets/icons/github.svg" width="20"> | **gh** | GitHub CLI — PR·이슈 조작, 3.4단계 자동 로그인 (공식 apt 저장소) |
 | | **jq** | JSON 처리 — 3.3단계 브라우저 설정 편집에도 씁니다 (`apt install jq`) |
-| | **awscli** | AWS 명령줄 도구 (공식 zip 설치본 v2) |
+| | **awscli** | AWS 명령줄 도구 (공식 zip 설치본 v2). 3.6단계에서 `aws login`으로 로그인합니다 — 2.32.0 이상 필요, IAM 사용자는 `SignInLocalDevelopmentAccess` 권한 필요, 화면 없는 서버는 `aws login --remote` |
 | <img src="assets/icons/docker.svg" width="20"> | **Docker Engine** | 컨테이너 실행 — Jira MCP가 이걸로 뜹니다 (공식 apt 저장소 · **리눅스는 네이티브라 colima가 필요 없습니다**) |
 | | **direnv** | 폴더별 환경변수 자동 적용 (`apt install direnv`) |
 | <img src="assets/icons/lefthook.svg" width="20"> | **lefthook** | 커밋·푸시 직전 포맷/린트/테스트 자동 실행 (레포마다 최초 1회 `lefthook install` 필요) |
@@ -446,8 +447,8 @@ chmod +x linux-setup.sh
 | **fastlane** | 팀에서는 주로 iOS 배포에 씁니다 | 안드로이드 배포만 필요하면 `gem install fastlane`으로 직접 설치할 수 있습니다 |
 | **Figma 데스크톱 앱** | 리눅스 빌드가 없습니다 | [figma.com](https://figma.com) 웹 사용. 원격 `figma` MCP는 리눅스에서도 두 AI 도구에 동일하게 등록됩니다 |
 | **Rive 데스크톱 앱** | 리눅스 빌드가 없습니다 | [editor.rive.app](https://editor.rive.app) 웹 에디터 — 공식 문서상 데스크톱과 기능이 같습니다 |
-| **Dia 브라우저·리모트 디버깅 연결** | 리눅스 빌드가 없습니다 | `chrome-devtools` MCP가 별도 Chrome을 실행합니다. 맥 전용 `--autoConnect`·Dia 프로필 경로는 지정하지 않습니다 |
 | **ego lite (에이전트용 브라우저)** | 맥 전용 앱입니다. 리눅스는 공식 로드맵 단계라 빌드가 없습니다(윈도우도 클로즈드 베타 준비 중) | 에이전트의 브라우저 작업은 기본 MCP(`chrome-devtools`·`playwright`)가 Chrome으로 처리합니다. 정식 출시되면 설치 방식을 확인해 `linux-setup.sh`에 추가합니다 → [맥의 ego lite 설명](../macos/README.md#ego-lite) |
+| **Caffeine (잠자기 방지)** | 맥 전용 메뉴막대 앱입니다 | 설정 > 전원에서 화면·절전 시간을 늘리거나, 명령 하나가 끝날 때까지만 막으려면 `systemd-inhibit <명령>`을 씁니다 |
 | **mas (App Store CLI)** | App Store가 없습니다 | apt·snap이 그 역할을 합니다 |
 
 > ⚠️ **iOS 개발이 업무에 포함된다면 리눅스 PC만으로는 부족합니다.** Flutter 앱의 iOS 빌드·시뮬레이터·App Store 배포는 macOS에서만 가능하므로, 맥이 별도로 필요합니다.
@@ -499,7 +500,7 @@ opencode mcp list             # 실제 연결 상태 확인
 
 Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. 스크립트의 `✓ 등록됨`은 설정 저장 확인이며 로그인·서버 연결 성공과는 다릅니다. 브라우저 MCP 패키지는 최초 연결 때 `npx`가 내려받습니다. 전체 스크립트를 재실행하면 이 등록도 갱신됩니다(`--dart-only`·`--env-only`는 각자의 단계만 실행합니다).
 
-브라우저 디버깅은 **`chrome-devtools` MCP가 별도 Chrome을 실행**하는 방식입니다. [macOS의 Dia 연결](../macos/README.md#dia-remote-debugging)은 Dia 실행·리모트 디버깅 허용이 필요하지만, 리눅스에는 Dia 빌드가 없어 해당 설정을 넣지 않습니다. `playwright`도 Chrome을 사용합니다.
+브라우저 디버깅은 **`chrome-devtools` MCP가 별도 Chrome을 실행**하는 방식입니다. `playwright`도 Chrome을 사용합니다.
 
 스크립트가 끝나면 마지막에 설치 검증 결과를 보여줍니다. 이런 모양입니다.
 
@@ -539,7 +540,8 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
 | **4** | 레포마다 최초 1회 `lefthook install` | 커밋 훅은 레포별로 등록해야 동작합니다 |
 | **5** | 1Password 연동이 안 됐다면 → 켠 뒤 `./linux-setup.sh --env-only` | 팀 공용 토큰(ZenHub·Jira 등) 주입이 건너뛰어졌을 수 있습니다 |
 | **6** | 두 도구 재시작 + Figma·Mobbin OAuth 로그인 ([기본 MCP 표](#default-mcp)) | 원격 MCP는 최초 인증이 필요합니다. OpenCode 모델 계정도 `/connect`로 연결합니다 |
-| **7** | (선택) 레포에서 `trail` 쓰기 — 프로젝트 폴더에서 먼저 `trail init --dry-run` | AGENTS.md가 trail 안내를 담은 레포에서만 쓰며 **필수가 아닙니다.** 설치만으로는 어떤 레포도 바뀌지 않습니다 |
+| **7** | (AWS를 쓴다면) `aws login` | 설치 중 건너뛰었거나 로그인이 만료됐을 때 실행합니다 |
+| **8** | (선택) 레포에서 `trail` 쓰기 — 프로젝트 폴더에서 먼저 `trail init --dry-run` | AGENTS.md가 trail 안내를 담은 레포에서만 쓰며 **필수가 아닙니다.** 설치만으로는 어떤 레포도 바뀌지 않습니다 |
 
 > **Trail-code(`trail`) 사용 메모** — 먼저 `trail init --dry-run`으로 어떤 파일이 생기고 바뀌는지 확인한 뒤, 괜찮을 때만 `trail init`을 실행하세요.
 >

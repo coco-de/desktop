@@ -49,8 +49,6 @@ class DefaultMcpTests(unittest.TestCase):
                 self.assertEqual(opencode["mcp"]["law-mcp"], {"type": "remote", "url": "https://www.law.go.kr/lawmcp", "enabled": True})
                 self.assertIn("cob:cob_mcp", opencode["mcp"]["cob"]["command"])
                 browser_args = ["-y", "chrome-devtools-mcp@latest"]
-                if script == SCRIPTS[0]:
-                    browser_args += ["--autoConnect", f"--user-data-dir={Path(tmp) / 'Library/Application Support/Dia/User Data'}"]
                 self.assertEqual(claude["mcpServers"]["chrome-devtools"]["args"], browser_args)
                 self.assertEqual(opencode["mcp"]["chrome-devtools"]["command"], ["npx"] + browser_args)
                 self.assertEqual(opencode["mcp"]["playwright"]["command"],
@@ -70,16 +68,18 @@ class DefaultMcpTests(unittest.TestCase):
                 claude = home / ".claude.json"
                 opencode = home / "별도 config/opencode/opencode.json"
                 opencode.parent.mkdir(parents=True)
+                old_dia_args = ["--autoConnect", f"--user-data-dir={home / 'Library/Application Support/Dia/User Data'}"]
                 original = {"projects": {"/user/work": {"trusted": True}}, "mcpServers": {
                     "personal": {"type": "stdio", "command": "user-server", "args": []},
                     "mcp-atlassian": {"command": "docker", "args": ["run", IMAGE]},
                     "dart": {"command": "old-dart", "args": [], "env": {"STALE": "remove"}},
-                    "chrome-devtools": {"command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"]},
+                    # 예전 스크립트가 저장한 Dia 연결 설정 — 재실행하면 별도 Chrome 실행으로 바뀌어야 한다.
+                    "chrome-devtools": {"command": "npx", "args": ["-y", "chrome-devtools-mcp@latest", *old_dia_args]},
                 }}
                 claude.write_text(json.dumps(original))
                 custom = {"username": "팀원", "permission": {"edit": "ask"}, "mcp": {
                     "personal": {"type": "remote", "url": "https://example.com/mcp"},
-                    "chrome-devtools": {"type": "local", "command": ["npx", "-y", "chrome-devtools-mcp@latest"]},
+                    "chrome-devtools": {"type": "local", "command": ["npx", "-y", "chrome-devtools-mcp@latest", *old_dia_args]},
                 }}
                 opencode.write_text(json.dumps(custom))
                 comment_config = opencode.with_suffix(".jsonc")
@@ -92,12 +92,9 @@ class DefaultMcpTests(unittest.TestCase):
                 self.assertNotIn("env", after["mcpServers"]["dart"])
                 self.assertEqual(json.loads(opencode.read_text())["permission"], custom["permission"])
                 self.assertIn("// 사용자 설정", comment_config.read_text())
-                if script == SCRIPTS[0]:
-                    profile_arg = f"--user-data-dir={home / 'Library/Application Support/Dia/User Data'}"
-                    self.assertIn(profile_arg, after["mcpServers"]["chrome-devtools"]["args"])
-                    self.assertIn("--autoConnect", after["mcpServers"]["chrome-devtools"]["args"])
-                    self.assertIn(profile_arg, json.loads(opencode.read_text())["mcp"]["chrome-devtools"]["command"])
-                    self.assertIn("--autoConnect", json.loads(opencode.read_text())["mcp"]["chrome-devtools"]["command"])
+                self.assertEqual(after["mcpServers"]["chrome-devtools"]["args"], ["-y", "chrome-devtools-mcp@latest"])
+                self.assertEqual(json.loads(opencode.read_text())["mcp"]["chrome-devtools"]["command"],
+                                 ["npx", "-y", "chrome-devtools-mcp@latest"])
                 before_repeat = [path.read_bytes() for path in (claude, opencode)]
                 self.run_step(script, home)
                 self.assertEqual(before_repeat, [path.read_bytes() for path in (claude, opencode)])
@@ -124,16 +121,12 @@ class DefaultMcpTests(unittest.TestCase):
                 claude, _ = self.run_step(script, home)
                 self.assertEqual(json.loads(claude.read_text())["mcpServers"]["mcp-atlassian"], legacy)
 
-    def test_three_platform_definitions_match_except_windows_wrappers_and_dia_connection(self):
+    def test_three_platform_definitions_match_except_windows_wrappers(self):
         definitions = []
         for script in SCRIPTS + [WINDOWS]:
             source = script.read_text(encoding="utf-8-sig")
             match = re.search(r"\n(\{\n  \"cob\".*?\n\})\n(?:MCP_JSON|'@)", source, re.S)
             values = json.loads(match.group(1))
-            if script == SCRIPTS[0]:
-                self.assertEqual(values["chrome-devtools"]["args"],
-                                 ["-y", "chrome-devtools-mcp@latest", "--autoConnect"])
-                values["chrome-devtools"]["args"].remove("--autoConnect")
             for entry in values.values():
                 if entry.get("command") == "cmd":
                     self.assertEqual(entry["args"][0], "/c")
@@ -178,8 +171,7 @@ class DefaultMcpTests(unittest.TestCase):
             self.assertEqual(set(config["mcp"]), NAMES)
             self.assertEqual(config["mcp"]["dart"]["command"], ["dart", "mcp-server"])
             self.assertEqual(config["mcp"]["chrome-devtools"]["command"], [
-                "npx", "-y", "chrome-devtools-mcp@latest", "--autoConnect",
-                f"--user-data-dir={home / 'Library/Application Support/Dia/User Data'}",
+                "npx", "-y", "chrome-devtools-mcp@latest",
             ])
 
 
