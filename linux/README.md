@@ -380,6 +380,7 @@ chmod +x linux-setup.sh
 | | 도구 | 용도 |
 |---|---|---|
 | <img src="assets/icons/flutter.svg" width="20"> | **Flutter (3.47.6)** | 팀 표준 버전. fvm으로 설치해 기본 버전으로 고정 (`fvm global 3.47.6` — 예전에 stable로 세팅한 PC도 다시 실행하면 3.47.6으로 바뀝니다) |
+| <img src="assets/icons/dart.svg" width="20"> | **Dart** | Flutter 앱과 서버를 작성하는 프로그래밍 언어. Flutter에 함께 들어 있어 따로 설치하지 않습니다 |
 | <img src="assets/icons/dart.svg" width="20"> | **fvm** | Flutter 버전 관리 (공식 설치 스크립트) |
 | <img src="assets/icons/dart.svg" width="20"> | **melos** | 모노레포 패키지 관리 |
 | <img src="assets/icons/dart.svg" width="20"> | **mason_cli** | 코드 템플릿(brick) 생성 |
