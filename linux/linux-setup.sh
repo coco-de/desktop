@@ -1802,6 +1802,19 @@ fi
 #   ⚠ 후 계속 진행한다 — 아래 3.5단계와 4단계 cob 설치가 각자 gh 인증 상태를 다시 확인해
 #   알맞게 건너뛰므로 전체 설치가 멈추지 않는다.
 # ------------------------------------------------------------
+# GitHub(3.4)·AWS(3.6) 로그인은 1Password 를 쓰므로, 1Password CLI 연결을 먼저 마친다.
+#   화면이 없는 환경(HAS_GUI=1)이나 파이프 실행에서는 기다리지 않고 넘어간다.
+if have op && (( HAS_GUI == 0 )) && [[ -t 0 ]]; then
+  while ! op_has_account; do
+    info "1Password 앱에 팀 계정으로 로그인하고, 설정 > 개발자 > '1Password CLI와 통합' 을 켜 주세요"
+    info "Chrome 의 1Password 확장에도 로그인해 두면 브라우저 로그인이 편합니다"
+    printf "  ⏸  설정을 마쳤으면 Enter(재확인) · 나중에 하려면 s 입력 후 Enter: "
+    read -r op_ans || op_ans="s"
+    if [[ "$op_ans" == "s" || "$op_ans" == "S" ]]; then break; fi
+  done
+  unset op_ans
+fi
+
 log "3.4. GitHub 인증 자동화 (1Password → gh auth login)"
 GITHUB_TOKEN_OP_REF="op://API Token/GitHub API Token/credential"  # 팀 공용 항목 경로 (토큰 값은 1Password에만 존재)
 if have gh && gh auth status >/dev/null 2>&1; then

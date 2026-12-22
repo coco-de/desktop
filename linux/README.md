@@ -311,7 +311,7 @@ chmod +x linux-setup.sh
 | **3** | CLI 도구 — go · git · gh · jq · docker · direnv · JDK 17 · awscli · lefthook |
 | **3.2** | Git 사용자 이메일 설정 |
 | **3.3** | Chrome 번역 언어 자동 설정 (한국어) |
-| **3.4** | GitHub 인증 자동화 (1Password 팀 토큰 → `gh auth login`, 안 되면 브라우저 로그인) |
+| **3.4** | 1Password CLI 연결 확인(안 돼 있으면 안내 후 대기) → GitHub 인증 자동화 (1Password 팀 토큰 → `gh auth login`, 안 되면 브라우저 로그인) |
 | **3.5** | cocode-skills 팀 플러그인 |
 | **3.6** | AWS CLI 로그인 (`aws login` 브라우저 로그인 · AWS를 안 쓰면 `s`로 건너뜀) |
 | **4** | Flutter/Dart(fvm) · Dart 글로벌 패키지 · gcloud · DCM · Android SDK/AVD |
