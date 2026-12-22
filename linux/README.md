@@ -224,7 +224,6 @@ chmod +x linux-setup.sh
 **🔌 AI 도구 · 기본 MCP 추가 항목**
 
 <table><tr>
-<td align="center" width="100"><img src="assets/icons/opencode.svg" width="36" height="36" alt="OpenCode"><br><sub><b>OpenCode</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/mobbin.png" width="36" height="36" alt="Mobbin MCP"><br><sub><b>Mobbin MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/atlassian.svg" width="36" height="36" alt="Atlassian MCP"><br><sub><b>Atlassian MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/zenhub.png" width="36" height="36" alt="ZenHub MCP"><br><sub><b>ZenHub MCP</b></sub></td>
@@ -233,7 +232,7 @@ chmod +x linux-setup.sh
 <td align="center" width="100"><img src="assets/icons/playwright.png" width="36" height="36" alt="Playwright MCP"><br><sub><b>Playwright MCP</b></sub></td>
 </tr></table>
 
-<sub>※ OpenCode·Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다.</sub>
+<sub>※ Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다.</sub>
 
 **💙 Flutter · Dart 패키지**
 
@@ -320,7 +319,7 @@ chmod +x linux-setup.sh
 | **6** | Node.js (nvm으로 LTS) |
 | **6.1** | codex 재설치 시도 — 2.6단계는 Node.js보다 앞이라 그때 건너뛰었기 때문 |
 | **6.5** | Claude Code 상태줄 (ccstatusline) |
-| **6.6** | OpenCode CLI(`npm install -g opencode-ai`) + 두 도구에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록 ([인증·실행 조건](#default-mcp)) |
+| **6.6** | Claude Code에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록 ([인증·실행 조건](#default-mcp)) |
 | **6.7** | Trail-code(`trail`, AI 에이전트용 코드베이스 지도 CLI) — `DO_NOT_TRACK=1 npm install -g @trailhq/trail-code` 후 `trail telemetry disable`로 사용 통계 끄기 |
 | **7** | oh-my-zsh + powerlevel10k |
 | **7.5** | 터미널 폰트 자동 적용 (MesloLGS NF) |
@@ -368,7 +367,6 @@ chmod +x linux-setup.sh
 | <img src="assets/icons/openjdk.svg" width="20"> | **JDK 17** | 안드로이드 빌드·`sdkmanager` 구동 (`apt install openjdk-17-jdk`) |
 | | **KVM** | 안드로이드 에뮬레이터 하드웨어 가속 (맥의 HVF, 윈도우의 WHPX에 해당) |
 | <img src="assets/icons/claude.svg" width="20"> | **Claude Code** | AI 코딩 CLI (공식 설치 스크립트) |
-| <img src="assets/icons/opencode.svg" width="20"> | **OpenCode** | 여러 AI 모델을 연결해 쓰는 코딩 CLI (`npm install -g opencode-ai`, 6.6단계) · 최초 실행 후 `/connect`로 모델 계정을 연결합니다 |
 | <img src="assets/icons/trail.png" width="20"> | **trail** (Trail-code) | 코드베이스 '지도'를 만들어 AI 에이전트가 파일을 덜 뒤지고 바로 찾게 해 주는 CLI (옛 이름 graft · [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code) · `DO_NOT_TRACK=1 npm install -g @trailhq/trail-code`, 6.7단계 · ⚠ Node 설치 후에 깔립니다). **사용 통계는 꺼 둔 상태**로 설치하며(하루 한 번 새 버전을 npm에 묻는 확인은 남습니다), 명령은 `trail`입니다 — 옛 `graft` 명령은 없습니다. 레포에 연결하는 `trail init`은 **선택 사항**입니다 ([후속 작업 7번](#after-install)) |
 | <img src="assets/icons/codex.png" width="20"> | **codex** | OpenAI 코딩 CLI (`npm install -g @openai/codex` · ⚠ Node 설치 후에 깔립니다) |
 | <img src="assets/icons/antigravity.png" width="20"> | **agy** | Google Antigravity CLI |
@@ -474,7 +472,7 @@ chmod +x linux-setup.sh
 
 <a id="default-mcp"></a>
 
-### 🔌 OpenCode·Claude Code 기본 MCP 11개
+### 🔌 Claude Code 기본 MCP 11개
 
 | | 등록 이름 | 하는 일 · 실행 방법 | 인증·준비 |
 |---|---|---|---|
@@ -490,15 +488,14 @@ chmod +x linux-setup.sh
 | <img src="assets/icons/chrome.svg" width="20"> | `chrome-devtools` | 브라우저·네트워크·성능 분석 · `npx -y chrome-devtools-mcp@latest` | Node.js LTS + Chrome |
 | <img src="assets/icons/playwright.png" width="20"> | `playwright` | 웹 화면 자동 조작·검증 · `npx -y @playwright/mcp@latest --browser chrome` | Node.js LTS + Chrome |
 
-등록 위치는 Claude Code의 `~/.claude.json`(`mcpServers`, 사용자 범위)과 OpenCode의 `~/.config/opencode/opencode.json`(`mcp`)입니다. `XDG_CONFIG_HOME`을 지정했다면 OpenCode는 그 아래에 저장합니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 11개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 기존 `opencode.jsonc`에 같은 이름의 MCP가 있으면 그 설정이 우선합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
+등록 위치는 Claude Code의 `~/.claude.json`(`mcpServers`, 사용자 범위)입니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 11개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
 
-실제 토큰 대신 Claude Code에는 `${VAR}`, OpenCode에는 `{env:VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 `~/.zshrc`에 주입됩니다. **새 터미널에서 두 도구를 완전히 종료했다 다시 실행**하고 아래를 확인하세요. OpenCode 모델 계정은 `/connect`로 연결합니다.
+실제 토큰 대신 Claude Code에는 `${VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 `~/.zshrc`에 주입됩니다. **새 터미널에서 Claude Code를 완전히 종료했다 다시 실행**하고 아래를 확인하세요.
+
+> 예전 스크립트가 설치한 OpenCode와 그 설정은 이 스크립트가 지우지 않습니다. 필요 없으면 `npm uninstall -g opencode-ai` 로 직접 지우세요.
 
 ```bash
 claude mcp list               # 실제 연결 상태 확인 · Claude Code 안에서는 /mcp
-opencode mcp auth figma       # 최초 Figma 로그인
-opencode mcp auth mobbin      # 최초 Mobbin 로그인
-opencode mcp list             # 실제 연결 상태 확인
 ```
 
 Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. 스크립트의 `✓ 등록됨`은 설정 저장 확인이며 로그인·서버 연결 성공과는 다릅니다. 브라우저 MCP 패키지는 최초 연결 때 `npx`가 내려받습니다. 전체 스크립트를 재실행하면 이 등록도 갱신됩니다(`--dart-only`·`--env-only`는 각자의 단계만 실행합니다).
@@ -521,11 +518,9 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
   ✓ gcloud       503.0.0
   ✓ node         v22.11.0 / npm 10.9.0
   ✓ python       3.13.1 (pyenv)
-  opencode: ...
   trail   : ...
   trail 통계: ...
   mcp:claude:figma: ✓ 등록됨 (연결·인증은 새 세션에서 확인)
-  mcp:opencode:figma: ✓ 등록됨 (연결·인증은 새 세션에서 확인)
   ✓ adb          35.0.2
   ✓ AVD          Pixel_7_API_35
   ❌ dcm         → 수동 설치: https://dcm.dev/docs/getting-started/
@@ -542,7 +537,7 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
 | **3** | `p10k configure` | 프롬프트 모양을 취향대로 (선택) |
 | **4** | 레포마다 최초 1회 `lefthook install` | 커밋 훅은 레포별로 등록해야 동작합니다 |
 | **5** | 1Password 연동이 안 됐다면 → 켠 뒤 `./linux-setup.sh --env-only` | 팀 공용 토큰(ZenHub·Jira 등) 주입이 건너뛰어졌을 수 있습니다 |
-| **6** | 두 도구 재시작 + Figma·Mobbin OAuth 로그인 ([기본 MCP 표](#default-mcp)) | 원격 MCP는 최초 인증이 필요합니다. OpenCode 모델 계정도 `/connect`로 연결합니다 |
+| **6** | Claude Code 재시작 + Figma·Mobbin OAuth 로그인 ([기본 MCP 표](#default-mcp)) | 원격 MCP는 최초 인증이 필요합니다. |
 | **7** | (AWS를 쓴다면) `aws login` | 설치 중 건너뛰었거나 로그인이 만료됐을 때 실행합니다 |
 | **8** | (선택) 레포에서 `trail` 쓰기 — 프로젝트 폴더에서 먼저 `trail init --dry-run` | AGENTS.md가 trail 안내를 담은 레포에서만 쓰며 **필수가 아닙니다.** 설치만으로는 어떤 레포도 바뀌지 않습니다 |
 

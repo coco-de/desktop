@@ -109,7 +109,7 @@ function Show-Usage {
 
   (옵션 없음)   co:code 팀 표준 개발환경 전체 설치 (0~10단계)
                 winget·Scoop이 없으면 0단계에서 자동으로 설치합니다.
-                OpenCode·Claude Code에 기본 MCP 11개를 함께 등록합니다(6.6단계).
+                Claude Code에 기본 MCP 11개를 등록합니다(6.6단계).
   -EnvOnly      1Password(op)에서 팀 공용 토큰(ZENHUB_API_TOKEN·JIRA_API_TOKEN·
                 SLANG_GPT_API_KEY·DCM_EMAIL·DCM_CI_KEY·SLACK_TEAM_ID·
                 SLACK_BOT_TOKEN·TYPESAFE_API_KEY·OPENAI_API_KEY·COCODE_ASC_*·
@@ -614,7 +614,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   5.   Python 최신 3.x (pyenv-win)
 #   6.   Node.js LTS (nvm-windows)
 #   6.5. Claude Code 상태줄
-#   6.6. OpenCode CLI + 두 도구의 기본 MCP 11개 직접 등록 (기존 설정 병합)
+#   6.6. Claude Code 기본 MCP 11개 직접 등록 (기존 설정 병합)
 #   6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI 설치 + 사용 통계 끄기
 #        (npm, 6단계 Node 이후 · 레포 연결 `trail init` 은 사람이 레포별로 선택해 실행)
 #   7.   PowerShell 프로필 + PSReadLine (맥의 oh-my-zsh 자리)
@@ -1169,6 +1169,18 @@ if (Test-Path $FontDir) {
 }
 if ($PretendardCount -ge 9) {
   Write-Ok "Pretendard 폰트 9종 이미 설치됨"
+  # 파일만 있고 등록이 빠지면 앱에서 글꼴이 보이지 않으므로, 등록은 다시 맞춰 둔다.
+  try {
+    $FontRegKey = 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'
+    if (-not (Test-Path $FontRegKey)) { New-Item -Path $FontRegKey -Force -ErrorAction Stop | Out-Null }
+    foreach ($FontFile in @(Get-ChildItem -Path $FontDir -Filter 'Pretendard-*' | Where-Object { $_.Extension -eq '.ttf' -or $_.Extension -eq '.otf' })) {
+      $FontSuffix = ' (TrueType)'
+      if ($FontFile.Extension -eq '.otf') { $FontSuffix = ' (OpenType)' }
+      New-ItemProperty -Path $FontRegKey -Name ($FontFile.BaseName + $FontSuffix) -Value $FontFile.FullName -PropertyType String -Force -ErrorAction Stop | Out-Null
+    }
+  } catch {
+    Write-Warn "Pretendard 폰트 등록 실패 → 건너뜀 (수동: 폰트 파일 선택 후 우클릭 > 설치)"
+  }
 } elseif ($OsBuild -gt 0 -and $OsBuild -lt 17763) {
   Write-Warn "이 윈도우 버전에서는 계정별 폰트 설치가 지원되지 않습니다 → 건너뜀 (수동 설치: https://github.com/orioncactus/pretendard/releases 에서 zip을 받아 ttf 파일을 모두 선택 후 우클릭 > '모든 사용자용으로 설치')"
 } else {
@@ -4390,27 +4402,16 @@ else {
 }
 
 # ============================================================
-# 6.6. OpenCode CLI + OpenCode·Claude Code 기본 MCP
+# 6.6. Claude Code 기본 MCP
 #   기본 11개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
 #              law-mcp, chrome-devtools, playwright
 #   로컬 실행 파일은 4단계(Dart)·6단계(Node)에서 준비합니다. Figma·Mobbin은 OAuth,
 #   Atlassian·Slack·ZenHub는 8.5단계의 팀 공용 토큰으로 인증합니다.
 #   law-mcp(법제처 법령 조회)는 인증이 없는 읽기 전용 서버라 준비할 것이 없습니다.
-#   npx와 dart는 Windows 배치 파일이므로 cmd /c로 감싸 두 클라이언트에 등록합니다.
+#   npx와 dart는 Windows 배치 파일이므로 cmd /c로 감싸 등록합니다.
 #   실제 토큰 대신 환경변수 참조를 저장하고, 기존 설정은 백업 후 병합합니다.
 # ============================================================
-Write-Step "6.6. OpenCode CLI 설치 + 기본 MCP 11개 등록 (OpenCode·Claude Code)"
-if (Test-Cmd 'opencode') {
-    Write-Ok "opencode 이미 설치됨"
-} elseif (Test-Cmd 'npm') {
-    try {
-        & npm install -g opencode-ai
-        if ($LASTEXITCODE -ne 0) { Write-Warn "OpenCode 설치 실패 → 건너뜀 (수동: npm install -g opencode-ai)" }
-        Add-UserPath (Join-Path $env:APPDATA 'npm')
-    } catch { Write-Warn "OpenCode 설치 실패 → 건너뜀 (수동: npm install -g opencode-ai)" }
-} else {
-    Write-Warn "npm 없음 → OpenCode 설치 건너뜀 (6단계 확인 후 재실행)"
-}
+Write-Step "6.6. Claude Code 기본 MCP 11개 등록"
 
 # 작은따옴표 here-string: ${VAR}를 지금 확장하지 않고 글자 그대로 저장합니다.
 $McpDefaults = @'
@@ -4428,82 +4429,46 @@ $McpDefaults = @'
   "playwright": {"type":"stdio","command":"cmd","args":["/c","npx","-y","@playwright/mcp@latest","--browser","chrome"]}
 }
 '@ | ConvertFrom-Json
-$OpenCodeConfigRoot = Join-Path $env:USERPROFILE '.config'
-if ($env:XDG_CONFIG_HOME) { $OpenCodeConfigRoot = $env:XDG_CONFIG_HOME }
-$OpenCodeConfigPath = Join-Path $OpenCodeConfigRoot 'opencode\opencode.json'
-foreach ($mcpClient in @('claude', 'opencode')) {
-    $mcpTmp = $null
-    try {
-        $mcpKey = 'mcpServers'
-        $mcpConfig = Join-Path $env:USERPROFILE '.claude.json'
-        if ($mcpClient -eq 'opencode') { $mcpKey = 'mcp'; $mcpConfig = $OpenCodeConfigPath }
-        $cfg = New-Object PSObject
-        if (Test-Path -LiteralPath $mcpConfig) {
-            $cfg = [IO.File]::ReadAllText($mcpConfig) | ConvertFrom-Json -ErrorAction Stop
-            if ($cfg -isnot [PSCustomObject] -or ($null -ne $cfg.$mcpKey -and $cfg.$mcpKey -isnot [PSCustomObject])) {
-                Write-Warn "$mcpConfig 형식 확인 필요 → 원본을 유지합니다"
-                continue
-            }
-            if (-not (Test-Path -LiteralPath "$mcpConfig.bak")) {
-                Copy-Item -LiteralPath $mcpConfig -Destination "$mcpConfig.bak" -ErrorAction Stop
-            }
+$mcpConfig = Join-Path $env:USERPROFILE '.claude.json'
+$mcpTmp = $null
+try {
+    $cfg = New-Object PSObject
+    $mcpValid = $true
+    if (Test-Path -LiteralPath $mcpConfig) {
+        $cfg = [IO.File]::ReadAllText($mcpConfig) | ConvertFrom-Json -ErrorAction Stop
+        if ($cfg -isnot [PSCustomObject] -or ($null -ne $cfg.mcpServers -and $cfg.mcpServers -isnot [PSCustomObject])) {
+            Write-Warn "$mcpConfig 형식 확인 필요 → 원본을 유지합니다"
+            $mcpValid = $false
+        } elseif (-not (Test-Path -LiteralPath "$mcpConfig.bak")) {
+            Copy-Item -LiteralPath $mcpConfig -Destination "$mcpConfig.bak" -ErrorAction Stop
         }
-        if ($null -eq $cfg.$mcpKey) {
-            $cfg | Add-Member -NotePropertyName $mcpKey -NotePropertyValue (New-Object PSObject) -Force
+    }
+    if ($mcpValid) {
+        if ($null -eq $cfg.mcpServers) {
+            $cfg | Add-Member -NotePropertyName 'mcpServers' -NotePropertyValue (New-Object PSObject) -Force
         }
         foreach ($server in $McpDefaults.PSObject.Properties) {
-            $entry = $server.Value
-            if ($mcpClient -eq 'opencode') {
-                if ($entry.type -eq 'http') {
-                    $converted = [ordered]@{ type = 'remote'; url = $entry.url; enabled = $true }
-                    if ($entry.headers) {
-                        $headers = @{}
-                        foreach ($prop in $entry.headers.PSObject.Properties) {
-                            $headers[$prop.Name] = ([string]$prop.Value) -replace '\$\{([A-Z_]+)\}', '{env:$1}'
-                        }
-                        $converted['oauth'] = $false
-                        $converted['headers'] = $headers
-                    }
-                } else {
-                    $converted = [ordered]@{ type = 'local'; command = @($entry.command) + @($entry.args); enabled = $true; timeout = 30000 }
-                    if ($entry.env) {
-                        $environment = @{}
-                        foreach ($prop in $entry.env.PSObject.Properties) {
-                            $environment[$prop.Name] = ([string]$prop.Value) -replace '\$\{([A-Z_]+)\}', '{env:$1}'
-                        }
-                        $converted['environment'] = $environment
-                    }
-                }
-                $entry = [PSCustomObject]$converted
-            }
-            $cfg.$mcpKey | Add-Member -NotePropertyName $server.Name -NotePropertyValue $entry -Force
+            $cfg.mcpServers | Add-Member -NotePropertyName $server.Name -NotePropertyValue $server.Value -Force
         }
         # 예전 팀 Docker 등록명만 atlassian으로 통합합니다. 다른 사용자 MCP는 유지합니다.
-        $legacy = $cfg.$mcpKey.'mcp-atlassian'
+        $legacy = $cfg.mcpServers.'mcp-atlassian'
         if ($legacy.command -eq 'docker' -and $legacy.args -contains 'ghcr.io/sooperset/mcp-atlassian:latest') {
-            $cfg.$mcpKey.PSObject.Properties.Remove('mcp-atlassian')
+            $cfg.mcpServers.PSObject.Properties.Remove('mcp-atlassian')
         }
-        if ($mcpClient -eq 'opencode') {
-            $cfg | Add-Member -NotePropertyName '$schema' -NotePropertyValue 'https://opencode.ai/config.json' -Force
-        }
-        New-Item -ItemType Directory -Path (Split-Path -Parent $mcpConfig) -Force -ErrorAction Stop | Out-Null
         $mcpTmp = "$mcpConfig.tmp.$([Guid]::NewGuid().ToString('N'))"
         [IO.File]::WriteAllText($mcpTmp, ($cfg | ConvertTo-Json -Depth 100), (New-Object Text.UTF8Encoding($false)))
         Move-Item -LiteralPath $mcpTmp -Destination $mcpConfig -Force -ErrorAction Stop
-        Write-Ok "$mcpClient 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
-    } catch {
-        if ($mcpTmp -and (Test-Path -LiteralPath $mcpTmp)) { Remove-Item -LiteralPath $mcpTmp -Force -ErrorAction SilentlyContinue }
-        Write-Warn "$mcpClient MCP 설정 저장 실패 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
+        Write-Ok "claude 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
     }
+} catch {
+    if ($mcpTmp -and (Test-Path -LiteralPath $mcpTmp)) { Remove-Item -LiteralPath $mcpTmp -Force -ErrorAction SilentlyContinue }
+    Write-Warn "claude MCP 설정 저장 실패 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
 }
-if (Test-Path -LiteralPath ($OpenCodeConfigPath + 'c')) {
-    Write-Info "기존 opencode.jsonc의 같은 이름 설정이 우선 적용됩니다 — opencode mcp list 로 확인하세요"
-}
-Write-Info "새 PowerShell 창에서 두 도구를 재시작하세요. Claude Code: /mcp · OpenCode: opencode mcp auth figma · opencode mcp auth mobbin"
+Write-Info "새 PowerShell 창에서 Claude Code를 재시작한 뒤 /mcp 로 확인하세요"
 # ============================================================
 # 6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI (옛 이름 graft)
 #   레포의 코드를 읽어 '어디에 뭐가 있고 누가 누구를 부르는지' 지도를 만들어 두고,
-#   Claude Code·Codex·OpenCode 같은 에이전트가 파일을 덜 뒤지고 바로 찾게 해 줍니다
+#   Claude Code·Codex 같은 에이전트가 파일을 덜 뒤지고 바로 찾게 해 줍니다
 #   (https://github.com/trailhq/Trail-Code · npm 패키지 @trailhq/trail-code).
 #   이 단계는 'CLI 설치 + 사용 통계 끄기'까지만 합니다. 레포에 연결하는 `trail init` 은
 #   스크립트가 대신 돌리지 않습니다 — 사용자 설정 파일(.claude 등)을 고치고, 내 Claude 메모·
@@ -5320,7 +5285,9 @@ Write-Host "  실행 정책  : $(Get-ExecutionPolicy -Scope CurrentUser) $(if (@
 Write-Host "  프로필     : $(if ($CocodeProfilePath -and (Test-Path -LiteralPath $CocodeProfilePath) -and (Select-String -LiteralPath $CocodeProfilePath -Pattern 'co:code 공용 설정 시작' -Quiet)) { '✓ ' + $CocodeProfilePath } else { '❌ 미설정 (.\win-setup.ps1 재실행)' })"
 Write-Host "  프롬프트(oh-my-posh): $(if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) { '✓ 설치됨 (테마: ' + $CocodeOmpTheme + ' — 새 터미널부터 보입니다)' } else { '❌ (수동 설치: winget install --id JanDeDobbeleer.OhMyPosh -e --source winget)' })"
 Write-Host "  자동 제안(PSReadLine): $(if ((Get-Module PSReadLine -ListAvailable) -and ((Get-Module PSReadLine -ListAvailable | Sort-Object Version -Descending | Select-Object -First 1).Version -ge [version]'2.2.0')) { '✓ 지원 버전 (예전 명령을 회색으로 미리 보여 줍니다)' } else { '❌ (수동 설치: Install-Module PSReadLine -Scope CurrentUser -Force -AllowClobber)' })"
-Write-Host "  폰트(MesloLGS NF): $(if (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts\MesloLGS NF Regular.ttf')) { '✓ 설치됨' } else { '❌ (수동 설치: https://github.com/romkatv/powerlevel10k/blob/master/font.md)' })"
+# 파일이 있어도 등록이 빠지면 터미널이 글꼴을 못 찾으므로, 파일과 등록을 함께 확인합니다.
+$mesloOk = (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts\MesloLGS NF Regular.ttf')) -and [bool](Get-ItemProperty -Path 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' -Name 'MesloLGS NF Regular (TrueType)' -ErrorAction SilentlyContinue)
+Write-Host "  폰트(MesloLGS NF): $(if ($mesloOk) { '✓ 설치·등록됨' } else { '❌ (.\win-setup.ps1 재실행 · 수동 설치: https://github.com/romkatv/powerlevel10k/blob/master/font.md)' })"
 Write-Host "  Windows Terminal 폰트: $(if ($wtSettings -and (Select-String -LiteralPath $wtSettings -Pattern 'MesloLGS NF' -Quiet -ErrorAction SilentlyContinue)) { '✓ MesloLGS NF 적용됨 (터미널을 껐다 켜야 보입니다)' } else { '❌ 미적용 (설정 > 기본값 > 모양 > 글꼴에서 MesloLGS NF 선택)' })"
 
 Write-Host ''
@@ -5386,7 +5353,6 @@ Write-Host "  에뮬가속: $AndroidAccelMsg"
 Write-Host ''
 Write-Host '── AI 코딩 도구 · MCP ────────────────────────' -ForegroundColor DarkCyan
 Write-Host ("  claude  : " + $(if (Test-Cmd 'claude') { $v = (& claude --version 2>$null | Select-Object -First 1); if ($v) { $v } else { "✓ 설치됨" } } else { "❌ (수동 설치: irm https://claude.ai/install.ps1 | iex)" }))
-Write-Host ("  opencode: " + $(if (Test-Cmd 'opencode') { & opencode --version 2>$null } else { "❌ (수동 설치: npm install -g opencode-ai)" }))
 Write-Host ("  trail   : " + $(if (Test-Cmd 'trail') { $v = (& trail --version 2>$null | Select-Object -First 1); if ($v) { $v } else { "✓ 설치됨" } } else { "❌ (수동 설치: npm install -g '@trailhq/trail-code' 후 trail telemetry disable)" }))
 if (Test-Cmd 'trail') { $v = (& trail telemetry status 2>$null | Select-Object -First 1); if ($v) { Write-Host ("  trail 통계: " + ($v -replace '^telemetry: ', '')) } }
 Write-Host ("  codex   : " + $(if (Test-Cmd 'codex') { $v = (& codex --version 2>$null | Select-Object -First 1); if ($v) { $v } else { "✓ 설치됨" } } else { "❌ (수동 설치: irm https://chatgpt.com/codex/install.ps1 | iex)" }))
@@ -5397,17 +5363,14 @@ $ghOk = $false; if (Test-Cmd 'gh') { & gh auth status 2>&1 | Out-Null; $ghOk = (
 # AWS 로그인: 3.6단계 결과 — 로그인은 시간이 지나면 만료되므로 실제 호출로 확인합니다.
 Write-Host ("  AWS 로그인: " + $(if ((Test-Cmd 'Test-CoAwsAuth') -and (Test-CoAwsAuth)) { "✓ 로그인됨" } else { "❌ (AWS를 쓴다면: aws login)" }))
 # 연결을 시도하지 않고 설정 파일의 등록 여부만 확인합니다. 인증은 새 세션에서 확인합니다.
-foreach ($mcpClient in @('claude', 'opencode')) {
-    $cfg = $null; $mcpKey = 'mcpServers'; $mcpConfig = Join-Path $env:USERPROFILE '.claude.json'
-    if ($mcpClient -eq 'opencode') { $mcpKey = 'mcp'; $mcpConfig = $OpenCodeConfigPath }
-    try { $cfg = [IO.File]::ReadAllText($mcpConfig) | ConvertFrom-Json -ErrorAction Stop } catch { }
-    foreach ($name in @('cob','dart','figma','marionette','atlassian','mobbin','slack','zenhub','law-mcp','chrome-devtools','playwright')) {
-        $state = '❌ 미등록 (.\win-setup.ps1 재실행 · 6.6단계 확인)'
-        if ($null -ne $cfg -and $null -ne $cfg.$mcpKey -and $null -ne $cfg.$mcpKey.$name) {
-            $state = '✓ 등록됨 (연결·인증은 새 세션에서 확인)'
-        }
-        Write-Host "  mcp:${mcpClient}:${name}: $state"
+$cfg = $null
+try { $cfg = [IO.File]::ReadAllText((Join-Path $env:USERPROFILE '.claude.json')) | ConvertFrom-Json -ErrorAction Stop } catch { }
+foreach ($name in @('cob','dart','figma','marionette','atlassian','mobbin','slack','zenhub','law-mcp','chrome-devtools','playwright')) {
+    $state = '❌ 미등록 (.\win-setup.ps1 재실행 · 6.6단계 확인)'
+    if ($null -ne $cfg -and $null -ne $cfg.mcpServers -and $null -ne $cfg.mcpServers.$name) {
+        $state = '✓ 등록됨 (연결·인증은 새 세션에서 확인)'
     }
+    Write-Host "  mcp:claude:${name}: $state"
 }
 # 3.5단계와 같은 기준으로 본다 — 버전 스탬프 파일 또는 마켓플레이스 plugins 폴더 중 하나만 있으면 설치된 것.
 $csStamp = Join-Path $env:USERPROFILE '.claude\skills\.cocode-skills-version'
@@ -5462,8 +5425,7 @@ Write-Host '     ↳ SDK·NDK·AVD는 이미 자동으로 설치·구성했습�
 Write-Host '  4. AI 코딩 CLI 최초 1회 로그인'
 Write-Host '     ↳ claude (Anthropic 계정) · codex (ChatGPT 계정) · agy (Google 계정) · slack login (Slack 워크스페이스)'
 Write-Host '  5. Claude Code에서 /mcp 실행 → figma·mobbin OAuth 로그인 (최초 1회, Mobbin 유료 플랜 필요)'
-Write-Host '     ↳ OpenCode도 재시작한 뒤 /connect로 모델 계정 연결, opencode mcp auth figma · opencode mcp auth mobbin 실행'
-Write-Host '     ↳ claude mcp list · opencode mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요'
+Write-Host '     ↳ claude mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요'
 Write-Host '     ↳ zenhub·jira·slack은 OAuth 로그인이 필요 없습니다 — 아래 6번의 1Password 팀 공용 토큰으로 인증합니다'
 Write-Host '     ↳ atlassian(Jira) MCP는 Docker로 뜹니다. Docker Desktop을 먼저 실행해 두세요'
 Write-Host '  6. 토큰이 ❌ 미주입으로 나왔다면 1Password CLI 통합을 켜고 다시 주입하세요'
