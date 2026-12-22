@@ -530,6 +530,27 @@ function Test-OpAccount {
     } catch { return $false }
 }
 
+# winget 이 설치한 op.exe 의 폴더를 PATH 에 넣는다. 바로가기(심링크)가 안 만들어지면 새 창에서
+#   op 를 못 찾는 일이 있다(ARM64 윈도우에서 확인). 이미 들어 있으면 아무것도 바꾸지 않는다.
+function Repair-OpPath {
+    $packages = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
+    if (-not (Test-Path -LiteralPath $packages)) { return }
+    $exe = Get-ChildItem -Path $packages -Recurse -Filter 'op.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($exe) { Add-UserPath $exe.DirectoryName }
+}
+Repair-OpPath   # -EnvOnly 처럼 설치 단계를 건너뛰는 실행에서도 op 를 찾을 수 있게 먼저 부른다
+
+# op 확인이 실패한 이유를 화면에 보여 준다. 오류 문구만 출력하며 읽은 값은 출력하지 않는다.
+function Show-OpFailure {
+    param([string]$Ref)
+    if (-not (Test-Cmd 'op')) { Write-Info "원인: op 명령을 찾지 못합니다 (설치 확인: winget list AgileBits.1Password.CLI)"; return }
+    if (-not (Test-OpAccount)) { Write-Info "원인: op 에 연결된 1Password 계정이 없습니다 (앱을 완전히 종료했다 다시 열어 보세요)"; return }
+    if ($Ref) {
+        $err = & op read --account $TeamOpAccount $Ref 2>&1 | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] }
+        if ($err) { Write-Info "원인(op 메시지): $($err -join ' ')" }
+    }
+}
+
 # op read 래퍼. 값을 못 읽으면 $null 을 돌려준다 (절대 멈추지 않는다).
 function Get-OpSecret {
     param([string]$Ref)
@@ -1008,7 +1029,7 @@ $GuiApps = @(
   @{ Id = 'AgileBits.1Password';              Name = '1Password';                           Scope = '';     X64Only = $false; Elevate = $true  },
   @{ Id = 'AgileBits.1Password.CLI';          Name = '1Password CLI (op)';                  Scope = '';     X64Only = $false; Elevate = $false; Probe = 'op' },
   @{ Id = 'Tailscale.Tailscale';              Name = 'Tailscale';                           Scope = '';     X64Only = $false; Elevate = $true  },
-  @{ Id = 'StablyAI.Orca';                    Name = 'Orca';                                Scope = '';     X64Only = $true;  Elevate = $true  },
+  @{ Id = 'StablyAI.Orca';                    Name = 'Orca';                                Scope = '';     X64Only = $false; Elevate = $true  },
   @{ Id = 'ZedIndustries.Zed';                Name = 'Zed';                                 Scope = '';     X64Only = $false; Elevate = $true  },
   @{ Id = 'zhongyang219.TrafficMonitor.Full'; Name = 'TrafficMonitor (작업표시줄 시스템 모니터)'; Scope = '';     X64Only = $false; Elevate = $false }
 )
@@ -1044,24 +1065,11 @@ Write-Info "맥의 Stats(메뉴막대 시스템 모니터)는 윈도우판이 �
 #   (뒤 단계에서 팀 공용 토큰을 1Password에서 읽어 오므로 op는 반드시 살아 있어야 한다)
 # ------------------------------------------------------------
 Add-UserPath (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links')
+Repair-OpPath
 if (Test-Cmd 'op') {
   Write-Ok "1Password CLI(op) 명령 확인 완료"
 } else {
-  $OpExe = $null
-  $OpPackagesDir = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
-  if (Test-Path $OpPackagesDir) {
-    $OpExe = Get-ChildItem -Path $OpPackagesDir -Recurse -Filter 'op.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-  }
-  if ($OpExe) {
-    Add-UserPath $OpExe.DirectoryName
-    if (Test-Cmd 'op') {
-      Write-Ok "1Password CLI(op) 경로를 직접 PATH에 추가해 되살렸습니다"
-    } else {
-      Write-Warn "1Password CLI(op)를 명령으로 부를 수 없습니다 → 건너뜀 (수동 설치: 설정 > 시스템 > 개발자용 (또는 실행창에 start ms-settings:developers) 에서 '개발자 모드'를 켠 뒤 winget install --id AgileBits.1Password.CLI -e 재실행)"
-    }
-  } else {
-    Write-Warn "1Password CLI(op)가 설치되지 않았습니다 → 건너뜀 (수동 설치: winget install --id AgileBits.1Password.CLI -e --source winget --accept-package-agreements --accept-source-agreements)"
-  }
+  Write-Warn "1Password CLI(op)를 명령으로 부를 수 없습니다 → 건너뜀 (수동 설치: winget install --id AgileBits.1Password.CLI -e --source winget --accept-package-agreements --accept-source-agreements)"
 }
 
 # ------------------------------------------------------------
@@ -2763,6 +2771,7 @@ if ((Test-Cmd 'op') -and (Test-Interactive)) {
     Write-Info "Chrome·Edge 의 1Password 확장에도 로그인해 두면 브라우저 로그인이 편합니다"
     $opAnswer = Read-Host '  ⏸  설정을 마쳤으면 Enter(재확인) · 나중에 하려면 s 입력 후 Enter'
     if ("$opAnswer".Trim() -eq 's') { break }
+    Show-OpFailure
   }
 }
 
@@ -5186,6 +5195,7 @@ elseif (Test-Interactive) {
             break
         }
         Write-Info "아직 토큰을 읽지 못했습니다 — 위 2번('1Password CLI와 통합' 체크)이 켜졌는지, 팀 'API Token' 금고 접근 권한이 있는지 확인한 뒤 다시 Enter를 누르세요"
+        Show-OpFailure $ZenhubTokenOpRef
     }
 }
 else {

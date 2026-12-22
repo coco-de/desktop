@@ -361,7 +361,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 | <img src="assets/icons/1password.svg" width="20" height="20"> | 1Password | 비밀번호 관리자. 팀 공용 토큰을 읽어 오는 단계에서 이 앱의 CLI 통합 설정이 켜져 있어야 합니다. winget `AgileBits.1Password` |
 | <img src="assets/icons/1password.svg" width="20" height="20"> | op (1Password CLI) | 1Password 금고를 **터미널에서** 열어보는 명령. 팀 공용 ZenHub·Jira·Slack·TypeSafe 등의 토큰을 금고에서 읽어 윈도우 사용자 환경변수에 자동으로 넣어주고, GitHub PAT로 `gh auth login`까지 대신 처리합니다. winget `AgileBits.1Password.CLI` |
 | <img src="assets/icons/tailscale.svg" width="20" height="20"> | Tailscale | 팀 내부망 접속용 VPN 메시 네트워크. winget `Tailscale.Tailscale` · ⚠ 네트워크 드라이버와 서비스를 설치하므로 관리자 승인이 반드시 필요합니다 |
-| <img src="assets/icons/orca.png" width="20" height="20"> | Orca | AI 코딩 에이전트 도구. 맥과 달리 별도 저장소(탭) 추가 없이 winget 기본 목록(`StablyAI.Orca`)에서 바로 설치됩니다 · ⚠ x64 전용이라 ARM64 노트북에서는 건너뜁니다 |
+| <img src="assets/icons/orca.png" width="20" height="20"> | Orca | AI 코딩 에이전트 도구. 맥과 달리 별도 저장소(탭) 추가 없이 winget 기본 목록(`StablyAI.Orca`)에서 바로 설치됩니다 · ARM64 노트북에는 ARM64용이 설치됩니다 |
 | <img src="assets/icons/lumide.png" width="20" height="20"> | Lumide | 에이전트 네이티브 코드 에디터 IDE ([lumide.dev](https://lumide.dev)). 윈도우판은 설치 프로그램이 아니라 압축(zip) 형태라, `%LOCALAPPDATA%\Programs\Lumide`에 풀고 시작 메뉴 바로가기를 자동으로 만들어 줍니다 · ⚠ 자동 업데이트가 없어 새 버전은 스크립트를 다시 실행해 받아야 합니다. 실행에 필요할 수 있는 마이크로소프트 공용 부품(winget `Microsoft.VCRedist.2015+.x64`)도 관리자 승인이 가능할 때 함께 설치합니다 |
 | <img src="assets/icons/zed.svg" width="20" height="20"> | Zed | 협업 기능이 내장된 코드 에디터 ([zed.dev](https://zed.dev)). winget `ZedIndustries.Zed` (x64/arm64 모두 지원) |
 | <img src="assets/icons/rive.svg" width="20" height="20"> | Rive | 인터랙티브 애니메이션·모션 그래픽 디자인 툴 ([rive.app](https://rive.app)). winget에 없어 공식 사이트의 스토어 앱 파일(MSIX)을 직접 받아 설치합니다 · ⚠ 회사 정책으로 '외부 앱 설치(사이드로드)'가 막혀 있으면 실패하며, 그때는 브라우저 에디터([editor.rive.app](https://editor.rive.app))를 쓰면 됩니다 |
@@ -744,7 +744,16 @@ ARM64(스냅드래곤) 노트북이라면 애초에 에뮬레이터를 쓸 수 �
 
 <br>
 
-Android Studio·Orca는 x64 전용 설치본만 배포돼 스크립트가 건너뜁니다. Flutter 개발 자체는 가능하며(SDK·빌드 도구 전부 설치됨), 에뮬레이터 대신 실기기를 쓰시면 됩니다. Android Studio가 꼭 필요하면 VS Code나 함께 설치되는 Zed·Lumide를 대신 쓰거나, x64 에뮬레이션으로 수동 설치해 보세요.
+Android Studio는 x64 전용 설치본만 배포돼 스크립트가 건너뜁니다. Flutter 개발 자체는 가능하며(SDK·빌드 도구 전부 설치됨), 에뮬레이터 대신 실기기를 쓰시면 됩니다. Android Studio가 꼭 필요하면 VS Code나 함께 설치되는 Zed·Lumide를 대신 쓰거나, x64 에뮬레이션으로 수동 설치해 보세요.
+
+</details>
+
+<details>
+<summary><b>1Password CLI 설정을 켰는데도 설치 창이 계속 같은 안내를 반복합니다</b></summary>
+
+<br>
+
+안내 아래의 `원인:` 줄을 먼저 보세요. 새 PowerShell 창에서 `op`를 찾을 수 없다고 나오면 설치 폴더가 PATH에 빠진 것입니다. 설치 창에서 `s`로 넘어간 뒤 **새 창**에서 `.\win-setup.ps1 -EnvOnly`를 실행하면 PATH를 맞추고 토큰을 다시 넣습니다.
 
 </details>
 
