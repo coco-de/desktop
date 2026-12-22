@@ -138,7 +138,7 @@ usage() {
                  (토큰이 바뀌었거나, 설치 때 토큰 주입을 건너뛴 경우에 사용)
   --dart-only    Dart 글로벌 패키지(coverage·melos·mason_cli·flutter_gen·
                  jaspr_cli·serverpod_cli·flutterfire_cli·marionette_mcp·
-                 mcp_server_dart·cob)만 다시 설치/업데이트합니다.
+                 mcp_server_dart·coarc·cob)만 다시 설치/업데이트합니다.
                  (팀 패키지 목록이 바뀌었거나, 패키지만 최신으로 올리고 싶을 때 사용
                   — Flutter/Dart(fvm)는 이미 설치돼 있어야 합니다)
   --system-only  관리자 권한이 필요한 설정만 다시 적용합니다 — docker·kvm 그룹 가입,
@@ -488,12 +488,13 @@ op_read() {
 }
 
 # ------------------------------------------------------------
-# 팀 표준 Flutter 버전 — 4-a단계가 fvm으로 이 버전을 설치하고 기본(global) 버전으로 고정한다.
-#   'stable' 채널을 따라가면 PC마다 설치한 날의 최신판이 깔려 팀원끼리 버전이 어긋나므로 숫자로 못 박는다.
-#   4-a보다 먼저 실행되는 --dart-only 안내와 10단계 설치 검증도 이 값을 쓰므로 여기 둔다.
-#   버전을 올릴 때는 맥·윈도우 스크립트의 같은 값과 세 README의 Flutter 버전 표기를 함께 바꾼다.
+# 설치할 Flutter 버전 — 4-a단계가 '실행하는 시점의 최신 안정판' 번호(예: 3.50.4)를 조회해 이 값을 바꾼다.
+#   여기 적힌 stable(안정판 채널)은 조회에 실패했을 때와, 4-a보다 먼저 실행되는 --dart-only 안내에서 쓰는 기본값이다.
+#   설치한 날에 따라 팀원끼리 버전이 다를 수 있다 — 프로젝트별 버전은 각 레포의 .fvmrc 로 맞춘다.
+#   맥·윈도우 스크립트도 같은 방식이므로 바꿀 때는 셋을 함께 바꾼다.
 # ------------------------------------------------------------
-TEAM_FLUTTER_VERSION="3.47.6"
+TEAM_FLUTTER_VERSION="stable"
+FLUTTER_RELEASES_URL="https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json"
 
 # ============================================================
 # 0. apt 기반 구성 + 빌드 필수 패키지  /  0.5. 팀 셸 설정 확보
@@ -670,8 +671,8 @@ fi
 #   기본 패키지 — 팀 Makefile의 `make pub_global`과 같은 목록이라, 프로젝트를 받자마자
 #     바로 빌드·코드생성·테스트를 돌릴 수 있다:
 #     coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · flutterfire_cli
-#   co:code 추가분 — OpenCode·Claude Code가 쓰는 MCP 서버와 사내 스캐폴딩 CLI:
-#     marionette_mcp · mcp_server_dart · cob(co-bricks)
+#   co:code 추가분 — OpenCode·Claude Code가 쓰는 MCP 서버와 사내 CLI(CI 러너 관리·스캐폴딩):
+#     marionette_mcp · mcp_server_dart · coarc(co_arc) · cob(co-bricks)
 #
 #   [정의를 여기 둔 이유]
 #   --dart-only 는 설치 단계를 전부 건너뛰고 이 단계만 실행하고, 10단계 검증도 아래
@@ -702,7 +703,7 @@ dart_prepare_path() {
 
 run_dart_packages_step() {
   dart_prepare_path
-  log "4-b. Dart 글로벌 패키지 설치 (coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli + marionette_mcp, mcp_server_dart, cob)"
+  log "4-b. Dart 글로벌 패키지 설치 (coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli + marionette_mcp, mcp_server_dart, coarc, cob)"
   # 버전을 고정하지 않는 기본 패키지들은 한 번에 돌린다.
   #   dart pub global activate는 이미 설치돼 있어도 최신으로 다시 활성화만 하므로 여러 번 실행해도 안전하다.
   for pkg in coverage melos mason_cli flutter_gen jaspr_cli; do
@@ -716,6 +717,11 @@ run_dart_packages_step() {
   # 여기부터는 co:code 추가분 (위 기본 목록에는 없다)
   dart pub global activate marionette_mcp || warn "marionette_mcp 설치 실패 → 건너뜀"
   dart pub global activate mcp_server_dart || warn "mcp_server_dart 설치 실패 → 건너뜀"
+  # coarc(co_arc): GitHub Actions 셀프 호스티드 러너 관리 도구. pub.dev 판은 레포보다 늦게 올라와
+  #   공개 레포(coco-de/co-package)에서 바로 설치한다 — 공개라 GitHub 로그인 없이도 설치된다.
+  #   (러너 등록·서비스 제어는 맥 기준이라, 리눅스에서는 주로 러너 목록 조회에 쓴다)
+  GIT_TERMINAL_PROMPT=0 dart pub global activate --source git https://github.com/coco-de/co-package.git --git-path packages/co_arc \
+    || warn "coarc(co_arc) 설치 실패 → 건너뜀"
   # cob(co-bricks)는 비공개 레포라 순수 git 인증이 필요하다 — gh 인증(전체 실행이면 3.4단계에서
   # 1Password로 자동 로그인 시도) 상태를 먼저 확인해, 안 돼 있으면 원인을 알 수 있는 안내로 대신한다.
   # (인증 없이 그대로 시도하면 git이 사용자 이름/암호를 물어보다 알아보기 어려운 원문 에러로 실패한다.)
@@ -771,6 +777,12 @@ print_dart_packages_verification() {
   else
     echo "  flutterfire_cli: ❌"
     DART_PACKAGES_MISSING="$DART_PACKAGES_MISSING flutterfire_cli"
+  fi
+  if echo "$dart_list" | grep -q '^co_arc '; then
+    echo "  coarc(co_arc): ✓"
+  else
+    echo "  coarc(co_arc): ❌ ('./linux-setup.sh --dart-only' 로 다시 설치)"
+    DART_PACKAGES_MISSING="$DART_PACKAGES_MISSING coarc"
   fi
   if echo "$dart_list" | grep -q '^cob '; then
     echo "  cob(co-bricks): ✓"
@@ -1905,12 +1917,22 @@ fi
 
 
 # ------------------------------------------------------------
-# 4-a. FVM + 팀 표준 Flutter(TEAM_FLUTTER_VERSION) 글로벌 설치
+# 4-a. FVM + 최신 안정판 Flutter 글로벌 설치
 #   FVM은 프로젝트마다 다른 Flutter 버전을 골라 쓰게 해 주는 도구다. 팀은 FVM으로 버전을
 #   맞추므로 Flutter를 직접 내려받지 않고 FVM을 먼저 깐다.
-#   예전에 stable 로 세팅한 PC도 재실행하면 이 버전이 설치되고 기본 버전도 이 버전으로 바뀐다.
+#   재실행하면 그 시점의 최신 안정판이 설치되고 기본 버전도 그 버전으로 바뀐다(예전 버전은 fvm 에 그대로 남는다).
 # ------------------------------------------------------------
-log "4-a. FVM 설치 및 Flutter $TEAM_FLUTTER_VERSION 글로벌 설정"
+log "4-a. FVM 설치 및 Flutter 최신 안정판 글로벌 설정"
+# Flutter 공식 배포 목록에서 지금의 안정판 번호를 읽는다. 채널 이름(stable)이 아니라 번호로 설치하는 이유:
+#   fvm 은 이미 받아 둔 stable 을 다시 받지 않아, 재실행해도 예전 버전에 머물기 때문이다.
+FLUTTER_LATEST="$(curl -fsSL --max-time 30 "$FLUTTER_RELEASES_URL" 2>/dev/null \
+  | jq -r '.current_release.stable as $h | first(.releases[] | select(.hash == $h and .channel == "stable") | .version)' 2>/dev/null || true)"
+if [[ "$FLUTTER_LATEST" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  TEAM_FLUTTER_VERSION="$FLUTTER_LATEST"
+  info "현재 최신 안정판: Flutter $TEAM_FLUTTER_VERSION"
+else
+  warn "Flutter 최신 버전 번호 조회 실패 → 안정판 채널(stable)로 설치합니다"
+fi
 if have fvm; then
   ok "fvm 이미 설치됨"
 else

@@ -239,7 +239,7 @@ chmod +x linux-setup.sh
 
 <table>
 <tr>
-<td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="Flutter"><br><sub><b>Flutter</b><br>(3.47.6)</sub></td>
+<td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="Flutter"><br><sub><b>Flutter</b><br>(최신 안정판)</sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="Dart"><br><sub><b>Dart</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="fvm"><br><sub><b>fvm</b><br>(버전 관리)</sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="melos"><br><sub><b>melos</b><br>(모노레포)</sub></td>
@@ -258,7 +258,7 @@ chmod +x linux-setup.sh
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="marionette_mcp"><br><sub><b>marionette_mcp</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="mcp_server_dart"><br><sub><b>mcp_server_dart</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/androidstudio.svg" width="36" height="36" alt="Android SDK"><br><sub><b>Android SDK</b><br>+ NDK · AVD</sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="coarc"><br><sub><b>coarc</b><br>(CI 러너 관리)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 </tr>
@@ -288,7 +288,7 @@ chmod +x linux-setup.sh
 </tr>
 </table>
 
-<sub>※ 아이콘 출처 — 대부분 [Simple Icons](https://simpleicons.org). Simple Icons에 없어 실제 브랜드 아이콘을 사용한 것: Orca·Lumide·Slack·codex·Antigravity·trail(Trail-code, 제작사 Trail의 로고). 공식 아이콘이 없어 이름만 표기한 것: jq · awscli · direnv · btop · KVM · Pretendard · DCM · powerlevel10k · MesloLGS NF. Dart 생태계 CLI(fvm·melos·mason_cli·jaspr_cli·serverpod_cli·flutter_gen·coverage·cob·marionette_mcp·mcp_server_dart)는 Dart 아이콘을 공용으로 사용합니다.</sub>
+<sub>※ 아이콘 출처 — 대부분 [Simple Icons](https://simpleicons.org). Simple Icons에 없어 실제 브랜드 아이콘을 사용한 것: Orca·Lumide·Slack·codex·Antigravity·trail(Trail-code, 제작사 Trail의 로고). 공식 아이콘이 없어 이름만 표기한 것: jq · awscli · direnv · btop · KVM · Pretendard · DCM · powerlevel10k · MesloLGS NF. Dart 생태계 CLI(fvm·melos·mason_cli·jaspr_cli·serverpod_cli·flutter_gen·coverage·coarc·cob·marionette_mcp·mcp_server_dart)는 Dart 아이콘을 공용으로 사용합니다.</sub>
 
 <br>
 <a id="whats-installed"></a>
@@ -379,12 +379,13 @@ chmod +x linux-setup.sh
 
 | | 도구 | 용도 |
 |---|---|---|
-| <img src="assets/icons/flutter.svg" width="20"> | **Flutter (3.47.6)** | 팀 표준 버전. fvm으로 설치해 기본 버전으로 고정 (`fvm global 3.47.6` — 예전에 stable로 세팅한 PC도 다시 실행하면 3.47.6으로 바뀝니다) |
+| <img src="assets/icons/flutter.svg" width="20"> | **Flutter (최신 안정판)** | 스크립트를 실행하는 시점의 최신 안정판 번호를 조회해 fvm으로 설치하고 기본 버전으로 지정합니다. 다시 실행하면 그때의 최신 안정판으로 바뀝니다. 프로젝트별 버전은 레포의 `.fvmrc`를 따릅니다 |
 | <img src="assets/icons/dart.svg" width="20"> | **Dart** | Flutter 앱과 서버를 작성하는 프로그래밍 언어. Flutter에 함께 들어 있어 따로 설치하지 않습니다 |
 | <img src="assets/icons/dart.svg" width="20"> | **fvm** | Flutter 버전 관리 (공식 설치 스크립트) |
 | <img src="assets/icons/dart.svg" width="20"> | **melos** | 모노레포 패키지 관리 |
 | <img src="assets/icons/dart.svg" width="20"> | **mason_cli** | 코드 템플릿(brick) 생성 |
 | <img src="assets/icons/dart.svg" width="20"> | **cob** | co:code 전용 brick 도구 (`coco-de/co-bricks` — **비공개 레포라 GitHub 인증 필요**) |
+| <img src="assets/icons/dart.svg" width="20"> | **coarc** (co_arc) | GitHub Actions 실행기(셀프 호스티드 러너)를 관리하는 터미널 도구. 러너 등록·서비스 제어는 맥 기준이라, 리눅스에서는 주로 목록 조회(`coarc list`)에 씁니다. 공개 레포 [`coco-de/co-package`](https://github.com/coco-de/co-package/tree/main/packages/co_arc)에서 설치하며, 쓸 때는 `gh auth login`이 필요합니다 |
 | <img src="assets/icons/dart.svg" width="20"> | **serverpod_cli** | Serverpod 백엔드 (`^4.0.0-beta.4`) |
 | <img src="assets/icons/dart.svg" width="20"> | **jaspr_cli** | Dart 웹 프레임워크 |
 | <img src="assets/icons/dart.svg" width="20"> | **flutter_gen** | 에셋·폰트 코드 생성 |
@@ -463,6 +464,7 @@ chmod +x linux-setup.sh
 | **Homebrew on Linux** | 맥 포뮬러를 1:1로 재사용할 수 있지만, 500MB 추가 레이어와 잦은 소스 빌드로 설치가 크게 느려집니다 |
 | **flatpak** | 우분투 기본은 snap입니다. 둘을 함께 쓰면 설정이 한 겹 늘고 Android Studio 연동이 까다로워집니다 |
 | **스크립트 전체를 sudo로 실행** | fvm·pub·nvm·pyenv 설치물이 `/root`에 깔려 평소 터미널에서 안 보이게 됩니다. 필요할 때만 암호를 물어봅니다 |
+| **`coarc`로 러너 등록·서비스 제어** | `coarc` 설치는 세 OS가 같지만, 등록·상시 실행은 맥의 예약 실행(launchd) 기준으로 만들어져 리눅스에서는 확인되지 않았습니다. 목록 조회(`coarc list`)만 쓰고, 러너 등록은 맥에서 하세요 |
 | **디스크 자동 정리** (맥의 `--cleanup-only`) | 맥에서는 Flutter 테스트 임시 폴더·self-hosted 러너 캐시·Colima VM 디스크를 [예약 작업](../macos/disk-cleanup/)이 정리합니다. 리눅스는 `/tmp`가 재부팅 때 비워지고(systemd-tmpfiles), Docker가 VM 없이 돌아 지운 공간이 바로 돌아오며, 러너 호스트·Xcode는 맥에만 있어 같은 작업을 두지 않았습니다. 재부팅 없이 오래 쓰다 디스크가 부족하면 `du -sh /tmp/dart_test.kernel.* /tmp/flutter_tools.*`로 확인하고, 테스트를 모두 끝낸 뒤 지우세요. Docker 빌드 캐시는 `docker builder prune`으로 비웁니다 |
 
 <br>
@@ -514,8 +516,8 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
   ✓ docker       27.3.1  ⚠ 그룹 반영을 위해 재로그인 필요
   ✓ go           1.22.2
   ✓ java         17.0.13
-  ✓ fvm/flutter  3.47.6
-  ✓ dart         3.13.5 (글로벌 패키지 10/10)
+  ✓ fvm/flutter  3.50.4
+  ✓ dart         3.14.4 (글로벌 패키지 11/11)
   ✓ gcloud       503.0.0
   ✓ node         v22.11.0 / npm 10.9.0
   ✓ python       3.13.1 (pyenv)

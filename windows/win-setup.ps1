@@ -119,7 +119,7 @@ function Show-Usage {
                 (토큰이 바뀌었거나, 설치 때 토큰 주입을 건너뛴 경우에 사용)
   -DartOnly     Dart 글로벌 패키지(coverage·melos·mason_cli·flutter_gen·
                 jaspr_cli·serverpod_cli·flutterfire_cli·marionette_mcp·
-                mcp_server_dart·cob)만 다시 설치/업데이트합니다.
+                mcp_server_dart·coarc·cob)만 다시 설치/업데이트합니다.
                 (팀 패키지 목록이 바뀌었거나, 패키지만 최신으로 올리고 싶을 때 사용
                  — Flutter/Dart(fvm)는 이미 설치돼 있어야 합니다)
   -SystemOnly   윈도우 시스템 설정만 다시 점검합니다 — 개발자 모드(심볼릭 링크 허용),
@@ -545,15 +545,16 @@ function Get-OpSecret {
 }
 
 # ------------------------------------------------------------
-# 팀 표준 Flutter 버전
+# 설치할 Flutter 버전
 #
-#   4-a단계가 fvm 으로 이 버전을 설치하고 기본(global) 버전으로 고정한다.
-#   'stable' 채널을 따라가면 PC마다 설치한 날의 최신판이 깔려 팀원끼리 버전이 어긋나므로
-#   숫자로 못 박는다. 4-a보다 먼저 실행되는 -DartOnly 안내와 10단계 설치 검증도 이 값을
-#   쓰므로 여기 둔다.
-#   버전을 올릴 때는 맥·리눅스 스크립트의 같은 값과 세 README 의 Flutter 버전 표기를 함께 바꾼다.
+#   4-a단계가 '실행하는 시점의 최신 안정판' 번호(예: 3.50.4)를 조회해 이 값을 바꾼다.
+#   여기 적힌 stable(안정판 채널)은 조회에 실패했을 때와, 4-a보다 먼저 실행되는 -DartOnly
+#   안내에서 쓰는 기본값이다.
+#   설치한 날에 따라 팀원끼리 버전이 다를 수 있다 — 프로젝트별 버전은 각 레포의 .fvmrc 로 맞춘다.
+#   맥·리눅스 스크립트도 같은 방식이므로 바꿀 때는 셋을 함께 바꾼다.
 # ------------------------------------------------------------
-$TeamFlutterVersion = '3.47.6'
+$TeamFlutterVersion = 'stable'
+$FlutterReleasesUrl = 'https://storage.googleapis.com/flutter_infra_release/releases/releases_windows.json'
 
 # ------------------------------------------------------------
 # CPU 종류 판정 — 이 PC가 ARM64(Snapdragon X 등)인가
@@ -605,7 +606,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login, 안 되면 브라우저 로그인)
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh — Git Bash로 실행)
 #   3.6. AWS CLI 로그인 (aws login 브라우저 로그인 · Enter, s로 건너뜀)
-#   4-a. FVM + 팀 표준 Flutter($TeamFlutterVersion)  (+ 4-a-7 Windows 데스크톱 빌드 도구 — Visual Studio Build Tools)
+#   4-a. FVM + 최신 안정판 Flutter  (+ 4-a-7 Windows 데스크톱 빌드 도구 — Visual Studio Build Tools)
 #   4-b. Dart 글로벌 패키지
 #   4-c. Google Cloud CLI
 #   4-d. DCM
@@ -3031,9 +3032,9 @@ if (-not $coAws) {
 # ============================================================
 
 # ------------------------------------------------------------
-# 4-a. FVM 설치 + 팀 표준 Flutter($TeamFlutterVersion) 글로벌 설정 (+ Windows 선행 조건)
+# 4-a. FVM 설치 + 최신 안정판 Flutter 글로벌 설정 (+ Windows 선행 조건)
 # ------------------------------------------------------------
-Write-Step "4-a. FVM 설치 및 Flutter $TeamFlutterVersion 글로벌 설정 (Windows 선행 조건 포함)"
+Write-Step "4-a. FVM 설치 및 Flutter 최신 안정판 글로벌 설정 (Windows 선행 조건 포함)"
 
 # --- 4-a-1. Windows 선행 조건 ① 개발자 모드 (심볼릭 링크 허용) ---
 #   fvm 은 'fvm global <버전>' 을 할 때 바로가기(심볼릭 링크)를 만들고, Flutter 본체도
@@ -3164,11 +3165,27 @@ if (Test-Cmd 'fvm') {
   }
 }
 
-# --- 4-a-5. 팀 표준 Flutter($TeamFlutterVersion) 설치 + 기본 버전으로 지정 ---
+# --- 4-a-5. 최신 안정판 Flutter 설치 + 기본 버전으로 지정 ---
+#   Flutter 공식 배포 목록에서 지금의 안정판 번호를 읽는다. 채널 이름(stable)이 아니라 번호로
+#   설치하는 이유: fvm 은 이미 받아 둔 stable 을 다시 받지 않아, 재실행해도 예전 버전에 머문다.
+try {
+  $flutterReleases = Invoke-RestMethod -UseBasicParsing -Uri $FlutterReleasesUrl -TimeoutSec 30
+  $flutterHash = $flutterReleases.current_release.stable
+  $flutterLatest = ($flutterReleases.releases | Where-Object { $_.hash -eq $flutterHash -and $_.channel -eq 'stable' } | Select-Object -First 1).version
+  if ($flutterLatest -match '^\d+\.\d+\.\d+$') {
+    $TeamFlutterVersion = $flutterLatest
+    Write-Info "현재 최신 안정판: Flutter $TeamFlutterVersion"
+  } else {
+    Write-Warn "Flutter 최신 버전 번호를 찾지 못했습니다 → 안정판 채널(stable)로 설치합니다"
+  }
+} catch {
+  Write-Warn "Flutter 최신 버전 번호 조회 실패 → 안정판 채널(stable)로 설치합니다"
+}
+
 #   맥의 'yes | fvm install <버전>' 에 해당한다. Windows 에는 yes 명령이 없어서, fvm 이
 #   'CI 환경에서는 물어보지 않는다'는 성질을 이용해 $env:CI 를 잠깐 켜 두고 실행한다.
 #   (이 값을 켜면 fvm 의 내려받기 캐시 최적화도 같이 꺼지므로, 이 단계에서만 켰다 되돌린다)
-#   예전에 stable 로 세팅한 PC도 재실행하면 이 버전이 설치되고 기본 버전도 이 버전으로 바뀐다.
+#   재실행하면 그 시점의 최신 안정판이 설치되고 기본 버전도 그 버전으로 바뀐다(예전 버전은 fvm 에 그대로 남는다).
 if (Test-Cmd 'fvm') {
   $prevCI = $env:CI
   try {
@@ -3354,9 +3371,9 @@ if ($RunInstall -or $DartOnly) {
 #   까는 게 아니라 PC 에 한 번 깔아 두고 모든 프로젝트에서 함께 쓰는 도구들이다.
 #     기본 패키지  : coverage · melos · mason_cli · flutter_gen · jaspr_cli ·
 #                    serverpod_cli · flutterfire_cli  (팀 Makefile 의 목록과 같다)
-#     co:code 추가 : marionette_mcp · mcp_server_dart · cob(co-bricks)
+#     co:code 추가 : marionette_mcp · mcp_server_dart · coarc(co_arc) · cob(co-bricks)
 # ------------------------------------------------------------
-Write-Step "4-b. Dart 글로벌 패키지 설치 (coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli + marionette_mcp, mcp_server_dart, cob)"
+Write-Step "4-b. Dart 글로벌 패키지 설치 (coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli + marionette_mcp, mcp_server_dart, coarc, cob)"
 
 # 이 섹션 안에서만 쓰는 작은 도우미 — 패키지 하나를 깔고 결과를 한 줄로 알려 준다.
 #   'dart pub global activate' 는 이미 깔려 있어도 최신으로 다시 활성화만 하므로
@@ -3424,6 +3441,20 @@ if (-not (Test-Cmd 'dart')) {
   # 여기부터는 co:code 추가분
   Invoke-DartGlobalActivate -Package 'marionette_mcp'
   Invoke-DartGlobalActivate -Package 'mcp_server_dart'
+
+  # coarc(co_arc): GitHub Actions 셀프 호스티드 러너 관리 도구. pub.dev 판은 레포보다 늦게 올라와
+  #   공개 레포(coco-de/co-package)에서 바로 설치한다 — 공개라 GitHub 로그인 없이도 설치된다.
+  #   (러너 등록·서비스 제어는 맥 기준이라, 윈도우에서는 주로 러너 목록 조회에 쓴다)
+  try {
+    & dart pub global activate --source git https://github.com/coco-de/co-package.git --git-path packages/co_arc
+    if ($LASTEXITCODE -eq 0) {
+      Write-Ok "coarc(co_arc) 설치 완료"
+    } else {
+      Write-Warn "coarc(co_arc) 설치 실패 → 건너뜀 (수동 설치: dart pub global activate --source git https://github.com/coco-de/co-package.git --git-path packages/co_arc)"
+    }
+  } catch {
+    Write-Warn "coarc(co_arc) 설치 중 오류 → 건너뜀 (수동 설치: dart pub global activate --source git https://github.com/coco-de/co-package.git --git-path packages/co_arc)"
+  }
 
   # cob(co-bricks)는 사내 비공개 저장소라 GitHub 로그인이 되어 있어야 한다.
   #   로그인이 안 된 상태로 그냥 시도하면 git 이 아이디/비밀번호를 물어보며 멈춘 것처럼
@@ -5338,8 +5369,8 @@ Write-Host ("  dart    : " + $(if (Test-Cmd 'dart') { (((& dart --version 2>$nul
 Write-Host ("  Flutter PATH: " + $(if ($env:Path -like '*fvm*default*bin*') { '✓ 등록됨' } else { "❌ 미등록 (새 터미널에서 확인 — 그래도 없으면 fvm global $TeamFlutterVersion --force 재실행)" }))
 Write-Host ("  Windows 빌드도구: " + $(if ($vsFound) { '✓ 설치됨 (C++ 빌드 도구 확인됨 · 자세한 확인: flutter doctor -v)' } else { '❌ 미설치 — Windows 데스크톱 앱 빌드에 필요 (수동 설치: winget install --id Microsoft.VisualStudio.2022.BuildTools -e --source winget · 설치 화면에서 ''C++를 사용한 데스크톱 개발'' 선택 · 자세한 확인: flutter doctor -v)' }))
 $dartList = $(if (Test-Cmd 'dart') { ((& dart pub global list 2>$null) | Out-String) } else { '' })
-$dartMissing = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart') | Where-Object { $dartList -notmatch ('(?m)^' + [regex]::Escape($_) + ' ') }
-Write-Host ("  dart 글로벌 패키지: " + $(if ($dartMissing) { '❌ 누락: ' + ($dartMissing -join ', ') + ' (네트워크 확인 후 스크립트 재실행)' } else { '✓ coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli, marionette_mcp, mcp_server_dart' }))
+$dartMissing = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart','co_arc') | Where-Object { $dartList -notmatch ('(?m)^' + [regex]::Escape($_) + ' ') }
+Write-Host ("  dart 글로벌 패키지: " + $(if ($dartMissing) { '❌ 누락: ' + ($dartMissing -join ', ') + ' (네트워크 확인 후 스크립트 재실행)' } else { '✓ coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli, marionette_mcp, mcp_server_dart, co_arc(coarc)' }))
 Write-Host ("  cob(co-bricks): " + $(if ($dartList -match '(?m)^(cob|co_bricks) ') { '✓' } else { '❌ (GitHub 인증 후 재실행 — gh auth login → gh auth setup-git)' }))
 Write-Host ("  gcloud  : " + $(if (Test-Cmd 'gcloud') { ((& gcloud --version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: https://cloud.google.com/sdk/docs/install)' }))
 Write-Host ("  dcm     : " + $(if (Test-Cmd 'dcm') { ((& dcm --version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: https://dcm.dev/docs/getting-started/for-developers/installation/)' }))
@@ -5520,7 +5551,7 @@ if ($DartOnly) {
     Write-Host ''
     # 맥(--dart-only)과 같이 패키지별로 다시 확인한다 — 하나라도 빠졌으면 초록색 '완료'를 찍지 않는다.
     $doList = $(if (Test-Cmd 'dart') { ((& dart pub global list 2>$null) | Out-String) } else { '' })
-    $doNames = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart')
+    $doNames = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart','co_arc')
     $doMissing = @($doNames | Where-Object { $doList -notmatch ('(?m)^' + [regex]::Escape($_) + ' ') })
     $doCob = ($doList -match '(?m)^(cob|co_bricks) ')
     Write-Host ("  dart 글로벌 패키지: " + $(if ($doMissing.Count -eq 0) { '✓ ' + ($doNames -join ', ') } else { '❌ 누락: ' + ($doMissing -join ', ') }))
