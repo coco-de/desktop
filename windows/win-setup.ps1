@@ -521,13 +521,16 @@ $TeamOpAccount = 'team-cocodeinc.1password.com'   # 팀 1Password 계정 (비밀
 function Test-OpAccount {
     if (-not (Test-Cmd 'op')) { return $false }
     try {
-        $out = (& op account list 2>&1 | Out-String)
-        if ($LASTEXITCODE -ne 0) { return $false }
-        $trimmed = $out.Trim()
-        if ([string]::IsNullOrWhiteSpace($trimmed)) { return $false }
-        if ($trimmed -eq '[]') { return $false }
+        $out = @(& op account list 2>&1)
+        $code = $LASTEXITCODE
+        $text = (($out | ForEach-Object { "$_" }) -join ' ').Trim()
+        if ($code -ne 0) { $script:LastOpError = "op account list 실패 (종료 코드 $code): $text"; return $false }
+        if ([string]::IsNullOrWhiteSpace($text) -or $text -eq '[]') {
+            $script:LastOpError = "op account list 가 빈 목록을 돌려줬습니다 (1Password 앱 잠금 해제와 CLI 통합을 확인하세요)"
+            return $false
+        }
         return $true
-    } catch { return $false }
+    } catch { $script:LastOpError = "op 실행 실패: $($_.Exception.Message)"; return $false }
 }
 
 # winget 이 설치한 op.exe 의 폴더를 PATH 에 넣는다. 바로가기(심링크)가 안 만들어지면 새 창에서
@@ -540,15 +543,12 @@ function Repair-OpPath {
 }
 Repair-OpPath   # -EnvOnly 처럼 설치 단계를 건너뛰는 실행에서도 op 를 찾을 수 있게 먼저 부른다
 
-# op 확인이 실패한 이유를 화면에 보여 준다. 오류 문구만 출력하며 읽은 값은 출력하지 않는다.
+# 마지막 op 확인이 실패한 이유를 화면에 보여 준다. op 의 오류 문구만 보관하며 읽은 값은 출력하지 않는다.
 function Show-OpFailure {
-    param([string]$Ref)
     if (-not (Test-Cmd 'op')) { Write-Info "원인: op 명령을 찾지 못합니다 (설치 확인: winget list AgileBits.1Password.CLI)"; return }
-    if (-not (Test-OpAccount)) { Write-Info "원인: op 에 연결된 1Password 계정이 없습니다 (앱을 완전히 종료했다 다시 열어 보세요)"; return }
-    if ($Ref) {
-        $err = & op read --account $TeamOpAccount $Ref 2>&1 | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] }
-        if ($err) { Write-Info "원인(op 메시지): $($err -join ' ')" }
-    }
+    if (-not $script:LastOpError) { return }
+    Write-Info "원인: $script:LastOpError"
+    if ($script:LastOpError -match 'authorization') { Write-Info "1Password 승인 창이 뜨면 바로 승인해 주세요 (창이 안 보이면 작업 표시줄을 확인하세요)" }
 }
 
 # op read 래퍼. 값을 못 읽으면 $null 을 돌려준다 (절대 멈추지 않는다).
@@ -557,12 +557,18 @@ function Get-OpSecret {
     if ([string]::IsNullOrWhiteSpace($Ref)) { return $null }
     if (-not (Test-OpAccount)) { return $null }
     try {
-        $val = (& op read --account $TeamOpAccount $Ref 2>$null | Out-String)
-        if ($LASTEXITCODE -ne 0) { return $null }
-        $val = $val.Trim()
-        if ([string]::IsNullOrWhiteSpace($val)) { return $null }
+        $out = @(& op read --account $TeamOpAccount $Ref 2>&1)
+        $code = $LASTEXITCODE
+        if ($code -ne 0) {
+            $err = @($out | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" }) -join ' '
+            $script:LastOpError = "op read 실패 (종료 코드 $code): $err"
+            return $null
+        }
+        $val = (($out | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }) -join "`n").Trim()
+        if ([string]::IsNullOrWhiteSpace($val)) { $script:LastOpError = "op read 결과가 비어 있습니다: $Ref"; return $null }
+        $script:LastOpError = $null
         return $val
-    } catch { return $null }
+    } catch { $script:LastOpError = "op 실행 실패: $($_.Exception.Message)"; return $null }
 }
 
 # ------------------------------------------------------------
@@ -2768,6 +2774,7 @@ Write-Step "3.4. GitHub 인증 자동화 (1Password → gh auth login)"
 if ((Test-Cmd 'op') -and (Test-Interactive)) {
   while (-not (Test-OpAccount)) {
     Write-Info "1Password 앱에 팀 계정으로 로그인하고, 설정 > 개발자 > '1Password CLI와 통합' 을 켜 주세요"
+    Write-Info "그 전에 윈도우 PIN(Windows Hello)이 필요합니다 — 설정 > 계정 > 로그인 옵션 (계정 암호가 없으면 암호부터 추가)"
     Write-Info "Chrome·Edge 의 1Password 확장에도 로그인해 두면 브라우저 로그인이 편합니다"
     $opAnswer = Read-Host '  ⏸  설정을 마쳤으면 Enter(재확인) · 나중에 하려면 s 입력 후 Enter'
     if ("$opAnswer".Trim() -eq 's') { break }
@@ -5147,10 +5154,15 @@ function Show-CocodeOpGuide {
     Write-Host "     아래 설정은 op에게 '1Password 앱에 이미 로그인된 상태를 그대로 써도 된다'고 허락해 주는 과정입니다."
     Write-Host "     (토큰 값은 1Password에만 저장되고, 이 저장소(git)에는 절대 들어가지 않습니다.)"
     Write-Host ""
+    Write-Host "     [먼저 — 윈도우에 PIN(Windows Hello)이 있어야 합니다]"
+    Write-Host "       윈도우 설정 > 계정 > 로그인 옵션 (바로 열기: start ms-settings:signinoptions)"
+    Write-Host "       'PIN'이 '사용할 수 없음'이면 계정에 암호가 없는 것입니다: '암호 > 추가' 후 PIN을 만드세요"
+    Write-Host "       그다음 1Password 를 완전히 종료했다 다시 열고, 설정 > 보안 > 'Windows Hello를 사용해 잠금 해제'를 켜세요"
+    Write-Host ""
     Write-Host "     [설정 방법 — 1Password 앱에서]"
     Write-Host "       1) 1Password 앱을 열고 팀 계정($opAccountLabel)으로 로그인"
     Write-Host "       2) 앱 메뉴 > 설정(Ctrl+,) > '개발자' 탭 > '1Password CLI와 통합' 체크"
-    Write-Host "          · '개발자' 탭이 안 보이면: 설정 > 보안 > 'Windows Hello로 잠금 해제'를 먼저 켜세요"
+    Write-Host "          · Enter 를 누른 뒤 1Password 승인 창이 뜨면 바로 승인하세요 (늦으면 authorization timeout)"
     Write-Host "          · 터미널을 이미 열어둔 상태였다면 체크 후 이 창에서 Enter만 누르면 됩니다"
     Write-Host ""
     Write-Host "     [잘 됐는지 확인하려면 — 새 터미널 창에서]"
@@ -5195,7 +5207,7 @@ elseif (Test-Interactive) {
             break
         }
         Write-Info "아직 토큰을 읽지 못했습니다 — 위 2번('1Password CLI와 통합' 체크)이 켜졌는지, 팀 'API Token' 금고 접근 권한이 있는지 확인한 뒤 다시 Enter를 누르세요"
-        Show-OpFailure $ZenhubTokenOpRef
+        Show-OpFailure
     }
 }
 else {

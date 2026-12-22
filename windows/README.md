@@ -594,8 +594,10 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
 5. **Claude Code를 재시작하고 Figma·Mobbin OAuth 로그인**을 마치세요([기본 MCP 표](#default-mcp)). Claude Code에서 `/mcp`를 실행합니다. zenhub·atlassian·slack은 아래 6번의 토큰으로 인증합니다. Atlassian MCP는 Docker로 뜨므로 **Docker Desktop을 먼저 실행**해 두세요.
 6. **1Password CLI 통합 켜기** (토큰이 ❌ 미주입으로 나왔을 때)
    - 1Password 앱에 팀 계정(`team-cocodeinc`)으로 로그인
-   - 설정 > **보안** > **Windows Hello** 켜기 ← 맥은 Touch ID였지만 윈도우는 이걸 먼저 켜야 합니다
+   - 먼저 윈도우 **PIN(Windows Hello)** 만들기: 윈도우 설정 > 계정 > 로그인 옵션. PIN이 "사용할 수 없음"이면 계정에 암호가 없는 것이므로 **암호 > 추가** 후 만드세요
+   - 1Password를 다시 열고 설정 > **보안** > **Windows Hello** 켜기 ← 맥은 Touch ID였지만 윈도우는 이걸 먼저 켜야 합니다
    - 설정 > **개발자** > **"1Password CLI와 통합"** 체크
+   - 토큰을 읽을 때 뜨는 **승인 창은 바로 승인**하세요 (늦으면 `authorization timeout`)
    - 확인: `op account list`에 팀 계정이 보이면 성공 → 그 뒤 `.\win-setup.ps1 -EnvOnly`
 7. **GitHub 인증(gh)이 ❌ 이면** cocode-skills·cob(co-bricks) 둘 다 설치되지 않습니다. 자동 로그인은 팀 `API Token` 볼트 > `GitHub API Token` > `credential` 필드에서 읽어 처리됩니다. 안 되면 `gh auth login` → `gh auth setup-git` 후, cob(co-bricks)만 다시 깔 때는 `.\win-setup.ps1 -DartOnly`, cocode-skills까지 다시 받으려면 옵션 없이 `.\win-setup.ps1` 을 실행하세요. `AWS 로그인`이 ❌ 이면 AWS를 쓰는 분만 `aws login`을 실행하면 됩니다(로그인이 만료됐을 때도 같습니다).
 8. **lefthook은 레포마다 한 번씩** 켜야 합니다 — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install`.
@@ -716,10 +718,11 @@ Docker Desktop은 설치 후 **재부팅하고 앱을 한 번 실행**해야 `do
 
 1Password 앱의 CLI 통합이 꺼져 있는 경우가 대부분입니다. **윈도우는 맥과 순서가 다릅니다.**
 
-1. 1Password 앱 > 설정 > **보안** > **Windows Hello** 켜기 ← 이게 먼저입니다
-2. 설정 > **개발자** > **"1Password CLI와 통합"** 체크
-3. `op account list`로 팀 계정이 보이는지 확인
-4. `.\win-setup.ps1 -EnvOnly`
+1. 윈도우 설정 > 계정 > 로그인 옵션에서 **PIN(Windows Hello)** 이 있는지 확인 (`start ms-settings:signinoptions`). PIN이 "사용할 수 없음"이면 **암호 > 추가**부터 하세요
+2. 1Password를 완전히 종료했다 다시 열고 설정 > **보안** > **Windows Hello** 켜기
+3. 설정 > **개발자** > **"1Password CLI와 통합"** 체크
+4. `op account list`로 팀 계정이 보이는지 확인
+5. `.\win-setup.ps1 -EnvOnly` — 1Password 승인 창이 뜨면 바로 승인
 
 그래도 안 되면 팀 `API Token` 볼트 접근 권한이 없는 경우입니다 — 팀 관리자에게 공유를 요청하세요.
 
@@ -753,7 +756,7 @@ Android Studio는 x64 전용 설치본만 배포돼 스크립트가 건너뜁니
 
 <br>
 
-안내 아래의 `원인:` 줄을 먼저 보세요. 새 PowerShell 창에서 `op`를 찾을 수 없다고 나오면 설치 폴더가 PATH에 빠진 것입니다. 설치 창에서 `s`로 넘어간 뒤 **새 창**에서 `.\win-setup.ps1 -EnvOnly`를 실행하면 PATH를 맞추고 토큰을 다시 넣습니다.
+안내 위의 `원인:` 줄에 `op`의 종료 코드와 오류 문구가 나옵니다. `authorization timeout`이면 승인 창을 제때 승인하지 않은 것입니다. 새 PowerShell 창에서 `op`를 찾을 수 없다고 나오면 설치 폴더가 PATH에 빠진 것입니다. 설치 창에서 `s`로 넘어간 뒤 **새 창**에서 `.\win-setup.ps1 -EnvOnly`를 실행하면 PATH를 맞추고 토큰을 다시 넣습니다.
 
 </details>
 
