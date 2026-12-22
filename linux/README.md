@@ -306,7 +306,7 @@ chmod +x linux-setup.sh
 | **1.7** | Pretendard 폰트 9개 스타일 |
 | **1.8** | 1Password CLI(`op`) — 화면 없는 환경에서 1단계를 건너뛴 경우에만 동작 |
 | **2** | Claude Code CLI |
-| **2.5** | Claude Code Figma 보조 플러그인 |
+| **2.5** | Claude Code Figma 보조 플러그인 · 사용량 표시(`usage-line`) |
 | **2.6** | 다른 AI 코딩 CLI — codex(OpenAI) · agy(Google Antigravity) |
 | **2.7** | Slack CLI |
 | **3** | CLI 도구 — go · git · gh · jq · docker · direnv · JDK 17 · awscli · lefthook |
@@ -373,6 +373,7 @@ chmod +x linux-setup.sh
 | <img src="assets/icons/codex.png" width="20"> | **codex** | OpenAI 코딩 CLI (`npm install -g @openai/codex` · ⚠ Node 설치 후에 깔립니다) |
 | <img src="assets/icons/antigravity.png" width="20"> | **agy** | Google Antigravity CLI |
 | <img src="assets/icons/slack.png" width="20"> | **slack** | Slack 앱·워크플로 개발 CLI |
+| <img src="assets/icons/claude.svg" width="20"> | **usage-line** | Claude Code 입력창 아래에 5시간·주간 한도와 컨텍스트 사용량을 막대로 보여주는 팀 플러그인([소스](../claude-plugins/usage-line/)). 2.5단계에서 `usage-line@cocode-desktop`으로 자동 설치되어 모든 프로젝트에 적용되며, 기존 상태줄은 그대로 두고 한 줄을 더합니다. GitHub 인증은 필요 없습니다 |
 | <img src="assets/icons/claude.svg" width="20"> | **ccstatusline** | Claude Code 터미널 상태줄 |
 
 ### 💙 Flutter · Dart

@@ -41,7 +41,7 @@
 #   1.7. Pretendard 폰트 설치 (9개 스타일)
 #   1.8. 1Password CLI(op) — 화면 없는 환경 보완 (1단계를 건너뛴 경우에만 동작)
 #   2.   Claude Code CLI
-#   2.5. Claude Figma 보조 플러그인 (MCP 직접 등록은 6.6단계)
+#   2.5. Claude Figma 보조 플러그인 · 사용량 표시(usage-line) (MCP 직접 등록은 6.6단계)
 #   2.6. 다른 AI 코딩 CLI (codex=OpenAI · agy=Google Antigravity)
 #   2.7. Slack CLI
 #   3.   CLI 도구 (go·gh·jq·docker·direnv·openjdk-17·lefthook 등)
@@ -1383,11 +1383,11 @@ else
 fi
 
 # ------------------------------------------------------------
-# 2.5. Claude Code Figma 보조 플러그인
+# 2.5. Claude Code Figma 보조 플러그인 · 사용량 표시(usage-line)
 #   디자인 작업용 스킬을 설치한다. 기본 MCP 11개는 런타임 설치가 끝난 6.6단계에서
 #   OpenCode·Claude Code에 직접 등록하므로 사설 플러그인 설치 여부에 의존하지 않는다.
 # ------------------------------------------------------------
-log "2.5. Claude Code Figma 보조 플러그인 설치 (기본 MCP 등록은 6.6단계)"
+log "2.5. Claude Code Figma 보조 플러그인 · 사용량 표시(usage-line) 설치 (기본 MCP 등록은 6.6단계)"
 
 if have claude; then
   # 공식 마켓플레이스 등록 (이미 있으면 무시)
@@ -1404,6 +1404,20 @@ if have claude; then
         || warn "${p} 플러그인 설치 실패 → 건너뜀 (claude 로그인 후 재시도)"
     fi
   done
+
+  # 사용량 표시(usage-line): 입력창 아래에 5시간·주간 한도와 컨텍스트 사용량을 보여준다.
+  #   이 저장소(coco-de/desktop, 공개)가 직접 배포하므로 GitHub 인증이 필요 없다.
+  #   사용자 범위(--scope user)라 모든 프로젝트에 적용되고, 재실행하면 최신 버전으로 갱신한다.
+  claude plugin marketplace add coco-de/desktop >/dev/null 2>&1 || true
+  if claude plugin list 2>/dev/null | grep "usage-line@cocode-desktop" >/dev/null; then
+    claude plugin marketplace update cocode-desktop >/dev/null 2>&1 || true
+    claude plugin update usage-line@cocode-desktop >/dev/null 2>&1 || true
+    ok "usage-line(사용량 표시) 이미 설치됨"
+  else
+    claude plugin install usage-line@cocode-desktop --scope user >/dev/null 2>&1 \
+      && ok "usage-line(사용량 표시) 설치 (새 Claude Code 세션부터 적용)" \
+      || warn "usage-line 설치 실패 → 건너뜀 (수동: claude plugin marketplace add coco-de/desktop && claude plugin install usage-line@cocode-desktop --scope user)"
+  fi
 
   # atlassian(jira): 예전엔 OAuth 플러그인이었으나 토큰 방식으로 전환 →
   #   예전 atlassian OAuth 플러그인은 정리하고 6.6단계에서 팀 토큰 방식으로 직접 등록한다.
@@ -3746,6 +3760,9 @@ if declare -f print_dart_packages_verification >/dev/null 2>&1; then
 else
   warn "dart 글로벌 패키지 확인을 건너뜁니다 (4단계가 실행되지 않았습니다 — './linux-setup.sh --dart-only')"
 fi
+echo "  사용량 표시(usage-line): $(claude plugin list 2>/dev/null | grep 'usage-line@cocode-desktop' >/dev/null \
+  && echo '✓ 설치됨 (입력창 아래에 표시)' \
+  || echo '❌ (수동: claude plugin marketplace add coco-de/desktop && claude plugin install usage-line@cocode-desktop --scope user)')"
 CS_COUNT=$(ls -d "$HOME/.claude/plugins/marketplaces/cocode-skills/plugins"/*/ 2>/dev/null | grep -c . || true)
 echo "  cocode-skills: $([[ "${CS_COUNT:-0}" -gt 0 ]] && echo "✓ ${CS_COUNT}개 플러그인" || echo '❌ (위 GitHub 인증(gh) 확인 후 재실행)')"
 echo "  android SDK: $([[ -x "$ANDROID_HOME/platform-tools/adb" ]] && echo "✓ $ANDROID_HOME" || echo '❌')"

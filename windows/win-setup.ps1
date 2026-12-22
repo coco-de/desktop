@@ -596,7 +596,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #        1.5.5 빌드를 방해할 수 있는 보안 기능 안내 (-DefenderExclusions 를 붙였을 때만
 #              Defender 검사 제외 폴더를 실제로 등록한다)
 #   2.   Claude Code CLI (공식 install.ps1)
-#   2.5. Claude Figma 보조 플러그인 (MCP 직접 등록은 6.6단계)
+#   2.5. Claude Figma 보조 플러그인 · 사용량 표시(usage-line) (MCP 직접 등록은 6.6단계)
 #   2.6. 다른 AI 코딩 CLI (codex · agy)
 #   2.7. Slack CLI
 #   3.   CLI 도구 (git, go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop,
@@ -2013,13 +2013,34 @@ if (-not (Test-Cmd 'git')) {
 Write-Info "네이티브 윈도우 Claude Code는 샌드박스 기능을 지원하지 않습니다(맥과 다른 점) — 꼭 필요하면 WSL2에 따로 설치하세요"
 
 # ============================================================
-# 2.5. Claude Code Figma 보조 플러그인
+# 2.5. Claude Code Figma 보조 플러그인 · 사용량 표시(usage-line)
 #   디자인 작업용 스킬을 설치합니다. 기본 MCP 11개는 6.6단계에서 두 도구에 직접
 #   등록하므로 사설 플러그인 설치 여부에 의존하지 않습니다.
 #   git이 아직 없으면 3.5단계에서 플러그인 설치를 다시 시도합니다.
 # ============================================================
 
-Write-Step "2.5. Claude Code Figma 보조 플러그인 설치 (기본 MCP 등록은 6.6단계)"
+Write-Step "2.5. Claude Code Figma 보조 플러그인 · 사용량 표시(usage-line) 설치 (기본 MCP 등록은 6.6단계)"
+
+# 사용량 표시(usage-line): 입력창 아래에 5시간·주간 한도와 컨텍스트 사용량을 보여줍니다.
+#   이 저장소(coco-de/desktop, 공개)가 직접 배포하므로 GitHub 인증이 필요 없습니다.
+#   사용자 범위라 모든 프로젝트에 적용되고, 재실행하면 최신 버전으로 갱신합니다.
+#   git이 필요해, 없으면 figma 플러그인과 함께 3.5단계에서 실행합니다.
+$CoInstallUsageLine = {
+  try {
+    & claude plugin marketplace add coco-de/desktop 2>&1 | Out-Null
+    if ((& claude plugin list 2>&1 | Out-String) -match 'usage-line@cocode-desktop') {
+      & claude plugin marketplace update cocode-desktop 2>&1 | Out-Null
+      & claude plugin update 'usage-line@cocode-desktop' 2>&1 | Out-Null
+      Write-Ok "usage-line(사용량 표시) 이미 설치됨"
+    } else {
+      & claude plugin install 'usage-line@cocode-desktop' --scope user 2>&1 | Out-Null
+      if ($LASTEXITCODE -eq 0) { Write-Ok "usage-line(사용량 표시) 설치 (새 Claude Code 세션부터 적용)" }
+      else { Write-Warn "usage-line 설치 실패 → 건너뜀 (수동: claude plugin marketplace add coco-de/desktop; claude plugin install usage-line@cocode-desktop --scope user)" }
+    }
+  } catch {
+    Write-Warn "usage-line 설치 실패 → 건너뜀 (수동: claude plugin marketplace add coco-de/desktop; claude plugin install usage-line@cocode-desktop --scope user)"
+  }
+}
 
 $CoFigmaPluginPending = $false   # git이 없어 미뤄 둔 경우 3.5단계에서 다시 시도하려고 표시
 
@@ -2045,9 +2066,10 @@ if (-not (Test-Cmd 'claude')) {
         Write-Warn "figma 플러그인 설치 실패 → 건너뜀 (수동: claude plugin install figma@claude-plugins-official --scope user)"
       }
     }
+    & $CoInstallUsageLine
   } else {
     $CoFigmaPluginPending = $true
-    Write-Warn "git이 아직 없어 figma 플러그인 설치를 미룹니다 → 3.5단계에서 자동 재시도 (마켓플레이스가 git clone을 씁니다)"
+    Write-Warn "git이 아직 없어 figma·usage-line 플러그인 설치를 미룹니다 → 3.5단계에서 자동 재시도 (마켓플레이스가 git clone을 씁니다)"
   }
 
   # --- ② 예전 방식 정리 ---
@@ -2839,7 +2861,7 @@ if ((Test-Cmd 'gh') -and (Test-Interactive) -and -not (Test-CoGhAuth)) {
 # ============================================================
 Write-Step "3.5. cocode-skills 팀 플러그인 설치 (coco-de/skills)"
 
-# 2.5단계에서 git이 없어 미뤄 둔 figma 플러그인을 여기서 마저 설치한다(3단계에서 git 설치 완료).
+# 2.5단계에서 git이 없어 미뤄 둔 figma·usage-line 플러그인을 여기서 마저 설치한다(3단계에서 git 설치 완료).
 if ($CoFigmaPluginPending -and (Test-Cmd 'claude') -and (Test-Cmd 'git')) {
   try {
     & claude plugin marketplace add anthropics/claude-plugins-official 2>&1 | Out-Null
@@ -2849,6 +2871,7 @@ if ($CoFigmaPluginPending -and (Test-Cmd 'claude') -and (Test-Cmd 'git')) {
   } catch {
     Write-Warn "figma 플러그인 재시도 실패 → 건너뜀 (수동: claude plugin install figma@claude-plugins-official --scope user)"
   }
+  & $CoInstallUsageLine
 }
 # git이 이제 있으니 Claude Code의 Bash 경로도 여기서 다시 확정한다(이미 맞으면 아무 일도 안 함).
 Set-CoClaudeGitBash
@@ -5384,6 +5407,9 @@ $csMarket = Join-Path $env:USERPROFILE '.claude\plugins\marketplaces\cocode-skil
 $csCount = 0
 if (Test-Path $csMarket) { $csCount = @(Get-ChildItem $csMarket -Directory -ErrorAction SilentlyContinue).Count }
 Write-Host ("  cocode-skills: " + $(if ((Test-Path $csStamp) -or (Test-Path $csMarket)) { $(if ($csCount -gt 0) { "✓ ${csCount}개 스킬" } else { "✓ 설치됨" }) } else { "❌ (원인 둘 중 하나 — ① gh 인증이 없으면: gh auth login → gh auth setup-git → .\win-setup.ps1  ② 위 3.5단계에 'rsync' 경고가 떴다면 재실행해도 해결되지 않습니다: coco-de/skills 레포에 install.ps1 이 추가돼야 하며, 그때까지는 팀원의 %USERPROFILE%\.claude 폴더를 복사해 쓰세요)" }))
+$usageLineOk = $false
+if (Test-Cmd 'claude') { try { $usageLineOk = (& claude plugin list 2>&1 | Out-String) -match 'usage-line@cocode-desktop' } catch { } }
+Write-Host "  사용량 표시(usage-line): $(if ($usageLineOk) { '✓ 설치됨 (입력창 아래에 표시)' } else { '❌ (수동: claude plugin marketplace add coco-de/desktop; claude plugin install usage-line@cocode-desktop --scope user)' })"
 Write-Host "  상태줄(statusline): $(if ((Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.claude\settings.json')) -and (Select-String -LiteralPath (Join-Path $env:USERPROFILE '.claude\settings.json') -Pattern 'statusLine' -Quiet)) { '✓ 등록됨 (Claude Code에서 적용)' } else { '❌ 미등록 (수동 설정: npx -y ccstatusline@latest)' })"
 
 Write-Host ''
