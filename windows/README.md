@@ -248,7 +248,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 
 <table>
 <tr>
-<td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="Flutter"><br><sub><b>Flutter</b><br>(3.47.6)</sub></td>
+<td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="Flutter"><br><sub><b>Flutter</b><br>(최신 안정판)</sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="Dart"><br><sub><b>Dart</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="fvm"><br><sub><b>fvm</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="DCM"><br><sub><b>DCM</b></sub></td>
@@ -266,7 +266,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 <tr>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="flutter_gen"><br><sub><b>flutter_gen</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="jaspr_cli"><br><sub><b>jaspr_cli</b></sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="coarc"><br><sub><b>coarc</b><br>(CI 러너 관리)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
@@ -320,8 +320,8 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요). NDK는 최신이 아니라 **설치된 Flutter가 요구하는 버전으로 고정** 설치 |
 | 🛠 CLI 도구 | git(Git for Windows — Flutter가 요구하는 심볼릭 링크·줄바꿈 옵션까지 지정), go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop, direnv, lefthook(레포별로 최초 1회 `lefthook install` 필요), JDK 17(Temurin), Visual Studio 2022 Build Tools(C++ 워크로드 — 윈도우 데스크톱 앱 빌드용), Claude Code, **OpenCode**, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline → 실패 시 Awesome CC Statusline(small), codex, agy(Antigravity CLI), slack(Slack CLI), op(1Password CLI) |
 | ✉️ Git 설정 | 커밋에 사용할 회사 이메일을 실행 중에 입력받아 전역 설정(`git config --global user.email`) — 이미 설정돼 있으면 묻지 않고 건너뜀 |
-| 🐦 Flutter · Dart | fvm(버전 관리자 · 공식 zip을 `%LOCALAPPDATA%\fvm-bin`에 설치)으로 팀 표준 Flutter **3.47.6**을 설치해 기본 버전으로 고정(Dart는 Flutter에 포함), DCM(Dart 코드 품질 검사 도구) |
-| 🎯 Dart 글로벌 패키지 | coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli(pub.dev 최신 베타/RC 버전 자동 조회), flutterfire_cli, marionette_mcp, mcp_server_dart, cob(co-bricks) (⚠️ cob은 비공개 레포라 GitHub 인증 필요) · 나중에 이 목록만 다시 깔려면 `.\win-setup.ps1 -DartOnly` |
+| 🐦 Flutter · Dart | fvm(버전 관리자 · 공식 zip을 `%LOCALAPPDATA%\fvm-bin`에 설치)으로 **설치하는 시점의 최신 안정판** Flutter를 설치해 기본 버전으로 지정(Dart는 Flutter에 포함), DCM(Dart 코드 품질 검사 도구) |
+| 🎯 Dart 글로벌 패키지 | coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli(pub.dev 최신 베타/RC 버전 자동 조회), flutterfire_cli, marionette_mcp, mcp_server_dart, coarc(co_arc), cob(co-bricks) (⚠️ cob은 비공개 레포라 GitHub 인증 필요) · 나중에 이 목록만 다시 깔려면 `.\win-setup.ps1 -DartOnly` |
 | ☁️ 클라우드 | Google Cloud CLI (gcloud) |
 | 🐍 언어 런타임 | Python 최신 3.x (pyenv-win), Node.js LTS + npm (nvm-windows — ⚠️ 설치에 관리자 권한 필요, 없으면 fnm으로 자동 대체) |
 | 💻 터미널 환경 | PowerShell 7, Oh My Posh(`powerlevel10k_rainbow` 테마), PSReadLine(자동 제안·구문 색상), MesloLGS NF 폰트 + Windows Terminal 폰트 자동 적용, 팀 공용 PowerShell 프로필 블록 |
@@ -425,9 +425,9 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 
 | | 도구 | 용도 |
 |---|---|---|
-| <img src="assets/icons/flutter.svg" width="20" height="20"> | Flutter (3.47.6) | 하나의 코드로 iOS·안드로이드·웹·데스크톱 앱을 만드는 프레임워크. 팀 표준 버전을 아래 `fvm`으로 설치합니다 |
+| <img src="assets/icons/flutter.svg" width="20" height="20"> | Flutter (최신 안정판) | 하나의 코드로 iOS·안드로이드·웹·데스크톱 앱을 만드는 프레임워크. 설치하는 시점의 최신 안정판을 아래 `fvm`으로 설치합니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | Dart | Flutter 앱과 서버를 작성하는 프로그래밍 언어. Flutter에 함께 들어 있어 따로 설치하지 않으며, `dart` 명령도 바로 쓸 수 있습니다 |
-| <img src="assets/icons/flutter.svg" width="20" height="20"> | fvm | Flutter 버전 관리자. 팀 표준 버전 **3.47.6**을 `fvm install 3.47.6` → `fvm global 3.47.6 --force`로 설치해 기본 버전으로 고정합니다(예전에 stable로 세팅한 PC도 다시 실행하면 3.47.6으로 바뀝니다). 공식 zip을 `%LOCALAPPDATA%\fvm-bin`에 풀고 PATH 등록 (관리자 권한 불필요) |
+| <img src="assets/icons/flutter.svg" width="20" height="20"> | fvm | Flutter 버전 관리자. 스크립트를 실행할 때 Flutter 공식 배포 목록에서 최신 안정판 번호를 조회해 `fvm install <버전>` → `fvm global <버전> --force`로 설치하고 기본 버전으로 지정합니다. 다시 실행하면 그때의 최신 안정판으로 바뀌며, 예전 버전은 지워지지 않습니다(`fvm list`로 확인, `fvm remove <버전>`으로 삭제). 프로젝트별 버전은 레포의 `.fvmrc`를 따릅니다. 공식 zip을 `%LOCALAPPDATA%\fvm-bin`에 풀고 PATH 등록 (관리자 권한 불필요) |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | DCM (Dart Code Metrics) | Dart 코드 품질 검사 도구. Chocolatey가 있으면 `choco install dcm`, 없으면 공식 GitHub 배포 zip을 `%LOCALAPPDATA%\dcm`에 풀고 PATH 등록. CI 인증 키(`DCM_EMAIL`·`DCM_CI_KEY`)는 1Password 항목 `DCM CI CD`에서 자동 주입 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | coverage | 테스트가 코드의 어느 부분까지 확인했는지(커버리지)를 측정해 리포트로 만들어 줍니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | melos | 여러 패키지를 한 레포에 담은 프로젝트(모노레포)의 의존성 설치·스크립트 실행을 한 번에 처리해 줍니다 |
@@ -438,6 +438,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | <img src="assets/icons/firebase.svg" width="20" height="20"> | flutterfire_cli | Flutter 프로젝트를 Firebase와 연동해주는 CLI. pub.dev 공개 패키지라 GitHub 인증 없이 설치됩니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | marionette_mcp | 두 도구의 `marionette` MCP 서버 — 실행 중인 Flutter 앱을 위젯 단위로 조작합니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | mcp_server_dart | 추가 Dart MCP 패키지. 기본 `dart` MCP는 SDK에 포함된 공식 `dart mcp-server`로 등록합니다 |
+| <img src="assets/icons/dart.svg" width="20" height="20"> | coarc (co_arc) | 팀 컴퓨터를 GitHub Actions 실행기(셀프 호스티드 러너)로 등록하고 상태를 보는 터미널 도구. 러너 등록·서비스 제어는 맥 기준이라, 윈도우에서는 주로 목록 조회(`coarc list`)에 씁니다. 공개 레포 [`coco-de/co-package`](https://github.com/coco-de/co-package/tree/main/packages/co_arc)에서 바로 설치하며(`dart pub global activate --source git`), 쓸 때는 `gh auth login`이 필요합니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | cob (co-bricks) | Mason bricks 동기화·관리 CLI. `cc-bricks` 플러그인이 Feature/프로젝트를 빠르게 생성할 때 사용합니다 · ⚠ 비공개 레포라 GitHub 인증(`gh auth login` + **`gh auth setup-git`**)이 먼저 돼 있어야 합니다 |
 
 **클라우드 / 언어 런타임**
@@ -514,6 +515,7 @@ JWT·API 호출 방법과 필드 표는 [맥의 Cocode 조직 API 키 설명](..
 | **Windows Defender 검사 예외 자동 추가** | 빌드는 빨라지지만, 실시간 보호 예외는 그 폴더에 들어오는 악성 코드까지 통과시킵니다. 하필 pub·Gradle·npm 캐시가 서드파티 코드가 그대로 떨어지는 곳이라 위험 표면이 정확히 겹칩니다. 보안팀 승인 없이 팀 표준에 넣는 건 부적절하다고 판단해 `-DefenderExclusions` 옵션으로만 남겼습니다 |
 | **에뮬레이터 가속(WHPX) 자동 활성화** | 관리자 권한 + 재부팅이 필요합니다. 이걸 위해 세팅 스크립트 전체를 관리자로 돌리게 하면 winget·fvm·pub 설치물이 관리자 프로필 경로에 깔려 평소 터미널에서 안 보이는 2차 사고가 납니다. 기본은 진단+안내이고, 원하면 관리자 PowerShell에서 `.\win-setup.ps1 -EnableHyperV` (전체 설치 없이 가속만 켬) |
 | **방화벽 인바운드 규칙 사전 등록** | 미리 규칙을 심으면 보안 표면이 넓어집니다. "이런 팝업이 뜨면 개인 네트워크만 체크하고 허용하세요"라는 안내로 대체했습니다 |
+| **`coarc`로 러너 등록·서비스 제어** | `coarc` 설치는 세 OS가 같지만, 등록·상시 실행은 맥의 예약 실행(launchd) 기준으로 만들어져 윈도우에서는 확인되지 않았습니다. 목록 조회(`coarc list`)만 쓰고, 러너 등록은 맥에서 하세요 |
 | **디스크 자동 정리** (맥의 `--cleanup-only`) | 맥의 [예약 작업](../macos/disk-cleanup/)이 치우는 대상 대부분(self-hosted 러너 캐시·Xcode 빌드 캐시·Colima VM 디스크)이 윈도우에는 없어 예약 작업을 두지 않았습니다. 남는 하나는 Flutter 테스트를 중간에 끊으면 `%TEMP%`에 남는 `dart_test.kernel.*`·`flutter_tools.*` 폴더입니다 — 디스크가 부족하면 PowerShell에서 `Get-ChildItem $env:TEMP -Directory -Filter 'dart_test.kernel.*'`로 확인하고, 테스트를 모두 끝낸 뒤 지우세요 |
 
 <br>
