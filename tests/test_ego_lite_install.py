@@ -258,16 +258,16 @@ class EgoLiteReportingTests(unittest.TestCase):
             (home / '.local' / 'bin' / 'ego-browser').write_text('#!/bin/sh\n')
             (home / '.local' / 'bin' / 'ego-browser').chmod(0o755)
             out = self.run_verification(home)
-            self.assertIn('ego-browser 명령 ✓ · 에이전트 스킬 — Claude Code ❌ · Codex·OpenCode ❌', out)
+            self.assertIn('ego-browser 명령 ✓ · 에이전트 스킬 — Claude Code ❌ · Codex ❌', out)
             self.assertIn('↳ ❌는 ego lite가 아직 만들지 못한 것', out)
 
             (home / '.claude' / 'skills' / 'ego-browser').mkdir(parents=True)
             out = self.run_verification(home)
-            self.assertIn('Claude Code ✓ · Codex·OpenCode ❌', out)
+            self.assertIn('Claude Code ✓ · Codex ❌', out)
 
             (home / '.agents' / 'skills' / 'ego-browser').mkdir(parents=True)
             out = self.run_verification(home)
-            self.assertIn('Claude Code ✓ · Codex·OpenCode ✓', out)
+            self.assertIn('Claude Code ✓ · Codex ✓', out)
             self.assertNotIn('↳', out)                                           # 전부 정상이면 안내 줄이 없다
 
     def test_verification_line_does_not_say_first_run_when_only_the_command_is_missing(self):

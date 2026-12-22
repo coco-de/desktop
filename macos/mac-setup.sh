@@ -106,7 +106,7 @@ usage() {
 
   (옵션 없음)   co:code 팀 표준 개발환경 전체 설치 (0~10단계)
                 Homebrew가 없으면 0단계에서 자동으로 설치합니다.
-                OpenCode·Claude Code에 기본 MCP 11개를 함께 등록합니다(6.6단계).
+                Claude Code에 기본 MCP 11개를 등록합니다(6.6단계).
   --env-only    1Password(op)에서 팀 공용 토큰(ZENHUB_API_TOKEN·JIRA_API_TOKEN·
                 SLANG_GPT_API_KEY·DCM_EMAIL·DCM_CI_KEY·SLACK_TEAM_ID·
                 SLACK_BOT_TOKEN·TYPESAFE_API_KEY·OPENAI_API_KEY·COCODE_ASC_*·
@@ -347,7 +347,7 @@ fi
 #   6.5. Claude Code 상태줄 (ccstatusline 먼저 시도 → 대화형이라 자동 등록에 보통 실패 →
 #        Awesome CC Statusline(small)로 자동 대체 설치, node 설치 직후에 실행 ·
 #        ~/.claude/settings.json 자동 등록)
-#   6.6. OpenCode CLI + 두 도구의 기본 MCP 11개 직접 등록 (기존 설정 병합)
+#   6.6. Claude Code 기본 MCP 11개 직접 등록 (기존 설정 병합)
 #   6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI 설치 + 사용 통계 끄기
 #        (npm, 6단계 Node 이후 · 레포 연결 `trail init` 은 사람이 레포별로 선택해 실행)
 #   7.   oh-my-zsh + powerlevel10k
@@ -591,7 +591,7 @@ path_force_front() {
 #   기본 패키지 — 팀 Makefile의 `make pub_global`과 같은 목록이라, 프로젝트를 받자마자
 #     바로 빌드·코드생성·테스트를 돌릴 수 있다:
 #     coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · flutterfire_cli
-#   co:code 추가분 — OpenCode·Claude Code가 쓰는 MCP 서버와 사내 CLI(CI 러너 관리·스캐폴딩):
+#   co:code 추가분 — Claude Code가 쓰는 MCP 서버와 사내 CLI(CI 러너 관리·스캐폴딩):
 #     marionette_mcp · mcp_server_dart · coarc(co_arc) · cob(co-bricks)
 #
 #   [정의를 여기 둔 이유]
@@ -920,7 +920,7 @@ install_cask() {
   fi
 }
 
-# ego lite (Citro Labs) — 사람과 AI 에이전트(Claude Code·Codex·OpenCode 등)가 한 브라우저를 나눠 쓰는
+# ego lite (Citro Labs) — 사람과 AI 에이전트(Claude Code·Codex 등)가 한 브라우저를 나눠 쓰는
 #   크로미움 기반 브라우저. 에이전트는 `ego-browser` 명령으로 내 로그인 상태를 그대로 쓰면서도 내가 보는 탭은 건드리지 않는다.
 #   Homebrew cask가 없어 공식 .dmg(https://lite.ego.app/ko)를 직접 내려받아 설치한다.
 #   · 이미 설치돼 있으면(/Applications 또는 ~/Applications) 내려받지 않고 건너뛴다 — 업데이트는 하지 않는다.
@@ -935,7 +935,7 @@ install_cask() {
 #     이 확인이 그 자리를 대신한다(격리 표시를 지우는 일은 하지 않는다).
 #   · 주소는 토큰 없는 `egolite.dmg` 다. 공식 README 의 `egolite-<토큰>.dmg` 는 같은 파일(ETag 동일)을 가리키는
 #     마케팅 추적 코드(refcode) 별칭이라 — 쓰면 우리 설치가 그 캠페인으로 집계되고, 코드가 바뀌면 다운로드가 끊긴다.
-#   · `ego-browser` 명령과 에이전트용 스킬(Claude Code ~/.claude/skills · Codex·OpenCode ~/.agents/skills)은
+#   · `ego-browser` 명령과 에이전트용 스킬(Claude Code ~/.claude/skills · Codex ~/.agents/skills)은
 #     앱을 처음 실행할 때(온보딩) 앱이 직접 만든다 — 스크립트가 대신할 수 없는 화면 단계라
 #     설치 검증과 마지막 안내(11번)에서 알려 준다.
 #   · set -e 아래에서도 스크립트가 멈추지 않도록, 실패할 수 있는 명령은 전부 직접 처리한다(어떤 실패도 경고 후 건너뜀).
@@ -1120,12 +1120,37 @@ setup_external_extensions
 #   (Thin/ExtraLight/Light/Regular/Medium/SemiBold/Bold/ExtraBold/Black)가
 #   한 번에 설치된다.
 # ------------------------------------------------------------
+# 글꼴 파일을 복사만 하면 macOS 글꼴 목록에 올라가지 않는 경우가 있다(macOS 27에서 확인).
+# 그러면 앱이 글꼴을 찾지 못하므로, ~/Library/Fonts 에서 이름이 $1 로 시작하는 파일을
+# macOS 에 등록한다. 이미 등록된 글꼴은 그대로 두므로 여러 번 실행해도 된다.
+register_fonts() {
+  have swift || return 1
+  swift - "$HOME/Library/Fonts" "$1" >/dev/null 2>&1 <<'SWIFT'
+import CoreText
+import Foundation
+let args = CommandLine.arguments
+let files = try FileManager.default
+    .contentsOfDirectory(at: URL(fileURLWithPath: args[1]), includingPropertiesForKeys: nil)
+    .filter { $0.lastPathComponent.hasPrefix(args[2]) }
+var failed = files.isEmpty
+for file in files {
+    var error: Unmanaged<CFError>?
+    if !CTFontManagerRegisterFontsForURL(file as CFURL, .persistent, &error),
+       CFErrorGetCode(error!.takeRetainedValue()) != CTFontManagerError.alreadyRegistered.rawValue {
+        failed = true
+    }
+}
+exit(failed ? 1 : 0)
+SWIFT
+}
+
 log "Pretendard 폰트 설치 (9개 스타일: Thin~Black)"
 if brew list --cask font-pretendard >/dev/null 2>&1; then
   echo "  ✓ font-pretendard 이미 설치됨 (brew)"
 else
   brew install --cask font-pretendard || echo "  ⚠ font-pretendard 설치 실패 → 건너뜀 (수동 설치: brew install --cask font-pretendard)"
 fi
+register_fonts "Pretendard" || echo "  ⚠ Pretendard 폰트 등록 실패 → 건너뜀 (수동: 서체 관리자 앱에서 ~/Library/Fonts 의 Pretendard 파일 추가)"
 
 # ------------------------------------------------------------
 # 2. Claude Code CLI
@@ -1153,7 +1178,7 @@ fi
 # ------------------------------------------------------------
 # 2.5. Claude Code Figma 보조 플러그인
 #   디자인 작업용 스킬을 설치한다. 기본 MCP 11개는 런타임 설치가 끝난 6.6단계에서
-#   OpenCode·Claude Code에 직접 등록하므로 사설 플러그인 설치 여부에 의존하지 않는다.
+#   Claude Code에 직접 등록하므로 사설 플러그인 설치 여부에 의존하지 않는다.
 # ------------------------------------------------------------
 log "Claude Code Figma 보조 플러그인 설치 (기본 MCP 등록은 6.6단계)"
 
@@ -1714,7 +1739,7 @@ else
 fi
 
 # ------------------------------------------------------------
-# 6.6. OpenCode CLI + OpenCode·Claude Code 기본 MCP
+# 6.6. Claude Code 기본 MCP
 #   기본 11개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
 #              law-mcp, chrome-devtools, playwright
 #   chrome-devtools는 윈도우·리눅스와 똑같이 별도 Chrome을 실행한다
@@ -1722,18 +1747,10 @@ fi
 #   로컬 실행 파일은 4단계(Dart)·6단계(Node)에서 준비한다. Figma·Mobbin은 OAuth,
 #   Atlassian·Slack·ZenHub는 8.5~8.9단계에서 주입하는 팀 공용 토큰으로 인증한다.
 #   law-mcp(법제처 법령 조회)는 인증이 없는 읽기 전용 서버라 준비할 것이 없다.
-#   두 클라이언트의 설정을 백업 후 병합한다. 토큰 값 대신 각 클라이언트의 환경변수
+#   설정을 백업 후 병합한다. 토큰 값 대신 환경변수
 #   참조 문법을 저장하며, 등록 확인과 실제 연결·인증 확인은 구분한다.
 # ------------------------------------------------------------
-log "6.6. OpenCode CLI 설치 + 기본 MCP 11개 등록 (OpenCode·Claude Code)"
-if have opencode; then
-  echo "  ✓ opencode 이미 설치됨"
-elif have npm; then
-  npm install -g opencode-ai || echo "  ⚠ OpenCode 설치 실패 → 건너뜀 (수동: npm install -g opencode-ai)"
-else
-  echo "  ⚠ npm 없음 → OpenCode 설치 건너뜀 (6단계 확인 후 재실행)"
-fi
-
+log "6.6. Claude Code 기본 MCP 11개 등록"
 if have jq; then
   # 따옴표로 감싼 heredoc: ${VAR}를 지금 확장하지 않고 글자 그대로 저장한다.
   MCP_DEFAULTS=$(cat <<'MCP_JSON'
@@ -1752,61 +1769,40 @@ if have jq; then
 }
 MCP_JSON
   )
-  for mcp_client in claude opencode; do
-    if [[ "$mcp_client" == claude ]]; then
-      mcp_config="$HOME/.claude.json"
-      mcp_key="mcpServers"
-      mcp_entries="$MCP_DEFAULTS"
-    else
-      mcp_config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.json"
-      mcp_key="mcp"
-      mcp_entries=$(printf '%s' "$MCP_DEFAULTS" | jq 'with_entries(.value |= (
-        if .type == "http" then
-          {type:"remote", url:.url, enabled:true}
-          + (if .headers then {oauth:false, headers:(.headers | map_values(gsub("\\$\\{(?<name>[A-Z_]+)\\}"; "{env:\(.name)}")))} else {} end)
-        else
-          {type:"local", command:([.command] + .args), enabled:true, timeout:30000}
-          + (if .env then {environment:(.env | map_values(gsub("\\$\\{(?<name>[A-Z_]+)\\}"; "{env:\(.name)}")))} else {} end)
-        end))') || { echo "  ⚠ OpenCode MCP 형식 변환 실패 → 건너뜀"; continue; }
-    fi
-    mkdir -p "$(dirname "$mcp_config")" || { echo "  ⚠ $mcp_client 설정 폴더 생성 실패 → 건너뜀"; continue; }
-    if [[ -f "$mcp_config" ]] && ! jq -e --arg key "$mcp_key" \
-      'type == "object" and ((.[$key] // {}) | type == "object")' "$mcp_config" >/dev/null 2>&1; then
-      echo "  ⚠ $mcp_config 형식 확인 필요 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
-      continue
-    fi
-    if [[ -f "$mcp_config" && ! -f "$mcp_config.bak" ]]; then
-      cp -p "$mcp_config" "$mcp_config.bak" || { echo "  ⚠ $mcp_client 설정 백업 실패 → 건너뜀"; continue; }
-    fi
-    mcp_tmp=$(mktemp "$mcp_config.tmp.XXXXXX") || { echo "  ⚠ $mcp_client 임시 파일 생성 실패 → 건너뜀"; continue; }
+  mcp_config="$HOME/.claude.json"
+  if [[ -f "$mcp_config" ]] && ! jq -e \
+    'type == "object" and ((.mcpServers // {}) | type == "object")' "$mcp_config" >/dev/null 2>&1; then
+    echo "  ⚠ $mcp_config 형식 확인 필요 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
+  elif [[ -f "$mcp_config" && ! -f "$mcp_config.bak" ]] && ! cp -p "$mcp_config" "$mcp_config.bak"; then
+    echo "  ⚠ claude 설정 백업 실패 → 건너뜀"
+  elif ! mcp_tmp=$(mktemp "$mcp_config.tmp.XXXXXX"); then
+    echo "  ⚠ claude 임시 파일 생성 실패 → 건너뜀"
+  else
     mcp_source="$mcp_config"
     [[ -f "$mcp_source" ]] || mcp_source=/dev/null
-    if jq -s --arg key "$mcp_key" --argjson defaults "$mcp_entries" '
+    if jq -s --argjson defaults "$MCP_DEFAULTS" '
       (.[0] // {})
-      | .[$key] = ((.[$key] // {}) + $defaults)
-      | if (.[$key]["mcp-atlassian"].command == "docker"
-            and (((.[$key]["mcp-atlassian"].args // []) | index("ghcr.io/sooperset/mcp-atlassian:latest")) != null))
-        then del(.[$key]["mcp-atlassian"]) else . end
-      | if $key == "mcp" then .["$schema"] = "https://opencode.ai/config.json" else . end
+      | .mcpServers = ((.mcpServers // {}) + $defaults)
+      | if (.mcpServers["mcp-atlassian"].command == "docker"
+            and (((.mcpServers["mcp-atlassian"].args // []) | index("ghcr.io/sooperset/mcp-atlassian:latest")) != null))
+        then del(.mcpServers["mcp-atlassian"]) else . end
       ' "$mcp_source" > "$mcp_tmp" && mv "$mcp_tmp" "$mcp_config"; then
-      echo "  ✓ $mcp_client 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
+      echo "  ✓ claude 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
     else
       rm -f "$mcp_tmp"
-      echo "  ⚠ $mcp_client MCP 설정 저장 실패 → 건너뜀"
+      echo "  ⚠ claude MCP 설정 저장 실패 → 건너뜀"
     fi
-  done
-  unset MCP_DEFAULTS mcp_entries
-  [[ ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.jsonc" ]] \
-    || echo "  · 기존 opencode.jsonc의 같은 이름 설정이 우선 적용됩니다 — opencode mcp list 로 확인하세요"
+  fi
+  unset MCP_DEFAULTS
 else
   echo "  ⚠ jq 없음 → 기본 MCP 등록 건너뜀 (수동: brew install jq 후 재실행)"
 fi
-echo "  · 새 터미널에서 두 도구를 재시작하세요. Claude Code: /mcp · OpenCode: opencode mcp auth figma · opencode mcp auth mobbin"
+echo "  · 새 터미널에서 Claude Code를 재시작한 뒤 /mcp 로 확인하세요"
 
 # ------------------------------------------------------------
 # 6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI (옛 이름 graft)
 #   레포의 코드를 읽어 '어디에 뭐가 있고 누가 누구를 부르는지' 지도를 만들어 두고,
-#   Claude Code·Codex·OpenCode 같은 에이전트가 파일을 덜 뒤지고 바로 찾게 해 준다
+#   Claude Code·Codex 같은 에이전트가 파일을 덜 뒤지고 바로 찾게 해 준다
 #   (https://github.com/trailhq/Trail-Code · npm 패키지 @trailhq/trail-code).
 #   이 단계는 'CLI 설치 + 사용 통계 끄기'까지만 한다. 레포에 연결하는 `trail init` 은
 #   스크립트가 대신 돌리지 않는다 — 사용자 설정 파일(.claude 등)을 고치고, 내 Claude 메모·
@@ -1864,6 +1860,7 @@ log "powerlevel10k + 플러그인 설치"
 
 # p10k 권장 폰트 (MesloLGS NF)
 brew install --cask font-meslo-lg-nerd-font 2>/dev/null || true
+register_fonts "MesloLGS" || echo "  ⚠ MesloLGS 폰트 등록 실패 → 건너뜀 (수동: 서체 관리자 앱에서 ~/Library/Fonts 의 MesloLGS 파일 추가)"
 
 # ------------------------------------------------------------
 # 7.5. Terminal.app 프로필 폰트 자동 적용
@@ -1875,7 +1872,25 @@ brew install --cask font-meslo-lg-nerd-font 2>/dev/null || true
 #   iTerm2 등 다른 터미널 앱은 자동화 대상이 아니라 계속 수동 설정이 필요하다.
 #   (Terminal.app을 새로 띄우면 다른 터미널에서 실행 중이어도 원치 않는 창이 열릴 수 있어,
 #   현재 실행 터미널이 Terminal.app일 때만 시도한다.)
+#   Terminal.app 은 못 찾는 글꼴 이름을 오류 없이 무시하므로, 적용한 뒤 다시 읽어 확인한다.
 # ------------------------------------------------------------
+# $1 글꼴을 기본·시작 프로필과 지금 창에 지정하고, 실제로 적용된 기본 프로필 글꼴을 출력한다.
+apply_terminal_font() {
+  osascript - "$1" 2>/dev/null <<'APPLESCRIPT'
+on run argv
+  set fontName to item 1 of argv
+  tell application "Terminal"
+    set font name of default settings to fontName
+    set font name of startup settings to fontName
+    try
+      set font name of current settings of selected tab of front window to fontName
+    end try
+    return font name of default settings
+  end tell
+end run
+APPLESCRIPT
+}
+
 log "Terminal.app 프로필 폰트 자동 적용 (MesloLGS NF)"
 if [[ "$TERM_PROGRAM" != "Apple_Terminal" ]]; then
   echo "  · Terminal.app이 아닌 터미널(${TERM_PROGRAM:-미확인})에서 실행 중 → 자동 적용 건너뜀 (해당 터미널 앱 환경설정에서 폰트를 MesloLGS NF로 직접 변경해주세요)"
@@ -1889,19 +1904,10 @@ else
 
   if [[ -z "$MESLO_PS_NAME" ]]; then
     echo "  ⚠ MesloLGS 폰트 파일을 찾지 못함 → 자동 적용 건너뜀 (Terminal 환경설정 > 프로필 > 폰트를 MesloLGS NF로 직접 변경)"
-  elif osascript <<APPLESCRIPT >/dev/null 2>&1
-tell application "Terminal"
-    set font name of default settings to "$MESLO_PS_NAME"
-    set font name of startup settings to "$MESLO_PS_NAME"
-    try
-        set font name of front window to "$MESLO_PS_NAME"
-    end try
-end tell
-APPLESCRIPT
-  then
+  elif [[ "$(apply_terminal_font "$MESLO_PS_NAME")" == "$MESLO_PS_NAME" ]]; then
     echo "  ✓ Terminal.app 프로필 폰트를 ${MESLO_PS_NAME}로 자동 적용 (새 창부터 적용되며, 지금 이 창도 즉시 반영됩니다)"
   else
-    echo "  ⚠ Terminal.app 폰트 자동 적용 실패 → 건너뜀 (환경설정 > 프로필 > 폰트를 MesloLGS NF로 직접 변경)"
+    echo "  ⚠ Terminal.app 폰트 자동 적용 실패 → 건너뜀 (Terminal 을 완전히 종료했다 다시 켠 뒤 재실행하거나, 설정 > 프로필 > 폰트를 MesloLGS NF로 직접 변경)"
   fi
 fi
 
@@ -2762,9 +2768,9 @@ echo "  1Password Nightly 확장(Chrome·ego lite): $([[ -f "$EXTERNAL_EXT_DIR/$
 echo "  Stats.app: $([[ -d /Applications/Stats.app || -d "$HOME/Applications/Stats.app" ]] && echo '✓ 설치됨 (메뉴막대에 안 보이면 최초 1회 실행 필요)' || echo '❌ (수동 설치: brew install --cask stats)')"
 echo "  Caffeine.app: $([[ -d /Applications/Caffeine.app || -d "$HOME/Applications/Caffeine.app" ]] && echo '✓ 설치됨 (메뉴막대에 안 보이면 최초 1회 실행 필요)' || echo '❌ (macOS 14 이상 필요 · 수동 설치: brew install --cask domzilla-caffeine)')"
 # ego lite: '설치됨'과 '에이전트에서 쓸 수 있음'이 다르다 — ego-browser 명령과 에이전트용 스킬은 앱을 처음 실행할 때
-#   (온보딩) 앱이 만들기 때문이다. 셋(명령·Claude Code 스킬·Codex/OpenCode 스킬)이 모두 없으면 '첫 실행 전',
+#   (온보딩) 앱이 만들기 때문이다. 셋(명령·Claude Code 스킬·Codex 스킬)이 모두 없으면 '첫 실행 전',
 #   하나라도 있으면 각각의 상태를 따로 보여 준다(명령만 없거나 스킬만 없는 경우도 그대로 드러난다).
-#   스킬 위치: Claude Code ~/.claude/skills/ego-browser · Codex·OpenCode ~/.agents/skills/ego-browser (ego lite 공식 가이드)
+#   스킬 위치: Claude Code ~/.claude/skills/ego-browser · Codex ~/.agents/skills/ego-browser (ego lite 공식 가이드)
 if [[ -d "/Applications/ego lite.app" || -d "$HOME/Applications/ego lite.app" ]]; then
   EGO_CMD=$([[ -x "$HOME/.local/bin/ego-browser" ]] || have ego-browser && echo '✓' || echo '❌')
   EGO_SKILL_CLAUDE=$([[ -e "$HOME/.claude/skills/ego-browser" ]] && echo '✓' || echo '❌')
@@ -2772,7 +2778,7 @@ if [[ -d "/Applications/ego lite.app" || -d "$HOME/Applications/ego lite.app" ]]
   if [[ "$EGO_CMD$EGO_SKILL_CLAUDE$EGO_SKILL_AGENTS" == '❌❌❌' ]]; then
     echo "  ego lite: ✓ 설치됨 — 아직 첫 실행 전입니다 (open -a \"ego lite\" 로 최초 1회 실행해 첫 설정을 마치면 ego-browser 명령과 에이전트 스킬이 등록됩니다)"
   else
-    echo "  ego lite: ✓ 설치됨 · ego-browser 명령 $EGO_CMD · 에이전트 스킬 — Claude Code $EGO_SKILL_CLAUDE · Codex·OpenCode $EGO_SKILL_AGENTS"
+    echo "  ego lite: ✓ 설치됨 · ego-browser 명령 $EGO_CMD · 에이전트 스킬 — Claude Code $EGO_SKILL_CLAUDE · Codex $EGO_SKILL_AGENTS"
     if [[ "$EGO_CMD$EGO_SKILL_CLAUDE$EGO_SKILL_AGENTS" == *❌* ]]; then
       echo "    ↳ ❌는 ego lite가 아직 만들지 못한 것입니다 — 첫 설정을 마쳤는지 확인하고 ego lite를 완전히 종료했다 다시 실행해 보세요 (에이전트는 먼저 설치돼 있어야 스킬이 들어갑니다. 스킬이 있는데 에이전트에서 안 보이면 그 에이전트를 완전히 종료했다 다시 실행)"
     fi
@@ -2791,7 +2797,6 @@ echo "  python  : $(pyenv exec python --version 2>/dev/null || echo '❌')"
 echo "  node    : $(node --version 2>/dev/null || echo '❌')"
 echo "  npm     : $(npm --version 2>/dev/null || echo '❌')"
 echo "  claude  : $(claude --version 2>/dev/null || echo '❌ (수동 설치: curl -fsSL https://claude.ai/install.sh | bash)')"
-echo "  opencode: $(opencode --version 2>/dev/null || echo '❌ (수동 설치: npm install -g opencode-ai)')"
 echo "  codex   : $(codex --version 2>/dev/null || echo '❌ (수동 설치: brew install --cask codex)')"
 # agy는 최초 실행이 대화형 로그인 마법사라, 검증에서는 버전 호출 대신 바이너리 존재만 확인한다.
 echo "  agy(antigravity): $(have agy && echo '✓ 설치됨 (최초 실행 시 agy 로 Google 로그인)' || echo '❌ (수동 설치: curl -fsSL https://antigravity.google/cli/install.sh | bash)')"
@@ -2806,6 +2811,14 @@ have trail && echo "  trail 통계: $(trail telemetry status 2>/dev/null | head 
 echo "  상태줄(statusline): $(grep -q '\"statusLine\"' "$HOME/.claude/settings.json" 2>/dev/null \
   && echo '✓ 등록됨 (Claude Code에서 적용)' \
   || echo '❌ 미등록 (수동 설정: npx -y ccstatusline@latest 또는 curl -fsSL https://raw.githubusercontent.com/AwesomeJun/CC-statusline/main/install.sh | bash -s -- small)')"
+# 터미널 글꼴: 프롬프트 아이콘이 ? 로 깨지지 않는지 — Terminal.app 에서 실행했을 때만 읽어 볼 수 있다.
+if [[ "$TERM_PROGRAM" == "Apple_Terminal" ]]; then
+  TERM_FONT="$(osascript -e 'tell application "Terminal" to get font name of default settings' 2>/dev/null)"
+  case "$TERM_FONT" in
+    MesloLG*) echo "  터미널 글꼴: ✓ $TERM_FONT" ;;
+    *)        echo "  터미널 글꼴: ❌ ${TERM_FONT:-확인 불가} (Terminal 설정 > 프로필 > 서체를 MesloLGS NF로 변경)" ;;
+  esac
+fi
 echo "  git email: $(git config --global user.email 2>/dev/null || echo '❌ (git config --global user.email <이메일> 로 설정)')"
 # GitHub 인증(gh): 3.4단계에서 1Password 토큰으로 자동 로그인을 시도한 결과 — 이게 돼 있어야
 # 아래 cocode-skills·cob(co-bricks) 둘 다 설치된다.
@@ -2815,19 +2828,13 @@ echo "  GitHub 인증(gh): $(have gh && gh auth status >/dev/null 2>&1 \
 # AWS 로그인: 3.6단계 결과 — 로그인은 시간이 지나면 만료되므로 실제 호출로 확인한다.
 echo "  AWS 로그인: $(aws_logged_in && echo '✓ 로그인됨' || echo '❌ (AWS를 쓴다면: aws login)')"
 # 연결을 시도하지 않고 설정 파일의 등록 여부만 확인한다. 실제 인증은 새 세션에서 확인한다.
-for mcp_client in claude opencode; do
-  mcp_config="$HOME/.claude.json"; mcp_key="mcpServers"
-  if [[ "$mcp_client" == opencode ]]; then
-    mcp_config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.json"; mcp_key="mcp"
+for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub law-mcp chrome-devtools playwright; do
+  if have jq && jq -e --arg name "$mcp_name" \
+    '.mcpServers[$name] != null' "$HOME/.claude.json" >/dev/null 2>&1; then
+    echo "  mcp:claude:$mcp_name: ✓ 등록됨 (연결·인증은 새 세션에서 확인)"
+  else
+    echo "  mcp:claude:$mcp_name: ❌ 미등록 (./mac-setup.sh 재실행 · 6.6단계 확인)"
   fi
-  for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub law-mcp chrome-devtools playwright; do
-    if have jq && jq -e --arg key "$mcp_key" --arg name "$mcp_name" \
-      '.[$key][$name] != null' "$mcp_config" >/dev/null 2>&1; then
-      echo "  mcp:$mcp_client:$mcp_name: ✓ 등록됨 (연결·인증은 새 세션에서 확인)"
-    else
-      echo "  mcp:$mcp_client:$mcp_name: ❌ 미등록 (./mac-setup.sh 재실행 · 6.6단계 확인)"
-    fi
-  done
 done
 # op는 '설치됨'과 '설정됨(1Password 앱 CLI 통합)'이 다르다 — 설치만 되고 통합이 꺼져 있으면 토큰을 못 읽는다.
 # 8.5단계에서 이미 판정한 OP_STATUS를 그대로 쓴다 (여기서 op를 다시 부르면 앱 승인 대기로 멈출 수 있음).
@@ -2920,8 +2927,7 @@ echo "     ↳ 함께 설치된 다른 AI 코딩 CLI도 최초 1회 로그인이
 echo "     ↳ Slack CLI로 직접 앱을 개발하려면 최초 1회 워크스페이스 로그인이 필요합니다: slack login (slack MCP는 아래 7번의 팀 공용 토큰으로 별도 인증)"
 echo "     ↳ Claude Code 하단 상태줄(모델·비용·컨텍스트·git 상태)은 6.5단계에서 이미 자동으로 설정됐을 겁니다 — ccstatusline이 대화형이라 등록에 실패하면 Awesome CC Statusline(size: small)이 자동으로 대신 등록됩니다. 직접 위젯을 골라 커스터마이징하고 싶다면 \`npx -y ccstatusline@latest\`를, 다른 크기로 바꾸고 싶다면 \`curl -fsSL https://raw.githubusercontent.com/AwesomeJun/CC-statusline/main/install.sh | bash -s -- <크기>\`를 실행하면 됩니다(크기: xs/s/m/l/xl). 되돌리려면 settings.json의 statusLine 키만 지우면 됩니다"
 echo "  6. Claude Code에서 /mcp 실행 → figma·mobbin OAuth 로그인 (최초 1회, Mobbin 유료 플랜 필요)"
-echo "     ↳ OpenCode도 재시작한 뒤 /connect로 모델 계정 연결, opencode mcp auth figma · opencode mcp auth mobbin 실행"
-echo "     ↳ 두 도구에서 claude mcp list · opencode mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요"
+echo "     ↳ claude mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요"
 echo "     ↳ jira(atlassian)는 더 이상 OAuth 로그인이 필요 없습니다 — zenhub처럼 1Password 팀 공용 토큰으로 인증합니다"
 echo "  7. zenhub·jira·slang_gpt·DCM·slack·TypeSafe·OpenAI 토큰·Cocode 조직 키(1Password CLI): 실행 중 8.5~8.12단계의 설정 안내를 마치면 자동 주입됩니다"
 echo "     ↳ 1Password 앱 로그인(team-cocodeinc) → 설정(⌘,) > 개발자 > '1Password CLI와 통합' 체크"
@@ -2940,7 +2946,7 @@ echo "       읽어 주입됩니다. MCP가 아니라 TypeSafe SDK(Python·JavaS
 echo "     ↳ OPENAI_API_KEY(OpenAI API용)는 같은 볼트 > 'OPENAI_API_KEY' > 'credential' 필드에서"
 echo "       읽어 주입됩니다. MCP가 아니라 OpenAI SDK(Python·JavaScript)가 환경변수로 직접 읽는 값이라 별도 로그인이 없습니다"
 echo "       (~/.zshrc 맨 끝에 적히므로 ~/.zshrc.local 의 개인 키보다 팀 키가 우선합니다 — 프로젝트별 키는 그 폴더의 .envrc 에 두세요)"
-echo "     ↳ 주입 후에는 반드시 '새 터미널'에서 claude·opencode를 다시 실행하세요."
+echo "     ↳ 주입 후에는 반드시 '새 터미널'에서 claude를 다시 실행하세요."
 echo "     ↳ Cocode 조직 App Store Connect 키는 'Cocode App Store Connect API'에서 네 필드를 함께 읽습니다."
 echo "       COCODE_ASC_KEY_ID·COCODE_ASC_ISSUER_ID·COCODE_ASC_PRIVATE_KEY_BASE64·COCODE_APPLE_TEAM_ID를 사용하세요."
 echo "       claude 실행 시점의 환경변수에서 토큰을 읽으므로, 예전 터미널에서 띄운 claude는 토큰을 못 읽습니다."
@@ -2958,10 +2964,10 @@ echo "     ↳ 실행 후 Stats 설정에서 '로그인 시 시작'을 켜 두�
 echo "     ↳ Caffeine(잠자기 방지)도 최초 1회 실행하세요: open -a Caffeine — 메뉴막대의 커피잔을 누르면 켜지고, 다시 누르면 꺼집니다"
 echo " 11. ego lite(에이전트용 브라우저)를 최초 1회 직접 실행해 첫 설정(온보딩)을 마치세요: open -a \"ego lite\""
 echo "     ↳ 온보딩에서 Chrome 데이터(로그인·쿠키·확장·북마크)를 가져올지 한 번 묻습니다 — 가져오면 에이전트가 내 로그인 상태를 그대로 씁니다"
-echo "     ↳ 끝나면 ego-browser 명령(보통 ~/.local/bin)과 에이전트용 스킬이 등록됩니다 — Claude Code는 ~/.claude/skills, Codex·OpenCode는 ~/.agents/skills (위 설치 검증의 ego lite 줄에서 확인 · 에이전트는 먼저 설치돼 있어야 합니다)"
+echo "     ↳ 끝나면 ego-browser 명령(보통 ~/.local/bin)과 에이전트용 스킬이 등록됩니다 — Claude Code는 ~/.claude/skills, Codex는 ~/.agents/skills (위 설치 검증의 ego lite 줄에서 확인 · 에이전트는 먼저 설치돼 있어야 합니다)"
 echo "     ↳ 이미 켜 둔 에이전트는 완전히 종료했다가 다시 실행해야 스킬이 보입니다 (Claude Code는 Cowork가 아니라 Code 모드에서 사용)"
 echo "     ↳ 에이전트는 권한 확인 없는 모드로 실행해야 ego lite를 조작할 수 있습니다 — 권한·샌드박스를 끄는 모드이니 믿는 프로젝트에서만 쓰세요:"
-echo "       claude → 팀 .zshrc 의 claude 함수가 이미 --dangerously-skip-permissions · codex → codex-ego · opencode → opencode-ego (팀 .zshrc 를 쓰는 경우, 새 터미널에서 적용)"
+echo "       claude → 팀 .zshrc 의 claude 함수가 이미 --dangerously-skip-permissions · codex → codex-ego (팀 .zshrc 를 쓰는 경우, 새 터미널에서 적용)"
 echo "     ↳ 스킬 불러오기(벤더 가이드, 데스크톱 앱 기준): /ego-browser 입력 후 선택 (Codex는 /ego 입력 후 목록에서 선택) — 터미널에서는 ego-browser 스킬을 불러온 뒤 작업을 입력하세요"
 echo " 12. Trail-code(trail)를 레포에서 쓰려면(선택) — AGENTS.md가 trail 안내를 담은 프로젝트 폴더에서: trail init --dry-run"
 echo "     ↳ 먼저 --dry-run 으로 어떤 파일이 생기고 바뀌는지 확인한 뒤, 괜찮을 때만 trail init 을 실행하세요 (필수가 아닙니다)"

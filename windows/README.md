@@ -233,7 +233,6 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 **🔌 AI 도구 · 기본 MCP 추가 항목**
 
 <table><tr>
-<td align="center" width="100"><img src="assets/icons/opencode.svg" width="36" height="36" alt="OpenCode"><br><sub><b>OpenCode</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/mobbin.png" width="36" height="36" alt="Mobbin MCP"><br><sub><b>Mobbin MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/atlassian.svg" width="36" height="36" alt="Atlassian MCP"><br><sub><b>Atlassian MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/zenhub.png" width="36" height="36" alt="ZenHub MCP"><br><sub><b>ZenHub MCP</b></sub></td>
@@ -242,7 +241,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 <td align="center" width="100"><img src="assets/icons/playwright.png" width="36" height="36" alt="Playwright MCP"><br><sub><b>Playwright MCP</b></sub></td>
 </tr></table>
 
-<sub>※ OpenCode·Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다.</sub>
+<sub>※ Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다.</sub>
 
 **🐦 Flutter / Dart 패키지**
 
@@ -312,19 +311,19 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 | 🪟 윈도우 시스템 설정 | **개발자 모드**(Flutter가 쓰는 심볼릭 링크 허용 — 꺼져 있으면 빌드가 실패합니다), **긴 경로 허용**(260자 제한 해제), **Git 긴 경로 지원**(`core.longpaths`). 셋 다 관리자 권한이 있을 때만 자동 적용되고, 없으면 켜는 방법만 안내합니다 (재부팅 후 적용) |
 | 🧩 브라우저 확장 프로그램 | Chrome·Edge에 [1Password Nightly](https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf) 확장을 레지스트리 '외부 확장' 방식으로 자동 등록(관리자 권한 필요) — 브라우저를 실행하면 확인 창이 뜨고, 거기서 '확장 사용'을 눌러야 켜집니다. 예전에 등록한 ZenHub 확장은 등록을 해제합니다. 강제설치 정책은 일부러 쓰지 않습니다([이유](#vs-mac)) |
 | 🌐 브라우저 번역 언어 | Chrome·Edge의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정 — 브라우저가 실행 중이면 건너뛰고 경고만 표시 |
-| 🔌 OpenCode·Claude Code MCP | **6.6단계**에서 OpenCode CLI(`npm install -g opencode-ai`) 설치 + 두 도구에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록. 기존 설정은 백업 후 병합합니다. Figma 보조 플러그인도 설치합니다. 인증·실행 조건은 [기본 MCP 표](#default-mcp)를 참고하세요 |
+| 🔌 Claude Code MCP | **6.6단계**에서 Claude Code에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록. 기존 설정은 백업 후 병합합니다. Figma 보조 플러그인도 설치합니다. 인증·실행 조건은 [기본 MCP 표](#default-mcp)를 참고하세요 |
 | 🔑 팀 공용 토큰 | MCP용 `ZENHUB_API_TOKEN`·`JIRA_API_TOKEN`·`SLACK_TEAM_ID`·`SLACK_BOT_TOKEN`에 더해, 다국어 자동 번역 도구 `slang_gpt`가 쓰는 `SLANG_GPT_API_KEY`, DCM을 CI 모드로 인증하는 `DCM_EMAIL`·`DCM_CI_KEY`, TypeSafe SDK가 쓰는 `TYPESAFE_API_KEY`, OpenAI SDK가 쓰는 `OPENAI_API_KEY`(1Password 항목 `OPENAI_API_KEY`)도 1Password CLI → 윈도우 사용자 환경변수로 자동 주입 — ⚠ `OPENAI_API_KEY`를 이미 개인 키로 직접 설정해 두었다면 팀 키로 **바뀝니다**(개인 키가 필요하면 그 PowerShell 창에서만 `$env:OPENAI_API_KEY = '개인키'`로 덮어쓰세요 — 창을 닫으면 사라집니다) ([설정 방법](#after-install)) |
 | 🔑 GitHub 인증(gh) | coco-de 조직의 비공개 레포(`co-bricks`·`skills`) 접근용 로그인을 팀 공용 1Password 토큰으로 자동 처리(`gh auth login` + `gh auth setup-git`) — 이미 인증돼 있으면 건너뜀. 토큰을 읽지 못하면 브라우저 로그인으로 이어집니다(`s`로 건너뜀) |
 | 🔑 AWS 로그인 | **3.6단계**에서 `aws login`으로 브라우저 로그인 — 비밀 키를 만들지 않고 잠깐만 유효한 임시 자격 증명을 받습니다. 사람마다 계정이 달라 공용 토큰은 쓰지 않습니다. 이미 로그인돼 있으면 건너뛰고, AWS를 안 쓰면 `s`로 건너뛰면 됩니다. AWS CLI 2.32.0 이상이 필요하고, IAM 사용자는 `SignInLocalDevelopmentAccess` 권한이 있어야 합니다 |
 | 🧩 cocode-skills 팀 플러그인 | 사설 레포 `coco-de/skills` 설치 스크립트로 cc-\* 플러그인 번들 동기화 (⚠️ **현재 윈도우에서는 자동 설치가 되지 않습니다** — 아래 [알려진 제약](#known-gap) 참고) |
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요). NDK는 최신이 아니라 **설치된 Flutter가 요구하는 버전으로 고정** 설치 |
-| 🛠 CLI 도구 | git(Git for Windows — Flutter가 요구하는 심볼릭 링크·줄바꿈 옵션까지 지정), go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop, direnv, lefthook(레포별로 최초 1회 `lefthook install` 필요), JDK 17(Temurin), Visual Studio 2022 Build Tools(C++ 워크로드 — 윈도우 데스크톱 앱 빌드용), Claude Code, **OpenCode**, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline → 실패 시 Awesome CC Statusline(small), codex, agy(Antigravity CLI), slack(Slack CLI), op(1Password CLI) |
+| 🛠 CLI 도구 | git(Git for Windows — Flutter가 요구하는 심볼릭 링크·줄바꿈 옵션까지 지정), go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop, direnv, lefthook(레포별로 최초 1회 `lefthook install` 필요), JDK 17(Temurin), Visual Studio 2022 Build Tools(C++ 워크로드 — 윈도우 데스크톱 앱 빌드용), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline → 실패 시 Awesome CC Statusline(small), codex, agy(Antigravity CLI), slack(Slack CLI), op(1Password CLI) |
 | ✉️ Git 설정 | 커밋에 사용할 회사 이메일을 실행 중에 입력받아 전역 설정(`git config --global user.email`) — 이미 설정돼 있으면 묻지 않고 건너뜀 |
 | 🐦 Flutter · Dart | fvm(버전 관리자 · 공식 zip을 `%LOCALAPPDATA%\fvm-bin`에 설치)으로 **설치하는 시점의 최신 안정판** Flutter를 설치해 기본 버전으로 지정(Dart는 Flutter에 포함), DCM(Dart 코드 품질 검사 도구) |
 | 🎯 Dart 글로벌 패키지 | coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli(pub.dev 최신 베타/RC 버전 자동 조회), flutterfire_cli, marionette_mcp, mcp_server_dart, coarc(co_arc), cob(co-bricks) (⚠️ cob은 비공개 레포라 GitHub 인증 필요) · 나중에 이 목록만 다시 깔려면 `.\win-setup.ps1 -DartOnly` |
 | ☁️ 클라우드 | Google Cloud CLI (gcloud) |
 | 🐍 언어 런타임 | Python 최신 3.x (pyenv-win), Node.js LTS + npm (nvm-windows — ⚠️ 설치에 관리자 권한 필요, 없으면 fnm으로 자동 대체) |
-| 💻 터미널 환경 | PowerShell 7, Oh My Posh(`powerlevel10k_rainbow` 테마), PSReadLine(자동 제안·구문 색상), MesloLGS NF 폰트 + Windows Terminal 폰트 자동 적용, 팀 공용 PowerShell 프로필 블록 |
+| 💻 터미널 환경 | PowerShell 7, Oh My Posh(`powerlevel10k_rainbow` 테마), PSReadLine(자동 제안·구문 색상), MesloLGS NF 폰트 + Windows Terminal 폰트 자동 적용(설치 검증은 글꼴 파일과 등록 여부를 함께 확인), 팀 공용 PowerShell 프로필 블록 |
 
 모든 항목은 이미 설치되어 있으면 건너뛰도록 되어 있어, 스크립트를 여러 번 실행해도 안전합니다.
 
@@ -414,7 +413,6 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | <img src="assets/icons/openjdk.svg" width="20" height="20"> | JDK 17 (Temurin) | 자바 17 (안드로이드 빌드에 필요). winget `EclipseAdoptium.Temurin.17.JDK` — 설치 프로그램이 `JAVA_HOME`을 자동으로 잡아 주기 때문에 Microsoft OpenJDK 대신 이걸 씁니다 |
 | <img src="assets/icons/visualstudio.png" width="20" height="20"> | Visual Studio 2022 Build Tools | 윈도우 데스크톱 앱을 빌드할 때 필요한 C++ 도구 모음 (맥에서 Xcode가 필요한 것과 같은 역할). 무거운 Visual Studio 전체판은 필요 없습니다. winget `Microsoft.VisualStudio.2022.BuildTools` · ⚠ 수 GB 다운로드 |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | Claude Code | 터미널에서 대화하듯 코드를 작성·수정하는 Claude CLI. 공식 스크립트(`claude.ai/install.ps1`)로 `%USERPROFILE%\.local\bin`에 설치 (실패 시 폴백: winget `Anthropic.ClaudeCode`) · ⚠ 네이티브 윈도우에서는 샌드박스 기능이 지원되지 않습니다 |
-| <img src="assets/icons/opencode.svg" width="20" height="20"> | OpenCode | 여러 AI 모델을 연결해 쓰는 코딩 CLI (`npm install -g opencode-ai`, 6.6단계) · 최초 실행 후 `/connect`로 모델 계정을 연결합니다 |
 | <img src="assets/icons/trail.png" width="20" height="20"> | trail (Trail-code) | 코드베이스 '지도'를 만들어 AI 에이전트가 파일을 덜 뒤지고 바로 찾게 해 주는 CLI입니다(옛 이름 graft · [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code)). 6.7단계에서 `npm install -g '@trailhq/trail-code'`로 설치하고(이 단계 동안만 `DO_NOT_TRACK=1`을 붙입니다) `trail telemetry disable`로 **사용 통계를 꺼 둡니다**. 하루 한 번 새 버전을 npm에 묻는 확인은 남습니다. 명령은 `trail`입니다 — 옛 `graft` 명령은 없습니다. Node.js(nvm-windows, 관리자 권한 필요)가 설치돼 있어야 하며, 없으면 이 단계는 건너뜁니다. 레포에 연결하는 `trail init`은 **선택 사항**입니다([후속 작업 11번](#after-install)) |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | ccstatusline / awesome-statusline | Claude Code 하단 상태줄을 모델·세션 비용·컨텍스트 사용량·git 상태까지 보여주는 정보 표시줄로 바꿔 줍니다. ccstatusline은 대화형이라 자동 등록에 대개 실패하며, 그때 Awesome CC Statusline(크기 `small`)이 자동으로 대신 설치됩니다 |
 | <img src="assets/icons/codex.png" width="20" height="20"> | codex | OpenAI의 터미널 AI 코딩 에이전트. 공식 스크립트(`chatgpt.com/codex/install.ps1`, 폴백: winget `OpenAI.Codex`) · 처음 실행할 때 ChatGPT 계정으로 로그인 |
@@ -436,7 +434,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | <img src="assets/icons/dart.svg" width="20" height="20"> | jaspr_cli | Dart로 웹사이트를 만드는 Jaspr 프레임워크의 CLI |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | serverpod_cli | Serverpod 백엔드 프레임워크 CLI. pub.dev API로 지금 시점 실제 최신 버전(안정판 latest에 안 잡히는 베타·RC 포함)을 조회해 그 버전으로 설치하므로, 4.x → 5.x처럼 major가 올라가도 손대지 않아도 자동으로 따라갑니다 (조회 실패 시에만 안정판으로 대체 설치) |
 | <img src="assets/icons/firebase.svg" width="20" height="20"> | flutterfire_cli | Flutter 프로젝트를 Firebase와 연동해주는 CLI. pub.dev 공개 패키지라 GitHub 인증 없이 설치됩니다 |
-| <img src="assets/icons/dart.svg" width="20" height="20"> | marionette_mcp | 두 도구의 `marionette` MCP 서버 — 실행 중인 Flutter 앱을 위젯 단위로 조작합니다 |
+| <img src="assets/icons/dart.svg" width="20" height="20"> | marionette_mcp | Claude Code의 `marionette` MCP 서버 — 실행 중인 Flutter 앱을 위젯 단위로 조작합니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | mcp_server_dart | 추가 Dart MCP 패키지. 기본 `dart` MCP는 SDK에 포함된 공식 `dart mcp-server`로 등록합니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | coarc (co_arc) | 팀 컴퓨터를 GitHub Actions 실행기(셀프 호스티드 러너)로 등록하고 상태를 보는 터미널 도구. 러너 등록·서비스 제어는 맥 기준이라, 윈도우에서는 주로 목록 조회(`coarc list`)에 씁니다. 공개 레포 [`coco-de/co-package`](https://github.com/coco-de/co-package/tree/main/packages/co_arc)에서 바로 설치하며(`dart pub global activate --source git`), 쓸 때는 `gh auth login`이 필요합니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | cob (co-bricks) | Mason bricks 동기화·관리 CLI. `cc-bricks` 플러그인이 Feature/프로젝트를 빠르게 생성할 때 사용합니다 · ⚠ 비공개 레포라 GitHub 인증(`gh auth login` + **`gh auth setup-git`**)이 먼저 돼 있어야 합니다 |
@@ -548,18 +546,16 @@ scoop   : ...
   avd     : ✓ Pixel_6_API_36
 ── AI 코딩 도구 · MCP ────────────────────────
   claude  : ...
-  opencode: ...
   trail   : ...
   trail 통계: ...
   GitHub 인증(gh): ✓ 인증됨
   mcp:claude:zenhub: ✓ 등록됨 (연결·인증은 새 세션에서 확인)
-  mcp:opencode:zenhub: ✓ 등록됨 (연결·인증은 새 세션에서 확인)
 ...
 ```
 
 <a id="default-mcp"></a>
 
-### 🔌 OpenCode·Claude Code 기본 MCP 11개
+### 🔌 Claude Code 기본 MCP 11개
 
 | | 등록 이름 | 하는 일 · 실행 방법 | 인증·준비 |
 |---|---|---|---|
@@ -575,15 +571,14 @@ scoop   : ...
 | <img src="assets/icons/chrome.svg" width="20"> | `chrome-devtools` | 브라우저·네트워크·성능 분석 · `npx -y chrome-devtools-mcp@latest` | Node.js LTS + Chrome |
 | <img src="assets/icons/playwright.png" width="20"> | `playwright` | 웹 화면 자동 조작·검증 · `npx -y @playwright/mcp@latest --browser chrome` | Node.js LTS + Chrome |
 
-실제 Windows 설정에서는 `dart`·`npx`를 **`cmd /c`로 감쌉니다**. 등록 위치는 Claude Code의 `%USERPROFILE%\.claude.json`(`mcpServers`, 사용자 범위)과 OpenCode의 `%USERPROFILE%\.config\opencode\opencode.json`(`mcp`)입니다. `XDG_CONFIG_HOME`을 지정했다면 OpenCode는 그 아래에 저장합니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 11개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 기존 `opencode.jsonc`에 같은 이름의 MCP가 있으면 그 설정이 우선합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
+실제 Windows 설정에서는 `dart`·`npx`를 **`cmd /c`로 감쌉니다**. 등록 위치는 Claude Code의 `%USERPROFILE%\.claude.json`(`mcpServers`, 사용자 범위)입니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 11개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
 
-실제 토큰 대신 Claude Code에는 `${VAR}`, OpenCode에는 `{env:VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 **사용자 환경변수**에 주입됩니다. **새 PowerShell 창에서 두 도구를 완전히 종료했다 다시 실행**하고 아래를 확인하세요. OpenCode 모델 계정은 `/connect`로 연결합니다.
+실제 토큰 대신 Claude Code에는 `${VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 **사용자 환경변수**에 주입됩니다. **새 PowerShell 창에서 Claude Code를 완전히 종료했다 다시 실행**하고 아래를 확인하세요.
+
+> 예전 스크립트가 설치한 OpenCode와 그 설정은 이 스크립트가 지우지 않습니다. 필요 없으면 `npm uninstall -g opencode-ai` 로 직접 지우세요.
 
 ```powershell
 claude mcp list               # 실제 연결 상태 확인 · Claude Code 안에서는 /mcp
-opencode mcp auth figma       # 최초 Figma 로그인
-opencode mcp auth mobbin      # 최초 Mobbin 로그인
-opencode mcp list             # 실제 연결 상태 확인
 ```
 
 Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. 스크립트의 `✓ 등록됨`은 설정 저장 확인이며 로그인·서버 연결 성공과는 다릅니다. 브라우저 MCP 패키지는 최초 연결 때 `npx`가 내려받습니다. 전체 스크립트를 재실행하면 이 등록도 갱신됩니다(`-DartOnly`·`-EnvOnly`는 각자의 단계만 실행합니다).
@@ -596,7 +591,7 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
 2. **재부팅하세요.** 개발자 모드와 긴 경로 허용은 재부팅 후에 유효해집니다. 켜지 않으면 Flutter 빌드가 심볼릭 링크/경로 길이 오류로 실패합니다.
 3. **Android Studio를 한 번 실행**해 최초 실행 화면을 넘긴 뒤 `flutter doctor`를 돌려보세요. SDK·NDK·AVD는 이미 자동으로 설치·구성돼 있습니다.
 4. **AI 코딩 CLI 최초 1회 로그인** — `claude`(Anthropic 계정) · `codex`(ChatGPT 계정) · `agy`(Google 계정) · `slack login`(Slack 워크스페이스).
-5. **두 AI 도구를 재시작하고 Figma·Mobbin OAuth 로그인**을 마치세요([기본 MCP 표](#default-mcp)). Claude Code에서는 `/mcp`, OpenCode에서는 `opencode mcp auth figma`·`opencode mcp auth mobbin`을 실행합니다. zenhub·atlassian·slack은 아래 6번의 토큰으로 인증합니다. Atlassian MCP는 Docker로 뜨므로 **Docker Desktop을 먼저 실행**해 두세요.
+5. **Claude Code를 재시작하고 Figma·Mobbin OAuth 로그인**을 마치세요([기본 MCP 표](#default-mcp)). Claude Code에서 `/mcp`를 실행합니다. zenhub·atlassian·slack은 아래 6번의 토큰으로 인증합니다. Atlassian MCP는 Docker로 뜨므로 **Docker Desktop을 먼저 실행**해 두세요.
 6. **1Password CLI 통합 켜기** (토큰이 ❌ 미주입으로 나왔을 때)
    - 1Password 앱에 팀 계정(`team-cocodeinc`)으로 로그인
    - 설정 > **보안** > **Windows Hello** 켜기 ← 맥은 Touch ID였지만 윈도우는 이걸 먼저 켜야 합니다

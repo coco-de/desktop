@@ -74,7 +74,7 @@ done
 
 | 확인할 곳 | 메모 |
 |---|---|
-| `~/.local/share/opencode/opencode.db` | OpenCode 대화 기록 DB. 대화를 지워도 파일이 줄지 않아 45GB 까지 커진 적이 있습니다(그중 92%가 빈 공간). OpenCode 를 모두 끈 뒤 `sqlite3 ~/.local/share/opencode/opencode.db 'VACUUM'` 으로 줄이거나, 기록이 필요 없다면 `opencode.db*` 를 지워도 됩니다 — 로그인 정보는 같은 폴더의 `auth.json` 에 따로 있습니다 |
+| `~/.local/share/opencode/opencode.db` | OpenCode(더 이상 설치하지 않음)를 쓰던 맥에 남은 대화 기록 DB. 대화를 지워도 파일이 줄지 않아 45GB 까지 커진 적이 있습니다(그중 92%가 빈 공간). OpenCode 를 모두 끈 뒤 `sqlite3 ~/.local/share/opencode/opencode.db 'VACUUM'` 으로 줄이거나, 기록이 필요 없다면 `opencode.db*` 를 지워도 됩니다 — 로그인 정보는 같은 폴더의 `auth.json` 에 따로 있습니다 |
 | 프로젝트의 `build/` · `.dart_tool/` | Flutter 빌드 결과물입니다. 오래 안 연 프로젝트는 `flutter clean` 으로 지워도 다음 빌드 때 다시 만들어집니다 |
 | `~/Library/Developer/Xcode/iOS DeviceSupport` | 연결했던 아이폰·아이패드 버전마다 수 GB. 더 이상 쓰지 않는 버전은 지워도 다음 연결 때 다시 받습니다 |
 | `docker image ls` | 쓰지 않는 이미지는 직접 고른 뒤 `docker image rm <이름>` |
