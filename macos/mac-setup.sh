@@ -196,6 +196,37 @@ op_has_account() {
   [[ -n "$accounts" && "$accounts" != "[]" ]]
 }
 
+# 1Password CLI 설정 방법을 화면에 그대로 안내한다 (3.35단계와 8.5단계가 함께 쓴다).
+#   이 문구는 '왜 필요한지 → 무엇을 누르면 되는지 → 어떻게 확인하는지' 순서로 읽히도록 유지한다.
+print_1password_cli_guide() {
+  echo ""
+  echo "  ⏸  GitHub 로그인과 팀 토큰을 가져오려면 1Password CLI 설정이 필요합니다."
+  echo ""
+  echo "     [무엇을 하는 건가요?]"
+  echo "     GitHub·ZenHub 등을 쓰려면 비밀번호 같은 '토큰' 값이 필요합니다. 이 값은 팀 공용 1Password 금고에"
+  echo "     들어 있고, 1Password CLI(op)가 그 금고를 대신 열어 읽어옵니다. 아래 설정은 op에게"
+  echo "     '1Password 앱에 이미 로그인된 상태를 그대로 써도 된다'고 허락해 주는 과정입니다."
+  echo "     (토큰 값은 1Password에만 저장되고, 이 저장소(git)에는 절대 들어가지 않습니다.)"
+  echo ""
+  echo "     [설정 방법 — 1Password 앱에서]"
+  echo "       1) 1Password 앱을 열고 팀 계정($TEAM_OP_ACCOUNT)으로 로그인"
+  echo "       2) 앱 메뉴 > 설정(⌘,) > '개발자' 탭 > '1Password CLI와 통합' 체크"
+  echo "          · '개발자' 탭이 안 보이면: 설정 > 보안 > 'Touch ID로 잠금 해제'를 먼저 켜세요"
+  echo "          · 터미널을 이미 열어둔 상태였다면 체크 후 이 창에서 Enter만 누르면 됩니다"
+  echo ""
+  echo "     [잘 됐는지 확인하려면 — 새 터미널 창에서]"
+  echo "       op account list   ← 팀 계정($TEAM_OP_ACCOUNT)이 목록에 보이면 성공"
+  echo "                            · 목록이 비어 있거나 '계정을 추가할까요?'라고 물으면"
+  echo "                              위 2번 체크가 아직 안 된 것입니다 (질문에는 n으로 답하세요)"
+  echo "                            · 몇 초~수십 초 멈추면 1Password 앱이 잠금 해제(Touch ID)를"
+  echo "                              기다리는 중입니다 — 1Password 창에서 승인하면 진행됩니다"
+  echo ""
+  echo "     ※ 'op account add'를 직접 입력할 필요는 없습니다 — 앱 통합을 켜면 계정이 자동 등록됩니다."
+  echo "     ※ 계정 목록에는 보이는데 계속 실패한다면, 팀 'API Token' 금고 접근 권한이 없는 경우입니다."
+  echo "        이때는 팀 관리자에게 해당 금고 공유를 요청해 주세요."
+  echo ""
+}
+
 # 설치할 Flutter 버전 — 4-a단계가 '실행하는 시점의 최신 안정판' 번호(예: 3.50.4)를 조회해 이 값을 바꾼다.
 #   여기 적힌 stable(안정판 채널)은 조회에 실패했을 때와, 4-a보다 먼저 실행되는 --dart-only 안내에서 쓰는 기본값이다.
 #   설치한 날에 따라 팀원끼리 버전이 다를 수 있다 — 프로젝트별 버전은 각 레포의 .fvmrc 로 맞춘다.
@@ -1395,6 +1426,61 @@ set_translate_ko() {
 set_translate_ko "Google Chrome" "Google Chrome" "$HOME/Library/Application Support/Google/Chrome"
 
 # ------------------------------------------------------------
+# 3.35. 로그인 준비 — 1Password CLI 먼저, 브라우저 로그인은 ego lite 에서
+#   아래 GitHub(3.4)·AWS(3.6) 로그인은 1Password 를 쓰므로, 1Password CLI 연결을 먼저 마친다.
+#   브라우저가 필요한 로그인은 ego lite(1단계 설치)에 1Password Nightly 확장(1.6단계 등록)까지
+#   설치된 뒤에 연다 — 그래야 저장해 둔 계정 정보로 바로 로그인할 수 있다.
+# ------------------------------------------------------------
+log "로그인 준비 (1Password CLI)"
+if ! have op; then
+  echo "  ⚠ op(1password-cli) 미설치 → 1Password 로그인 확인 건너뜀 (brew install --cask 1password-cli 후 재실행)"
+elif [[ -t 0 ]]; then
+  while ! op_has_account; do
+    print_1password_cli_guide
+    printf "     설정을 마쳤으면 Enter(재확인) · 나중에 하려면 s 입력 후 Enter: "
+    read -r op_ans || op_ans="s"
+    if [[ "$op_ans" == "s" || "$op_ans" == "S" ]]; then break; fi
+  done
+  unset op_ans
+fi
+if have op; then
+  if op_has_account; then
+    echo "  ✓ 1Password CLI 연결됨"
+  else
+    echo "  ⚠ 1Password CLI 미연결 → 팀 토큰을 쓰는 로그인은 건너뛰거나 직접 로그인합니다"
+  fi
+fi
+
+# 브라우저 로그인 직전에 한 번만 부른다. ego lite 와 확장이 준비되면 gh·aws 가 ego lite 를 열게 한다.
+#   준비할 수 없거나 s 로 건너뛰면 기본 브라우저를 그대로 쓴다.
+LOGIN_BROWSER_CHECKED=0
+prepare_login_browser() {
+  local ext="$HOME/Library/Application Support/Citro Labs/ego lite/Default/Extensions/$OP_EXT_ID" ans
+  (( LOGIN_BROWSER_CHECKED )) && return 0
+  LOGIN_BROWSER_CHECKED=1
+  if [[ ! -d "/Applications/$EGO_LITE_APP" && ! -d "$HOME/Applications/$EGO_LITE_APP" ]]; then
+    echo "  ⚠ ego lite 미설치 → 기본 브라우저로 로그인합니다"
+    return 0
+  fi
+  open -a "ego lite" || true
+  while [[ ! -d "$ext" ]]; do
+    echo "  ⏸  ego lite 의 첫 설정을 마쳐 주세요. 1Password Nightly 확장은 ego lite 를 완전히 종료(⌘Q)했다"
+    echo "     다시 켜면 설치됩니다 — 확인 창이 뜨면 '확장 사용'을 눌러 주세요."
+    printf "     준비됐으면 Enter(재확인) · 기본 브라우저를 쓰려면 s 입력 후 Enter: "
+    read -r ans || ans="s"
+    if [[ "$ans" == "s" || "$ans" == "S" ]]; then
+      echo "  ⚠ 확장 확인 건너뜀 → 기본 브라우저로 로그인합니다"
+      return 0
+    fi
+    open -a "ego lite" || true
+  done
+  printf "  ⏸  ego lite 의 1Password 확장에 로그인한 뒤 Enter: "
+  read -r ans || true
+  export BROWSER='open -a "ego lite" %s'   # aws login 이 읽는다
+  export GH_BROWSER='open -a "ego lite"'   # gh auth login 이 읽는다
+}
+
+# ------------------------------------------------------------
 # 3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login)
 #
 #   [이 단계가 하는 일 — 비개발자용 설명]
@@ -1443,7 +1529,7 @@ if have gh && [[ -t 0 ]] && ! gh auth status >/dev/null 2>&1; then
   read -r gh_ans || gh_ans="s"
   if [[ "$gh_ans" == "s" || "$gh_ans" == "S" ]]; then
     echo "  ⚠ GitHub 로그인 건너뜀 (수동: gh auth login → gh auth setup-git)"
-  elif gh auth login --hostname github.com --git-protocol https --web && gh auth setup-git; then
+  elif prepare_login_browser && gh auth login --hostname github.com --git-protocol https --web && gh auth setup-git; then
     echo "  ✓ gh 브라우저 로그인 완료 (git도 이 인증을 그대로 사용)"
   else
     echo "  ⚠ gh 브라우저 로그인 실패 → 건너뜀 (수동: gh auth login → gh auth setup-git)"
@@ -1507,7 +1593,7 @@ elif [[ -t 0 ]]; then
   read -r aws_ans || aws_ans="s"
   if [[ "$aws_ans" == "s" || "$aws_ans" == "S" ]]; then
     echo "  ⚠ AWS 로그인 건너뜀 (나중에 직접: aws login)"
-  elif aws login; then
+  elif prepare_login_browser && aws login; then
     echo "  ✓ AWS 로그인 완료 (만료되면 다시: aws login)"
   else
     echo "  ⚠ AWS 로그인 실패 → 건너뜀 (수동: aws login · 'login' 명령이 없다고 나오면 먼저 brew upgrade awscli)"
@@ -1516,6 +1602,7 @@ elif [[ -t 0 ]]; then
 else
   echo "  ⚠ 비대화형 실행 → AWS 로그인 건너뜀 (수동: aws login)"
 fi
+unset BROWSER GH_BROWSER   # 로그인에만 ego lite 를 쓴다 — 이후 단계는 기본 브라우저 그대로
 
 # ------------------------------------------------------------
 # 4. Flutter/Dart 및 SDK 일괄 (하위 단계는 각 log 라인 참고)
@@ -2352,37 +2439,6 @@ if zenhub_token_line_is_empty; then
   strip_zenhub_token_lines
   echo "  · 값이 비어 있던 기존 ZENHUB_API_TOKEN 라인을 제거했습니다 (잘못된 인증 상태 방지)"
 fi
-
-# 1Password CLI 설정 방법을 화면에 그대로 안내한다.
-#   이 문구는 '왜 필요한지 → 무엇을 누르면 되는지 → 어떻게 확인하는지' 순서로 읽히도록 유지한다.
-print_1password_cli_guide() {
-  echo ""
-  echo "  ⏸  ZenHub 토큰을 가져오려면 1Password CLI 설정이 필요합니다."
-  echo ""
-  echo "     [무엇을 하는 건가요?]"
-  echo "     ZenHub를 쓰려면 비밀번호 같은 '토큰' 값이 필요합니다. 이 값은 팀 공용 1Password 금고에"
-  echo "     들어 있고, 1Password CLI(op)가 그 금고를 대신 열어 읽어옵니다. 아래 설정은 op에게"
-  echo "     '1Password 앱에 이미 로그인된 상태를 그대로 써도 된다'고 허락해 주는 과정입니다."
-  echo "     (토큰 값은 1Password에만 저장되고, 이 저장소(git)에는 절대 들어가지 않습니다.)"
-  echo ""
-  echo "     [설정 방법 — 1Password 앱에서]"
-  echo "       1) 1Password 앱을 열고 팀 계정($TEAM_OP_ACCOUNT)으로 로그인"
-  echo "       2) 앱 메뉴 > 설정(⌘,) > '개발자' 탭 > '1Password CLI와 통합' 체크"
-  echo "          · '개발자' 탭이 안 보이면: 설정 > 보안 > 'Touch ID로 잠금 해제'를 먼저 켜세요"
-  echo "          · 터미널을 이미 열어둔 상태였다면 체크 후 이 창에서 Enter만 누르면 됩니다"
-  echo ""
-  echo "     [잘 됐는지 확인하려면 — 새 터미널 창에서]"
-  echo "       op account list   ← 팀 계정($TEAM_OP_ACCOUNT)이 목록에 보이면 성공"
-  echo "                            · 목록이 비어 있거나 '계정을 추가할까요?'라고 물으면"
-  echo "                              위 2번 체크가 아직 안 된 것입니다 (질문에는 n으로 답하세요)"
-  echo "                            · 몇 초~수십 초 멈추면 1Password 앱이 잠금 해제(Touch ID)를"
-  echo "                              기다리는 중입니다 — 1Password 창에서 승인하면 진행됩니다"
-  echo ""
-  echo "     ※ 'op account add'를 직접 입력할 필요는 없습니다 — 앱 통합을 켜면 계정이 자동 등록됩니다."
-  echo "     ※ 계정 목록에는 보이는데 계속 실패한다면, 팀 'API Token' 금고 접근 권한이 없는 경우입니다."
-  echo "        이때는 팀 관리자에게 해당 금고 공유를 요청해 주세요."
-  echo ""
-}
 
 # 10단계 검증 출력에서 재사용할 op 상태. 여기서 한 번만 판정한다 —
 # op 호출은 1Password 앱 승인(Touch ID)을 기다릴 수 있어 검증 단계에서 다시 부르면 또 멈춘다.

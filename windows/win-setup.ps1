@@ -2755,6 +2755,17 @@ if (-not (Test-Cmd 'git')) {
 # ============================================================
 Write-Step "3.4. GitHub 인증 자동화 (1Password → gh auth login)"
 
+# GitHub(3.4)·AWS(3.6) 로그인은 1Password 를 쓰므로, 1Password CLI 연결을 먼저 마칩니다.
+#   비대화형 실행에서는 기다리지 않고 넘어갑니다.
+if ((Test-Cmd 'op') -and (Test-Interactive)) {
+  while (-not (Test-OpAccount)) {
+    Write-Info "1Password 앱에 팀 계정으로 로그인하고, 설정 > 개발자 > '1Password CLI와 통합' 을 켜 주세요"
+    Write-Info "Chrome·Edge 의 1Password 확장에도 로그인해 두면 브라우저 로그인이 편합니다"
+    $opAnswer = Read-Host '  ⏸  설정을 마쳤으면 Enter(재확인) · 나중에 하려면 s 입력 후 Enter'
+    if ("$opAnswer".Trim() -eq 's') { break }
+  }
+}
+
 # gh 인증 상태 확인용 지역 헬퍼 (3.5단계에서도 같은 판정을 쓴다)
 function Test-CoGhAuth {
   if (-not (Test-Cmd 'gh')) { return $false }
