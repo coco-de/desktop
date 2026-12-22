@@ -324,8 +324,8 @@ fi
 #   1.5. Xcode 설치 확인/자동 설치(mas, App Store 로그인 필요) + 개발자 도구 전환
 #        (CLT만 활성화돼 있으면 Xcode.app으로 xcode-select 전환 + 최초 실행 동의,
 #        sudo 암호 필요 · TTY에서만 시도)
-#   1.6. Chrome/Dia 확장 프로그램 자동 추가 (ZenHub for GitHub, External Extensions
-#        드롭인 방식, sudo 필요 · TTY에서만 시도 · Dia는 동작 미보장이라 실패해도 경고 후 계속)
+#   1.6. Chrome·ego lite 확장 프로그램 자동 추가 (1Password Nightly, External Extensions
+#        드롭인 방식, sudo 필요 · TTY에서만 시도 · 예전에 등록한 ZenHub 확장은 등록 해제)
 #   2.   Claude Code CLI
 #   2.5. Claude Figma 보조 플러그인 (MCP 직접 등록은 6.6단계)
 #        └ 설정 기록/자체완결 설치라 런타임(node·dart)보다 앞서도 무해.
@@ -334,10 +334,11 @@ fi
 #   2.7. Slack CLI (공식 설치 스크립트 → /usr/local/bin 또는 ~/.local/bin)
 #   3.   CLI 도구 (brew formulae: go·gh·jq·docker 등)
 #   3.2. Git 사용자 이메일 (git config --global user.email, TTY면 입력·s로 건너뜀)
-#   3.3. 브라우저 번역 언어 자동 설정 (Chrome·Dia → 한국어로 자동 번역, 영어는 번역 안 함)
+#   3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어로 자동 번역, 영어는 번역 안 함)
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login + gh auth setup-git,
-#        이미 인증돼 있으면 건너뜀 · 아래 3.5·4단계 cob 설치가 이 인증을 그대로 사용)
+#        안 되면 TTY에서 브라우저 로그인 · 이미 인증돼 있으면 건너뜀 · 아래 3.5·4단계 cob 설치가 이 인증을 그대로 사용)
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh, gh 인증 필요 — 보통 3.4에서 자동 완료)
+#   3.6. AWS CLI 로그인 (aws login 브라우저 로그인 · TTY면 Enter, s로 건너뜀 · 이미 로그인돼 있으면 건너뜀)
 #   4.   Flutter/Dart(FVM) · Dart 글로벌 · gcloud · DCM · Android SDK/AVD
 #        └ cob(co-bricks)도 비공개 레포라 gh 인증 필요 (3.4에서 자동 완료, 안 되면 건너뜀)
 #   5.   Python (pyenv)
@@ -893,7 +894,7 @@ if (( ! ENV_ONLY )); then
 # ------------------------------------------------------------
 # 1. GUI 앱 (brew cask)
 # ------------------------------------------------------------
-log "GUI 앱 설치 (Android Studio, Slack, Figma, Claude Desktop, Chrome, Dia, ego lite, 1Password, Tailscale, Orca, Lumide, Zed, Rive, Stats) + 1Password CLI(op — 앱이 아닌 터미널 도구)"
+log "GUI 앱 설치 (Android Studio, Slack, Figma, Claude Desktop, Chrome, ego lite, 1Password, Tailscale, Orca, Lumide, Zed, Rive, Stats, Caffeine) + 1Password CLI(op — 앱이 아닌 터미널 도구)"
 
 # cask 설치 (이미 /Applications 에 수동 설치된 앱은 건너뜀)
 install_cask() {
@@ -991,7 +992,6 @@ install_cask slack                  "Slack.app"
 install_cask figma                  "Figma.app"
 install_cask claude                 "Claude.app"
 install_cask google-chrome          "Google Chrome.app"
-install_cask thebrowsercompany-dia  "Dia.app"
 # ego lite: 에이전트용 브라우저 — cask가 없어 공식 dmg로 설치한다(위 install_ego_lite 주석 참고)
 install_ego_lite
 install_cask 1password              "1Password.app"
@@ -1006,6 +1006,10 @@ install_cask rive                   "Rive.app"
 # Stats: 메뉴막대에 CPU·메모리·디스크·네트워크 사용량을 띄워 주는 시스템 모니터.
 #   설치만으로는 메뉴막대에 나타나지 않고, 최초 1회 직접 실행해야 한다 (마지막 안내 참고).
 install_cask stats                  "Stats.app"
+# Caffeine: 메뉴막대 아이콘을 눌러 맥이 잠들거나 화면이 꺼지지 않게 하는 앱 (https://www.caffeine-app.net/ko/).
+#   긴 빌드·다운로드·발표 때 쓴다. macOS 14 이상 필요 · Stats처럼 최초 1회 직접 실행해야 한다.
+#   ⚠ cask 이름이 domzilla-caffeine 이다 — 그냥 caffeine 은 예전 개발사가 배포하던 다른 버전(1.1.4)이다.
+install_cask domzilla-caffeine      "Caffeine.app"
 
 # ------------------------------------------------------------
 # 1.5. Xcode 설치 확인/자동 설치 + 개발자 도구 전환
@@ -1054,42 +1058,49 @@ else
 fi
 
 # ------------------------------------------------------------
-# 1.6. Chrome/Dia 확장 프로그램 자동 추가 (ZenHub for GitHub)
+# 1.6. Chrome·ego lite 확장 프로그램 자동 추가 (1Password Nightly)
 #   구글이 공식 문서화한 "External Extensions" 드롭인 방식을 쓴다:
-#   /Library/Application Support/<브라우저>/External Extensions/<확장ID>.json 파일을
+#   /Library/Application Support/Google/Chrome/External Extensions/<확장ID>.json 파일을
 #   심어두면 다음 실행 시 브라우저가 스토어에서 자동으로 받아 설치한다(Preferences를
 #   직접 고치는 방식은 브라우저의 변조 감지로 되돌아가므로 이 공식 경로만 동작한다).
-#   시스템 폴더(/Library)라 sudo가 필요해 TTY에서만 시도하고, 실패해도 경고 후 계속
-#   진행한다. Dia(company.thebrowser.dia)도 크로미움 기반이라 같은 방식을 시도하지만,
-#   Arc 계열 제품이라 엔터프라이즈 정책 훅을 의도적으로 막아뒀을 수 있어 실제 설치까지
-#   이어진다는 보장은 없다 — 적용 안 돼도 무해하므로 실패로 취급하지 않는다.
+#   ego lite도 Chrome과 '같은 폴더'를 읽는다(0.6.5에서 빈 프로필로 확인) — 그래서 파일 하나로
+#   두 브라우저에 함께 적용되며, 이 방식으로는 한쪽에만 넣거나 뺄 수 없다.
+#   예전 스크립트가 같은 폴더에 심어 둔 ZenHub 확장 등록 파일은 지운다. 그러면 다음 실행 때
+#   두 브라우저에서 ZenHub 확장이 빠진다 (ZenHub MCP와 토큰은 그대로 쓴다).
+#   시스템 폴더(/Library)라 sudo가 필요해 TTY에서만 시도하고, 실패해도 경고 후 계속 진행한다.
 # ------------------------------------------------------------
-log "Chrome/Dia 확장 프로그램 자동 추가 (ZenHub for GitHub)"
+log "Chrome·ego lite 확장 프로그램 자동 추가 (1Password Nightly)"
 
-install_external_extension() {
-  # $1: 브라우저 표시 이름, $2: /Applications 앱 번들명(존재 확인용),
-  # $3: /Library/Application Support 아래 폴더명, $4: 확장 ID
-  local name="$1" app_bundle="$2" dir_name="$3" ext_id="$4"
-  local target_dir="/Library/Application Support/$dir_name/External Extensions"
-  local target_file="$target_dir/$ext_id.json"
-  if [[ ! -d "/Applications/$app_bundle" ]]; then
-    echo "  · $name 미설치 → 확장 등록 건너뜀"
-  elif [[ -f "$target_file" ]]; then
-    echo "  ✓ $name: ZenHub for GitHub 확장 이미 등록됨"
-  elif [[ -t 0 ]]; then
-    if sudo mkdir -p "$target_dir" \
-      && echo '{"external_update_url": "https://clients2.google.com/service/update2/crx"}' | sudo tee "$target_file" >/dev/null; then
-      echo "  ✓ $name: ZenHub for GitHub 확장 등록 완료 (다음 $name 실행 시 자동 설치됩니다)"
+EXTERNAL_EXT_DIR="/Library/Application Support/Google/Chrome/External Extensions"
+OP_EXT_ID="gejiddohjgogedgjnonbofjigllpkmbf"           # 1Password Nightly – Password Manager
+OP_EXT_URL="https://chromewebstore.google.com/detail/$OP_EXT_ID"
+OLD_ZENHUB_EXT_ID="ogcgkffhplmphkaahpmffcafajaocjbd"   # 예전에 등록하던 ZenHub for GitHub
+
+setup_external_extensions() {
+  local op_file="$EXTERNAL_EXT_DIR/$OP_EXT_ID.json"
+  local zenhub_file="$EXTERNAL_EXT_DIR/$OLD_ZENHUB_EXT_ID.json"
+  if [[ -f "$zenhub_file" ]]; then
+    if [[ -t 0 ]] && sudo rm -f "$zenhub_file"; then
+      echo "  ✓ 예전 ZenHub 확장 등록 해제 (Chrome·ego lite를 다시 실행하면 확장이 제거됩니다)"
     else
-      echo "  ⚠ $name: 확장 등록 실패 → 건너뜀 (수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/$ext_id)"
+      echo "  ⚠ 예전 ZenHub 확장 등록을 지우지 못함 → 건너뜀 (수동: sudo rm \"$zenhub_file\")"
     fi
+  fi
+  if [[ -f "$op_file" ]]; then
+    echo "  ✓ 1Password Nightly 확장 이미 등록됨"
+  elif [[ ! -d "/Applications/Google Chrome.app" && ! -d "$HOME/Applications/Google Chrome.app" \
+          && ! -d "/Applications/$EGO_LITE_APP" && ! -d "$HOME/Applications/$EGO_LITE_APP" ]]; then
+    echo "  · Chrome·ego lite 미설치 → 확장 등록 건너뜀"
+  elif [[ ! -t 0 ]]; then
+    echo "  ⚠ 비대화형 실행(sudo 불가) → 1Password Nightly 확장 등록 건너뜀 (수동 설치: $OP_EXT_URL)"
+  elif sudo mkdir -p "$EXTERNAL_EXT_DIR" \
+    && echo '{"external_update_url": "https://clients2.google.com/service/update2/crx"}' | sudo tee "$op_file" >/dev/null; then
+    echo "  ✓ 1Password Nightly 확장 등록 완료 (Chrome·ego lite를 다시 실행하면 설치됩니다 — 확인 창이 뜨면 '확장 사용'을 눌러 주세요)"
   else
-    echo "  ⚠ $name: 비대화형 실행(sudo 불가) → 건너뜀. 수동: sudo mkdir -p \"$target_dir\" && echo '{\"external_update_url\": \"https://clients2.google.com/service/update2/crx\"}' | sudo tee \"$target_file\""
+    echo "  ⚠ 1Password Nightly 확장 등록 실패 → 건너뜀 (수동 설치: $OP_EXT_URL)"
   fi
 }
-
-install_external_extension "Chrome" "Google Chrome.app" "Google/Chrome" ogcgkffhplmphkaahpmffcafajaocjbd
-install_external_extension "Dia"    "Dia.app"           "Dia"           ogcgkffhplmphkaahpmffcafajaocjbd
+setup_external_extensions
 
 # ------------------------------------------------------------
 # 1.7. Pretendard 폰트 설치 (9개 스타일)
@@ -1302,8 +1313,8 @@ else
 fi
 
 # ------------------------------------------------------------
-# 3.3. 브라우저 번역 언어 자동 설정 (Chrome·Dia → 한국어)
-#   dia://settings/languages(Chrome은 chrome://settings/languages)에서 매번
+# 3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어)
+#   chrome://settings/languages에서 매번
 #   "Translate into this language: 한국어" + "Never translate: English"를 손으로
 #   설정해야 하는 번거로움을 없앤다. Chromium 계열 브라우저는 이 값을 프로필
 #   폴더의 Preferences(JSON) 파일에 저장하므로(translate.enabled·
@@ -1312,7 +1323,7 @@ fi
 #   경고만 남긴다. 프로필이 아직 없으면(최초 설치, 한 번도 실행 안 함) Default
 #   프로필 폴더를 새로 만들어 심어둔다 — 최초 실행 때 이 파일을 그대로 읽는다.
 # ------------------------------------------------------------
-log "브라우저 번역 언어 자동 설정 (Chrome·Dia → 한국어로 자동 번역, 영어는 번역 안 함)"
+log "브라우저 번역 언어 자동 설정 (Chrome →한국어로 자동 번역, 영어는 번역 안 함)"
 
 set_translate_ko() {
   # $1: 사람이 읽는 이름, $2: 실행 중인지 확인할 프로세스명, $3: 프로필이 들어있는 상위 폴더
@@ -1346,7 +1357,6 @@ set_translate_ko() {
 }
 
 set_translate_ko "Google Chrome" "Google Chrome" "$HOME/Library/Application Support/Google/Chrome"
-set_translate_ko "Dia"           "Dia"           "$HOME/Library/Application Support/Dia/User Data"
 
 # ------------------------------------------------------------
 # 3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login)
@@ -1390,6 +1400,21 @@ else
   echo "  ⚠ gh 미설치 또는 1Password 계정 미연결 → GitHub 인증 건너뜀 (수동: gh auth login)"
 fi
 
+# 1Password 자동 로그인이 안 됐을 때의 대안 — 사람이 보고 있는 터미널이면 브라우저 로그인을 바로 이어서 한다.
+#   s 를 입력하면 건너뛰고, 파이프 실행(TTY 없음)이면 묻지 않는다. 실패해도 경고 후 계속 진행한다.
+if have gh && [[ -t 0 ]] && ! gh auth status >/dev/null 2>&1; then
+  printf "  ⏸  브라우저로 GitHub에 로그인하려면 Enter · 건너뛰려면 s 입력 후 Enter: "
+  read -r gh_ans || gh_ans="s"
+  if [[ "$gh_ans" == "s" || "$gh_ans" == "S" ]]; then
+    echo "  ⚠ GitHub 로그인 건너뜀 (수동: gh auth login → gh auth setup-git)"
+  elif gh auth login --hostname github.com --git-protocol https --web && gh auth setup-git; then
+    echo "  ✓ gh 브라우저 로그인 완료 (git도 이 인증을 그대로 사용)"
+  else
+    echo "  ⚠ gh 브라우저 로그인 실패 → 건너뜀 (수동: gh auth login → gh auth setup-git)"
+  fi
+  unset gh_ans
+fi
+
 # ------------------------------------------------------------
 # 3.5. cocode-skills 팀 플러그인 설치 (사설 레포 coco-de/skills)
 #   marionette·dart·figma(serve)·dev-cycle·coui 등 cc-* 플러그인 번들을 설치한다.
@@ -1413,6 +1438,47 @@ if have gh && gh auth status >/dev/null 2>&1; then
 else
   echo "  ⚠ gh 인증 필요 → 위 3.4단계(1Password 자동 로그인) 확인 또는 'gh auth login' 수동 실행 후"
   echo "     재실행하면 cocode-skills 팀 플러그인이 설치됩니다"
+fi
+
+# ------------------------------------------------------------
+# 3.6. AWS CLI 로그인 (aws login — 브라우저 로그인)
+#
+#   [이 단계가 하는 일 — 비개발자용 설명]
+#   awscli는 설치만으로는 쓸 수 없고 내 AWS 계정으로 로그인해야 한다. `aws login` 은 브라우저에서
+#   평소 AWS 콘솔에 들어가듯 로그인하면 잠깐만 유효한 임시 자격 증명을 받아 온다.
+#   오래 쓰는 비밀 키(Access Key)를 만들거나 파일에 적어 둘 필요가 없다.
+#   · 사람마다 계정이 달라 GitHub처럼 1Password 공용 토큰으로 대신하지 않는다.
+#   · 기본 리전이 없으면 aws 가 직접 물어본다 (예: 서울은 ap-northeast-2).
+#   · AWS CLI 2.32.0 이상이 필요하고, IAM 사용자라면 로그인 권한(SignInLocalDevelopmentAccess)이 있어야 한다.
+#
+#   [멱등성] 이미 쓸 수 있는 자격 증명(aws login·SSO·키)이 있으면 건너뛴다.
+#   [건너뛰기] s 를 입력하거나 파이프 실행(TTY 없음)이면 건너뛴다. AWS를 안 쓰는 팀원은 s 를 누르면 된다.
+# ------------------------------------------------------------
+# 지금 자격 증명으로 AWS를 실제로 호출할 수 있는지 확인한다 (10단계 검증에서도 쓴다).
+#   네트워크가 막혀도 오래 멈추지 않도록 시간 제한을 두고, EC2 서버용 자격 증명 탐색은 끈다.
+aws_logged_in() {
+  have aws && AWS_EC2_METADATA_DISABLED=true AWS_PAGER="" AWS_MAX_ATTEMPTS=1 \
+    aws sts get-caller-identity --cli-connect-timeout 5 --cli-read-timeout 10 >/dev/null 2>&1 </dev/null
+}
+
+log "AWS CLI 로그인 (aws login)"
+if ! have aws; then
+  echo "  ⚠ awscli 미설치 → AWS 로그인 건너뜀 (3단계 설치 결과 확인 후 재실행)"
+elif aws_logged_in; then
+  echo "  ✓ AWS 이미 로그인됨 (건너뜀)"
+elif [[ -t 0 ]]; then
+  printf "  ⏸  브라우저로 AWS에 로그인하려면 Enter · AWS를 쓰지 않으면 s 입력 후 Enter: "
+  read -r aws_ans || aws_ans="s"
+  if [[ "$aws_ans" == "s" || "$aws_ans" == "S" ]]; then
+    echo "  ⚠ AWS 로그인 건너뜀 (나중에 직접: aws login)"
+  elif aws login; then
+    echo "  ✓ AWS 로그인 완료 (만료되면 다시: aws login)"
+  else
+    echo "  ⚠ AWS 로그인 실패 → 건너뜀 (수동: aws login · 'login' 명령이 없다고 나오면 먼저 brew upgrade awscli)"
+  fi
+  unset aws_ans
+else
+  echo "  ⚠ 비대화형 실행 → AWS 로그인 건너뜀 (수동: aws login)"
 fi
 
 # ------------------------------------------------------------
@@ -1630,16 +1696,15 @@ fi
 # 6.6. OpenCode CLI + OpenCode·Claude Code 기본 MCP
 #   기본 11개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
 #              law-mcp, chrome-devtools, playwright
-#   chrome-devtools는 실행 중인 Dia에 연결한다 (--autoConnect + Dia 프로필 경로).
-#   dia://inspect/#remote-debugging의 허용 체크박스는 사용자가 직접 켠다.
-#   Dia의 DevToolsActivePort에서 현재 포트·WebSocket 주소를 읽으므로 재시작에도 대응한다.
+#   chrome-devtools는 윈도우·리눅스와 똑같이 별도 Chrome을 실행한다
+#   (예전 스크립트가 저장한 Dia 연결 설정은 재실행하면 이 값으로 바뀐다).
 #   로컬 실행 파일은 4단계(Dart)·6단계(Node)에서 준비한다. Figma·Mobbin은 OAuth,
 #   Atlassian·Slack·ZenHub는 8.5~8.9단계에서 주입하는 팀 공용 토큰으로 인증한다.
 #   law-mcp(법제처 법령 조회)는 인증이 없는 읽기 전용 서버라 준비할 것이 없다.
 #   두 클라이언트의 설정을 백업 후 병합한다. 토큰 값 대신 각 클라이언트의 환경변수
 #   참조 문법을 저장하며, 등록 확인과 실제 연결·인증 확인은 구분한다.
 # ------------------------------------------------------------
-log "6.6. OpenCode CLI 설치 + 기본 MCP 11개 등록 (OpenCode·Claude Code · 브라우저 디버깅: Dia)"
+log "6.6. OpenCode CLI 설치 + 기본 MCP 11개 등록 (OpenCode·Claude Code)"
 if have opencode; then
   echo "  ✓ opencode 이미 설치됨"
 elif have npm; then
@@ -1661,16 +1726,11 @@ if have jq; then
   "slack": {"type":"stdio","command":"npx","args":["-y","@modelcontextprotocol/server-slack"],"env":{"SLACK_TEAM_ID":"${SLACK_TEAM_ID}","SLACK_BOT_TOKEN":"${SLACK_BOT_TOKEN}"}},
   "zenhub": {"type":"http","url":"https://api.zenhub.com/mcp","headers":{"Authorization":"${ZENHUB_API_TOKEN}","X-zh-workspace":"69ae742925c359000f5acf14"}},
   "law-mcp": {"type":"http","url":"https://www.law.go.kr/lawmcp"},
-  "chrome-devtools": {"type":"stdio","command":"npx","args":["-y","chrome-devtools-mcp@latest","--autoConnect"]},
+  "chrome-devtools": {"type":"stdio","command":"npx","args":["-y","chrome-devtools-mcp@latest"]},
   "playwright": {"type":"stdio","command":"npx","args":["-y","@playwright/mcp@latest","--browser","chrome"]}
 }
 MCP_JSON
   )
-  # 공백이 있는 프로필 경로도 하나의 인자로 저장한다. Dia가 꺼져 있어도 등록은 계속한다.
-  MCP_DEFAULTS=$(printf '%s' "$MCP_DEFAULTS" | jq \
-    --arg dia_profile "$HOME/Library/Application Support/Dia/User Data" \
-    '."chrome-devtools".args += ["--user-data-dir=" + $dia_profile]') \
-    || echo "  ⚠ Dia MCP 프로필 경로 설정 실패 → 아래 MCP 등록 결과를 확인하세요"
   for mcp_client in claude opencode; do
     if [[ "$mcp_client" == claude ]]; then
       mcp_config="$HOME/.claude.json"
@@ -1721,8 +1781,6 @@ else
   echo "  ⚠ jq 없음 → 기본 MCP 등록 건너뜀 (수동: brew install jq 후 재실행)"
 fi
 echo "  · 새 터미널에서 두 도구를 재시작하세요. Claude Code: /mcp · OpenCode: opencode mcp auth figma · opencode mcp auth mobbin"
-echo "  · 브라우저 디버깅: Dia에서 dia://inspect/#remote-debugging → 'Allow remote debugging for this browser instance'를 켜고 서버 주소를 확인하세요"
-echo "    ↳ MCP가 Dia 연결 허용 창을 띄우면 허용하세요. Dia가 꺼져 있으면 실행 후 두 AI 도구에서 다시 연결하세요"
 
 # ------------------------------------------------------------
 # 6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI (옛 이름 graft)
@@ -2675,12 +2733,13 @@ echo "  Xcode.app: $([[ -d /Applications/Xcode.app ]] && echo '✓ 설치됨' ||
 echo "  서명 키체인 자동 해제: $([[ -f "$HOME/Library/LaunchAgents/im.cocode.desktop.signing-keychains.plist" ]] && echo '등록 파일 있음 (상태 확인: ./mac-setup.sh --keychains-only status)' || echo '선택형·미등록 (설정 안내: ./mac-setup.sh --keychains-only --help)')"
 echo "  디스크 자동 정리: $(disk_cleanup_status)"
 echo "  xcode-select: $(xcode-select -p 2>/dev/null || echo '❌ (Xcode.app 설치 필요 — App Store)')"
-# ZenHub for GitHub 확장(External Extensions 드롭인) 등록 여부 — Chrome은 공식 지원,
-# Dia는 동작이 보장되지 않아 파일이 없어도 오류가 아니라 "미보장" 문구로만 안내한다.
-ZH_EXT_ID="ogcgkffhplmphkaahpmffcafajaocjbd"
-echo "  ZenHub 확장(Chrome/Dia): $([[ -f "/Library/Application Support/Google/Chrome/External Extensions/$ZH_EXT_ID.json" ]] && echo 'Chrome ✓' || echo 'Chrome ❌') · $([[ -f "/Library/Application Support/Dia/External Extensions/$ZH_EXT_ID.json" ]] && echo 'Dia ✓' || echo 'Dia ❌(동작 미보장 — 안 되면 수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/'"$ZH_EXT_ID"')')"
+# 1Password Nightly 확장(External Extensions 드롭인) 등록 여부 — Chrome과 ego lite가 같은 폴더를 읽어 한 번만 확인한다.
+echo "  1Password Nightly 확장(Chrome·ego lite): $([[ -f "$EXTERNAL_EXT_DIR/$OP_EXT_ID.json" ]] && echo '✓ 등록됨 (브라우저 재실행 후 확인 창에서 확장 사용 클릭)' || echo "❌ (수동 설치: $OP_EXT_URL)")"
+[[ ! -f "$EXTERNAL_EXT_DIR/$OLD_ZENHUB_EXT_ID.json" ]] \
+  || echo "    ↳ ⚠ 예전 ZenHub 확장 등록이 남아 있습니다 (수동: sudo rm \"$EXTERNAL_EXT_DIR/$OLD_ZENHUB_EXT_ID.json\")"
 # Stats: 메뉴막대 앱이라 '설치됨'과 '메뉴막대에 보임'이 다르다 — 설치 여부만 확인하고 최초 실행은 마지막 안내로 넘긴다.
 echo "  Stats.app: $([[ -d /Applications/Stats.app || -d "$HOME/Applications/Stats.app" ]] && echo '✓ 설치됨 (메뉴막대에 안 보이면 최초 1회 실행 필요)' || echo '❌ (수동 설치: brew install --cask stats)')"
+echo "  Caffeine.app: $([[ -d /Applications/Caffeine.app || -d "$HOME/Applications/Caffeine.app" ]] && echo '✓ 설치됨 (메뉴막대에 안 보이면 최초 1회 실행 필요)' || echo '❌ (macOS 14 이상 필요 · 수동 설치: brew install --cask domzilla-caffeine)')"
 # ego lite: '설치됨'과 '에이전트에서 쓸 수 있음'이 다르다 — ego-browser 명령과 에이전트용 스킬은 앱을 처음 실행할 때
 #   (온보딩) 앱이 만들기 때문이다. 셋(명령·Claude Code 스킬·Codex/OpenCode 스킬)이 모두 없으면 '첫 실행 전',
 #   하나라도 있으면 각각의 상태를 따로 보여 준다(명령만 없거나 스킬만 없는 경우도 그대로 드러난다).
@@ -2728,6 +2787,8 @@ echo "  git email: $(git config --global user.email 2>/dev/null || echo '❌ (gi
 echo "  GitHub 인증(gh): $(have gh && gh auth status >/dev/null 2>&1 \
   && echo '✓ 인증됨' \
   || echo '❌ (1Password "API Token" 볼트의 "GitHub API Token" 항목 확인 또는 gh auth login 후 재실행)')"
+# AWS 로그인: 3.6단계 결과 — 로그인은 시간이 지나면 만료되므로 실제 호출로 확인한다.
+echo "  AWS 로그인: $(aws_logged_in && echo '✓ 로그인됨' || echo '❌ (AWS를 쓴다면: aws login)')"
 # 연결을 시도하지 않고 설정 파일의 등록 여부만 확인한다. 실제 인증은 새 세션에서 확인한다.
 for mcp_client in claude opencode; do
   mcp_config="$HOME/.claude.json"; mcp_key="mcpServers"
@@ -2737,18 +2798,7 @@ for mcp_client in claude opencode; do
   for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub law-mcp chrome-devtools playwright; do
     if have jq && jq -e --arg key "$mcp_key" --arg name "$mcp_name" \
       '.[$key][$name] != null' "$mcp_config" >/dev/null 2>&1; then
-      if [[ "$mcp_name" == chrome-devtools ]]; then
-        if jq -e --arg key "$mcp_key" \
-          --arg profile "--user-data-dir=$HOME/Library/Application Support/Dia/User Data" \
-          '(.[$key]["chrome-devtools"].args // .[$key]["chrome-devtools"].command) | arrays
-           | index("--autoConnect") != null and index($profile) != null' "$mcp_config" >/dev/null 2>&1; then
-          echo "  mcp:$mcp_client:$mcp_name: ✓ Dia 연결 설정 등록됨 (Dia에서 디버깅 허용 후 실제 연결 확인)"
-        else
-          echo "  mcp:$mcp_client:$mcp_name: ⚠ Dia 연결 설정 미반영 (./mac-setup.sh 재실행 · 6.6단계 확인)"
-        fi
-      else
-        echo "  mcp:$mcp_client:$mcp_name: ✓ 등록됨 (연결·인증은 새 세션에서 확인)"
-      fi
+      echo "  mcp:$mcp_client:$mcp_name: ✓ 등록됨 (연결·인증은 새 세션에서 확인)"
     else
       echo "  mcp:$mcp_client:$mcp_name: ❌ 미등록 (./mac-setup.sh 재실행 · 6.6단계 확인)"
     fi
@@ -2847,8 +2897,6 @@ echo "     ↳ Claude Code 하단 상태줄(모델·비용·컨텍스트·git �
 echo "  6. Claude Code에서 /mcp 실행 → figma·mobbin OAuth 로그인 (최초 1회, Mobbin 유료 플랜 필요)"
 echo "     ↳ OpenCode도 재시작한 뒤 /connect로 모델 계정 연결, opencode mcp auth figma · opencode mcp auth mobbin 실행"
 echo "     ↳ 두 도구에서 claude mcp list · opencode mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요"
-echo "     ↳ chrome-devtools: Dia의 dia://inspect/#remote-debugging에서 'Allow remote debugging for this browser instance'를 켜고, MCP 연결 허용 창이 뜨면 허용하세요"
-echo "       서버 주소(예: 127.0.0.1:9222)는 Dia가 알려주며 MCP가 프로필에서 자동으로 읽습니다. 연결 실패 시 Dia 실행·허용 상태 확인 후 두 AI 도구를 재시작하세요"
 echo "     ↳ jira(atlassian)는 더 이상 OAuth 로그인이 필요 없습니다 — zenhub처럼 1Password 팀 공용 토큰으로 인증합니다"
 echo "  7. zenhub·jira·slang_gpt·DCM·slack·TypeSafe·OpenAI 토큰·Cocode 조직 키(1Password CLI): 실행 중 8.5~8.12단계의 설정 안내를 마치면 자동 주입됩니다"
 echo "     ↳ 1Password 앱 로그인(team-cocodeinc) → 설정(⌘,) > 개발자 > '1Password CLI와 통합' 체크"
@@ -2877,10 +2925,12 @@ echo "     ↳ 자동 로그인은 팀 'API Token' 볼트 > 'GitHub API Token' >
 echo "       읽어 처리됩니다 — 항목이 없다면 팀 관리자에게 생성을 요청한 뒤 스크립트를 재실행하세요"
 echo "     ↳ 그래도 안 되면 수동으로: gh auth login 후 스크립트 재실행"
 echo "       (cob만 다시 깔면 되는 상황이면 './mac-setup.sh --dart-only' 가 더 빠릅니다 — cocode-skills는 전체 재실행이 필요)"
+echo "     ↳ AWS를 쓴다면 — 로그인을 건너뛰었거나 만료됐을 때: aws login (브라우저 로그인)"
 echo "  9. lefthook(Git 훅)은 레포마다 한 번씩 켜야 합니다 — lefthook.yml 이 있는 프로젝트 폴더에서: lefthook install"
 echo "     ↳ 이걸 해야 커밋·푸시할 때 포맷/린트/테스트가 자동으로 돌아갑니다 (설정 파일이 없는 레포에서는 할 일 없음)"
 echo " 10. Stats(시스템 모니터)는 최초 1회 직접 실행해야 메뉴막대에 나타납니다: open -a Stats"
 echo "     ↳ 실행 후 Stats 설정에서 '로그인 시 시작'을 켜 두면 다음부터는 자동으로 떠 있습니다"
+echo "     ↳ Caffeine(잠자기 방지)도 최초 1회 실행하세요: open -a Caffeine — 메뉴막대의 커피잔을 누르면 켜지고, 다시 누르면 꺼집니다"
 echo " 11. ego lite(에이전트용 브라우저)를 최초 1회 직접 실행해 첫 설정(온보딩)을 마치세요: open -a \"ego lite\""
 echo "     ↳ 온보딩에서 Chrome 데이터(로그인·쿠키·확장·북마크)를 가져올지 한 번 묻습니다 — 가져오면 에이전트가 내 로그인 상태를 그대로 씁니다"
 echo "     ↳ 끝나면 ego-browser 명령(보통 ~/.local/bin)과 에이전트용 스킬이 등록됩니다 — Claude Code는 ~/.claude/skills, Codex·OpenCode는 ~/.agents/skills (위 설치 검증의 ego lite 줄에서 확인 · 에이전트는 먼저 설치돼 있어야 합니다)"

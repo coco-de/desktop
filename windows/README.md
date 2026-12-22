@@ -120,7 +120,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 |---|---|
 | 개발자 모드 | Flutter가 쓰는 '바로가기(심볼릭 링크)' 생성 허용. **이게 꺼져 있으면 Flutter 앱 빌드가 실패합니다** |
 | 긴 경로 허용 | 윈도우의 260자 경로 제한 해제. Gradle·pub 캐시 경로가 길어 자주 걸립니다 |
-| 브라우저 확장 자동 등록 | ZenHub 확장을 Chrome·Edge에 미리 등록 |
+| 브라우저 확장 자동 등록 | 1Password Nightly 확장을 Chrome·Edge에 미리 등록 |
 
 일반 권한으로 실행하면 이 세 가지는 **방법만 안내하고 건너뜁니다.** 나중에 시작 메뉴에서 PowerShell을 마우스 오른쪽 클릭 → **관리자 권한으로 실행** 후 아래를 실행하면 그 부분만 마저 처리됩니다.
 
@@ -302,11 +302,12 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 | 📦 패키지 관리자 | **winget**(마이크로소프트 공식 앱 설치 관리자 — 없으면 ① 계정 재등록 → ② 공식 PowerShell 모듈 → ③ GitHub 릴리스 직접 설치 순으로 자동 설치), **Scoop**(관리자 권한 없이 쓰는 예비 패키지 관리자 · extras·versions·java 버킷 등록 — 현재 팀 표준 도구는 전부 winget·공식 설치 스크립트로 깔리고, Scoop 은 예비용으로만 준비해 둡니다) |
 | 🖥 GUI 앱 | Android Studio, Slack, Figma, Claude Desktop, Google Chrome, 1Password, Tailscale, Orca, Lumide, Zed, Rive, TrafficMonitor(작업표시줄 시스템 모니터 — 최초 1회 직접 실행 필요), Pretendard 폰트(9개 스타일: Thin~Black) |
 | 🪟 윈도우 시스템 설정 | **개발자 모드**(Flutter가 쓰는 심볼릭 링크 허용 — 꺼져 있으면 빌드가 실패합니다), **긴 경로 허용**(260자 제한 해제), **Git 긴 경로 지원**(`core.longpaths`). 셋 다 관리자 권한이 있을 때만 자동 적용되고, 없으면 켜는 방법만 안내합니다 (재부팅 후 적용) |
-| 🧩 브라우저 확장 프로그램 | Chrome·Edge에 [ZenHub for GitHub](https://chromewebstore.google.com/detail/zenhub-for-github/ogcgkffhplmphkaahpmffcafajaocjbd) 확장을 레지스트리 '외부 확장' 방식으로 자동 등록(관리자 권한 필요) — 브라우저를 실행하면 확인 창이 뜨고, 거기서 '확장 사용'을 눌러야 켜집니다. 강제설치 정책은 일부러 쓰지 않습니다([이유](#vs-mac)) |
+| 🧩 브라우저 확장 프로그램 | Chrome·Edge에 [1Password Nightly](https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf) 확장을 레지스트리 '외부 확장' 방식으로 자동 등록(관리자 권한 필요) — 브라우저를 실행하면 확인 창이 뜨고, 거기서 '확장 사용'을 눌러야 켜집니다. 예전에 등록한 ZenHub 확장은 등록을 해제합니다. 강제설치 정책은 일부러 쓰지 않습니다([이유](#vs-mac)) |
 | 🌐 브라우저 번역 언어 | Chrome·Edge의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정 — 브라우저가 실행 중이면 건너뛰고 경고만 표시 |
 | 🔌 OpenCode·Claude Code MCP | **6.6단계**에서 OpenCode CLI(`npm install -g opencode-ai`) 설치 + 두 도구에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록. 기존 설정은 백업 후 병합합니다. Figma 보조 플러그인도 설치합니다. 인증·실행 조건은 [기본 MCP 표](#default-mcp)를 참고하세요 |
 | 🔑 팀 공용 토큰 | MCP용 `ZENHUB_API_TOKEN`·`JIRA_API_TOKEN`·`SLACK_TEAM_ID`·`SLACK_BOT_TOKEN`에 더해, 다국어 자동 번역 도구 `slang_gpt`가 쓰는 `SLANG_GPT_API_KEY`, DCM을 CI 모드로 인증하는 `DCM_EMAIL`·`DCM_CI_KEY`, TypeSafe SDK가 쓰는 `TYPESAFE_API_KEY`, OpenAI SDK가 쓰는 `OPENAI_API_KEY`(1Password 항목 `OPENAI_API_KEY`)도 1Password CLI → 윈도우 사용자 환경변수로 자동 주입 — ⚠ `OPENAI_API_KEY`를 이미 개인 키로 직접 설정해 두었다면 팀 키로 **바뀝니다**(개인 키가 필요하면 그 PowerShell 창에서만 `$env:OPENAI_API_KEY = '개인키'`로 덮어쓰세요 — 창을 닫으면 사라집니다) ([설정 방법](#after-install)) |
-| 🔑 GitHub 인증(gh) | coco-de 조직의 비공개 레포(`co-bricks`·`skills`) 접근용 로그인을 팀 공용 1Password 토큰으로 자동 처리(`gh auth login` + `gh auth setup-git`) — 이미 인증돼 있으면 건너뜀 |
+| 🔑 GitHub 인증(gh) | coco-de 조직의 비공개 레포(`co-bricks`·`skills`) 접근용 로그인을 팀 공용 1Password 토큰으로 자동 처리(`gh auth login` + `gh auth setup-git`) — 이미 인증돼 있으면 건너뜀. 토큰을 읽지 못하면 브라우저 로그인으로 이어집니다(`s`로 건너뜀) |
+| 🔑 AWS 로그인 | **3.6단계**에서 `aws login`으로 브라우저 로그인 — 비밀 키를 만들지 않고 잠깐만 유효한 임시 자격 증명을 받습니다. 사람마다 계정이 달라 공용 토큰은 쓰지 않습니다. 이미 로그인돼 있으면 건너뛰고, AWS를 안 쓰면 `s`로 건너뛰면 됩니다. AWS CLI 2.32.0 이상이 필요하고, IAM 사용자는 `SignInLocalDevelopmentAccess` 권한이 있어야 합니다 |
 | 🧩 cocode-skills 팀 플러그인 | 사설 레포 `coco-de/skills` 설치 스크립트로 cc-\* 플러그인 번들 동기화 (⚠️ **현재 윈도우에서는 자동 설치가 되지 않습니다** — 아래 [알려진 제약](#known-gap) 참고) |
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요). NDK는 최신이 아니라 **설치된 Flutter가 요구하는 버전으로 고정** 설치 |
 | 🛠 CLI 도구 | git(Git for Windows — Flutter가 요구하는 심볼릭 링크·줄바꿈 옵션까지 지정), go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop, direnv, lefthook(레포별로 최초 1회 `lefthook install` 필요), JDK 17(Temurin), Visual Studio 2022 Build Tools(C++ 워크로드 — 윈도우 데스크톱 앱 빌드용), Claude Code, **OpenCode**, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline → 실패 시 Awesome CC Statusline(small), codex, agy(Antigravity CLI), slack(Slack CLI), op(1Password CLI) |
@@ -349,7 +350,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 | <img src="assets/icons/slack.png" width="20" height="20"> | Slack | 팀 커뮤니케이션. winget `SlackTechnologies.Slack` (사용자 범위 설치 · 관리자 권한 불필요) |
 | <img src="assets/icons/figma.svg" width="20" height="20"> | Figma | 디자인 툴. winget `Figma.Figma` (사용자 범위 설치) |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | Claude Desktop | Claude AI 어시스턴트 데스크톱 앱. winget `Anthropic.Claude` (터미널용 Claude Code는 별개 도구입니다) |
-| <img src="assets/icons/chrome.svg" width="20" height="20"> | Google Chrome | 웹 브라우저. 맥 세팅의 Dia 브라우저가 윈도우판이 없어, 윈도우에서는 Chrome이 그 자리를 대신합니다. winget `Google.Chrome` · ⚠ 관리자 승인 창이 뜹니다 |
+| <img src="assets/icons/chrome.svg" width="20" height="20"> | Google Chrome | 웹 브라우저. winget `Google.Chrome` · ⚠ 관리자 승인 창이 뜹니다 |
 | <img src="assets/icons/1password.svg" width="20" height="20"> | 1Password | 비밀번호 관리자. 팀 공용 토큰을 읽어 오는 단계에서 이 앱의 CLI 통합 설정이 켜져 있어야 합니다. winget `AgileBits.1Password` |
 | <img src="assets/icons/1password.svg" width="20" height="20"> | op (1Password CLI) | 1Password 금고를 **터미널에서** 열어보는 명령. 팀 공용 ZenHub·Jira·Slack·TypeSafe 등의 토큰을 금고에서 읽어 윈도우 사용자 환경변수에 자동으로 넣어주고, GitHub PAT로 `gh auth login`까지 대신 처리합니다. winget `AgileBits.1Password.CLI` |
 | <img src="assets/icons/tailscale.svg" width="20" height="20"> | Tailscale | 팀 내부망 접속용 VPN 메시 네트워크. winget `Tailscale.Tailscale` · ⚠ 네트워크 드라이버와 서비스를 설치하므로 관리자 승인이 반드시 필요합니다 |
@@ -398,7 +399,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | <img src="assets/icons/nvm.svg" width="20" height="20"> | nvm-windows | 여러 Node.js 버전을 관리하는 도구(맥 nvm 대체). winget `CoreyButler.NVMforWindows` · ⚠ **설치에 관리자 권한이 필요**하고, 기존 Node.js가 깔려 있으면 충돌하므로 건너뜁니다. 실패 시 `fnm`(관리자 권한 불필요)으로 자동 대체 |
 | <img src="assets/icons/github.svg" width="20" height="20"> | gh (GitHub CLI) | GitHub를 터미널에서 다루는 도구. coco-de 비공개 레포 접근 로그인은 팀 공용 1Password 토큰으로 자동 처리됩니다. winget `GitHub.cli` |
 | | jq | JSON 형식의 데이터를 터미널에서 다루는 도구. winget `jqlang.jq` · ⚠ PowerShell에서는 필터를 작은따옴표가 아니라 큰따옴표로 감싸야 합니다 |
-| | awscli | AWS(아마존 클라우드)를 터미널에서 다루는 도구. winget `Amazon.AWSCLI` |
+| | awscli | AWS(아마존 클라우드)를 터미널에서 다루는 도구. 3.6단계에서 `aws login`으로 브라우저 로그인합니다. winget `Amazon.AWSCLI` |
 | <img src="assets/icons/docker.svg" width="20" height="20"> | Docker Desktop | 컨테이너 실행 환경. 맥의 colima + docker 자리를 대신합니다. winget `Docker.DockerDesktop` · ⚠ 재부팅 후 앱을 한 번 실행해야 `docker` 명령이 붙습니다. `docker compose`(하이픈 없음)가 내장돼 있어 따로 깔지 않습니다 |
 | | direnv | 폴더별로 필요한 환경 변수를 자동으로 불러와 주는 도구. winget `direnv.direnv` + PowerShell 프로필에 훅 한 줄 자동 등록 |
 | <img src="assets/icons/lefthook.svg" width="20" height="20"> | lefthook | 커밋·푸시 직전에 코드 정리·검사·테스트를 자동으로 돌려주는 **Git 훅 관리자**. winget `evilmartians.lefthook` · 이 스크립트는 도구만 설치하며, 실제로 켜는 건 레포마다 한 번씩입니다 — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install` |
@@ -470,8 +471,6 @@ JWT·API 호출 방법과 필드 표는 [맥의 Cocode 조직 API 키 설명](..
 | 맥 (macos) | 윈도우 (windows) | 왜 |
 |---|---|---|
 | Homebrew | **winget + Scoop** | 윈도우 공식 앱 설치 관리자 + 관리자 권한 없이 쓰는 보조 도구 |
-| Dia (브라우저) | **Google Chrome / Edge** | Dia는 아직 윈도우 정식 빌드가 없습니다(비공개 베타 단계) |
-| `chrome-devtools`의 Dia 리모트 디버깅 연결 | **MCP가 별도 Chrome을 실행** | Dia가 없으므로 맥 전용 `--autoConnect`·Dia 프로필 경로를 지정하지 않습니다 |
 | Stats (메뉴막대) | **TrafficMonitor** | 메뉴막대는 macOS 개념. 작업표시줄에 같은 정보를 띄웁니다 |
 | colima + docker | **Docker Desktop** | colima는 맥/리눅스 전용. 윈도우는 WSL2가 그 역할을 합니다 |
 | oh-my-zsh + powerlevel10k | **PowerShell 프로필 + Oh My Posh** | zsh 자체가 없습니다. 테마는 p10k를 옮겨 온 공식 테마 `powerlevel10k_rainbow` |
@@ -490,6 +489,7 @@ JWT·API 호출 방법과 필드 표는 [맥의 Cocode 조직 API 키 설명](..
 | **cocoapods** | iOS 라이브러리 의존성 관리자. 윈도우에는 Xcode가 없어 Flutter의 iOS 타깃을 아예 빌드할 수 없습니다. 윈도우 담당자는 Android·Web·Windows 타깃을 맡고, iOS 빌드는 맥 장비나 CI의 macOS 러너에서 처리합니다 |
 | **fastlane** | 윈도우에서는 Xcode 의존 기능이 전부 동작하지 않아 Android 레인만 남습니다. Ruby 런타임까지 추가로 필요해 실패 지점이 많아 팀 표준에서 제외했습니다. Android 릴리스 자동화는 Gradle 태스크나 GitHub Actions에서 처리합니다 |
 | **mas (App Store CLI)** | Mac App Store 전용 |
+| **Caffeine (잠자기 방지)** | 맥 전용 메뉴막대 앱입니다. 윈도우에서는 설정 > 시스템 > 전원에서 화면·절전 시간을 늘리거나, 필요하면 [PowerToys Awake](https://learn.microsoft.com/windows/powertoys/awake)를 직접 설치해 쓰세요 |
 | **서명 키체인 로그인 자동 해제** (`--keychains-only`) | macOS의 login 키체인·Security.framework·LaunchAgent를 사용하는 설정입니다. Apple 앱·패키지 서명용 Mac에서 [선택형 설정](../macos/signing-keychains/)을 실행합니다 |
 | **ego lite (에이전트용 브라우저)** | 맥 전용 앱입니다. 윈도우판은 클로즈드 베타를 준비 중이라 아직 내려받을 수 없습니다(공식 사이트에서 출시 알림 신청만 가능). 윈도우에서 에이전트의 브라우저 작업은 기본 MCP(`chrome-devtools`·`playwright`)가 Chrome으로 처리합니다. 정식 출시되면 설치 방식을 확인해 `win-setup.ps1`에 추가합니다 → [맥의 ego lite 설명](../macos/README.md#ego-lite) |
 | **docker-compose (하이픈 있는 별도 패키지)** | Docker Desktop에 Compose v2가 내장돼 있습니다. 윈도우에서는 **`docker compose`(하이픈 없음)** 로 씁니다 — 문서나 스크립트에 `docker-compose`가 남아 있으면 명령을 찾지 못합니다 |
@@ -575,7 +575,7 @@ opencode mcp list             # 실제 연결 상태 확인
 
 Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. 스크립트의 `✓ 등록됨`은 설정 저장 확인이며 로그인·서버 연결 성공과는 다릅니다. 브라우저 MCP 패키지는 최초 연결 때 `npx`가 내려받습니다. 전체 스크립트를 재실행하면 이 등록도 갱신됩니다(`-DartOnly`·`-EnvOnly`는 각자의 단계만 실행합니다).
 
-브라우저 디버깅은 **`chrome-devtools` MCP가 별도 Chrome을 실행**하는 방식입니다. [macOS의 Dia 연결](../macos/README.md#dia-remote-debugging)은 Dia 실행·리모트 디버깅 허용이 필요하지만, 윈도우에는 Dia 정식 빌드가 없어 해당 설정을 넣지 않습니다. `playwright`도 Chrome을 사용합니다.
+브라우저 디버깅은 **`chrome-devtools` MCP가 별도 Chrome을 실행**하는 방식입니다. `playwright`도 Chrome을 사용합니다.
 
 ### 사람이 직접 해야 하는 일 목록
 
@@ -589,7 +589,7 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
    - 설정 > **보안** > **Windows Hello** 켜기 ← 맥은 Touch ID였지만 윈도우는 이걸 먼저 켜야 합니다
    - 설정 > **개발자** > **"1Password CLI와 통합"** 체크
    - 확인: `op account list`에 팀 계정이 보이면 성공 → 그 뒤 `.\win-setup.ps1 -EnvOnly`
-7. **GitHub 인증(gh)이 ❌ 이면** cocode-skills·cob(co-bricks) 둘 다 설치되지 않습니다. 자동 로그인은 팀 `API Token` 볼트 > `GitHub API Token` > `credential` 필드에서 읽어 처리됩니다. 안 되면 `gh auth login` → `gh auth setup-git` 후, cob(co-bricks)만 다시 깔 때는 `.\win-setup.ps1 -DartOnly`, cocode-skills까지 다시 받으려면 옵션 없이 `.\win-setup.ps1` 을 실행하세요.
+7. **GitHub 인증(gh)이 ❌ 이면** cocode-skills·cob(co-bricks) 둘 다 설치되지 않습니다. 자동 로그인은 팀 `API Token` 볼트 > `GitHub API Token` > `credential` 필드에서 읽어 처리됩니다. 안 되면 `gh auth login` → `gh auth setup-git` 후, cob(co-bricks)만 다시 깔 때는 `.\win-setup.ps1 -DartOnly`, cocode-skills까지 다시 받으려면 옵션 없이 `.\win-setup.ps1` 을 실행하세요. `AWS 로그인`이 ❌ 이면 AWS를 쓰는 분만 `aws login`을 실행하면 됩니다(로그인이 만료됐을 때도 같습니다).
 8. **lefthook은 레포마다 한 번씩** 켜야 합니다 — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install`.
 9. **Tailscale · Slack · Figma · Claude Desktop**은 각각 처음 실행할 때 팀 계정으로 로그인해 주세요. **TrafficMonitor**는 최초 1회 직접 실행해야 작업표시줄에 나타납니다.
 10. **프롬프트 아이콘이 □로 보이면** 터미널 폰트가 아직 안 바뀐 것입니다 — Windows Terminal 설정 > 기본값 > 모양 > 글꼴에서 `MesloLGS NF`를 선택하세요.
