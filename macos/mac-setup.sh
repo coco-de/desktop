@@ -2759,8 +2759,12 @@ if [[ -d "/Applications/ego lite.app" || -d "$HOME/Applications/ego lite.app" ]]
 else
   echo "  ego lite: ❌ (수동 설치: https://lite.ego.app/ko 에서 Mac용 다운로드)"
 fi
-echo "  fvm     : $(fvm --version 2>/dev/null || echo '❌')"
-echo "  flutter : $(flutter --version 2>/dev/null | head -1 || echo '❌')"
+echo "  fvm     : $(fvm --version 2>/dev/null || echo '❌ (수동 설치: brew install leoafarias/fvm/fvm)')"
+# flutter 는 `… | head -1 || echo '❌'` 로 쓰면 안 된다 — 파이프 결과는 head 의 것(항상 성공)이라
+#   설치가 안 돼 있어도 ❌ 대신 빈칸이 나온다. 그래서 have 로 먼저 있는지 확인한다.
+echo "  flutter : $(have flutter && flutter --version 2>/dev/null | head -1 || echo "❌ (수동 설치: fvm install $TEAM_FLUTTER_VERSION && fvm global $TEAM_FLUTTER_VERSION)")"
+# dart 는 따로 깔지 않는다 — Flutter SDK 에 함께 들어 있다.
+echo "  dart    : $(dart --version 2>/dev/null || echo "❌ (fvm global $TEAM_FLUTTER_VERSION 실행 후 새 터미널에서 확인)")"
 echo "  go      : $(go version 2>/dev/null || echo '❌')"
 echo "  python  : $(pyenv exec python --version 2>/dev/null || echo '❌')"
 echo "  node    : $(node --version 2>/dev/null || echo '❌')"
