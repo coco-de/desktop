@@ -125,7 +125,7 @@ usage() {
   --cleanup-only
                 디스크 자동 정리 작업 5개만 launchd에 등록·갱신합니다
                 (Flutter 테스트 임시 폴더 15분마다 · 러너 캐시 매일 04:10 ·
-                Docker 매일 04:40 · 러너 사본 중복 제거 하루마다 · 여유 공간 기록·부족 알림 1시간마다).
+                Docker 매일 04:40 · 러너 사본 중복 제거 매일 05:10 · 여유 공간 기록·부족 알림 1시간마다).
                 설치·토큰 주입·권한 단계는 전부 건너뜁니다.
                 (이미 세팅한 맥에 정리 작업만 넣거나 최신으로 바꿀 때 사용)
   --keychains-only [install|refresh|status|verify|uninstall] [옵션]
@@ -396,7 +396,7 @@ fi
 #   9.   앱 권한 — Orca 전체 디스크 접근(Full Disk Access) 점검·안내
 #        (TTY면 시스템 설정 창을 열어주고 Enter 대기 · 이미 허용돼 있으면 건너뜀)
 #   9.5. 디스크 자동 정리 등록 (launchd 5종 — Flutter 테스트 임시 폴더 15분마다 · 러너 캐시
-#        매일 04:10 · Docker 매일 04:40 · 러너 사본 중복 제거 하루마다 · 여유 공간 기록·알림 1시간마다 · 실행 중이거나 최근에 쓴 것은 건드리지 않음 · 내용이 같으면 재등록 안 함)
+#        매일 04:10 · Docker 매일 04:40 · 러너 사본 중복 제거 매일 05:10 · 여유 공간 기록·알림 1시간마다 · 실행 중이거나 최근에 쓴 것은 건드리지 않음 · 내용이 같으면 재등록 안 함)
 #   10.  설치 검증 + 다음 단계 안내
 # 공통 규칙: 모든 단계 멱등(이미 설치 시 스킵) · 실패해도 ⚠ 후 계속 · 시크릿 미커밋
 # 실행 옵션: 옵션 없음=전체 실행 · --env-only=8.5~8.12(토큰·조직 키 주입)만 재실행 ·
@@ -810,7 +810,7 @@ fi
 #     im.cocode.dart-tmp-cleanup      15분마다  Flutter·Dart 테스트 임시 폴더
 #     im.cocode.runner-cache-cleanup  매일 04:10  self-hosted 러너 캐시·작업 폴더·안 쓰는 Flutter SDK (러너가 없는 맥은 할 일 없음)
 #     im.cocode.docker-disk-cleanup   매일 04:40  Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim (꺼져 있으면 쉼)
-#     im.cocode.runner-cache-dedupe   하루마다  러너가 따로 받은 같은 SDK·패키지 캐시를 복제로 한 벌 크기로
+#     im.cocode.runner-cache-dedupe   매일 05:10  러너가 따로 받은 같은 SDK·패키지 캐시를 복제로 한 벌 크기로
 #                                              (지우지 않음 · 러너가 둘 미만인 맥은 할 일 없음)
 #     im.cocode.disk-space-watch      1시간마다  여유 공간 기록, 20% 아래면 알림 (아무것도 지우지 않음)
 #   실행 중이거나 최근에 쓴 것은 건드리지 않습니다. 무엇을 언제 지우는지는 disk-cleanup/README.md 에 있습니다.
@@ -907,7 +907,7 @@ install_disk_cleanup() {
         dart-tmp-cleanup)     echo "  ✓ $label 등록 (15분마다 · Flutter·Dart 테스트 임시 폴더)" ;;
         runner-cache-cleanup) echo "  ✓ $label 등록 (매일 04:10 · self-hosted 러너 캐시·작업 폴더·안 쓰는 Flutter SDK)" ;;
         disk-space-watch)     echo "  ✓ $label 등록 (1시간마다 · 여유 공간 기록 · 20% 아래면 알림)" ;;
-        runner-cache-dedupe)  echo "  ✓ $label 등록 (하루마다 · 러너가 따로 받은 같은 SDK·패키지 캐시를 복제로 한 벌 크기로 — 지우지 않음)" ;;
+        runner-cache-dedupe)  echo "  ✓ $label 등록 (매일 05:10 · 러너가 따로 받은 같은 SDK·패키지 캐시를 복제로 한 벌 크기로 — 지우지 않음)" ;;
         *)                    echo "  ✓ $label 등록 (매일 04:40 · Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim)" ;;
       esac
     else

@@ -4,8 +4,10 @@
 최근에 바뀐 것은 남기고, 오래 쓰지 않은 것만 지우는지'를 확인한다. Docker 정리는 docker·colima 를
 가짜 명령으로 바꿔 끼워 어떤 명령을 어떤 인자로 부르는지만 본다 — 진짜 Docker 는 건드리지 않는다.
 """
+import contextlib
 from datetime import datetime, timezone
 import importlib.util
+import io
 import os
 from pathlib import Path
 import plistlib
@@ -25,7 +27,7 @@ JOBS = {
     'runner-cache-cleanup': ('cleanup-runner-cache.sh', {'Hour': 4, 'Minute': 10}),
     'docker-disk-cleanup': ('cleanup-docker-disk.sh', {'Hour': 4, 'Minute': 40}),
     'disk-space-watch': ('watch-disk-space.sh', 3600),
-    'runner-cache-dedupe': ('dedupe-runner-cache.sh', 86400),
+    'runner-cache-dedupe': ('dedupe-runner-cache.sh', {'Hour': 5, 'Minute': 10}),
 }
 HELPERS = ('dedupe-runner-cache.py',)      # 작업 스크립트가 옆에서 부르는 보조 파일 (launchd 작업은 아니다)
 MINUTE = 60
@@ -409,20 +411,100 @@ class RunnerCacheDedupeTests(unittest.TestCase):
         untouched = ['caches/8.0/fileHashes/fileHashes.bin',            # Gradle 이 제자리에서 고쳐 쓰는 DB
                      'caches/modules-2/metadata-2.1/descriptors.bin',
                      'daemon/8.0/daemon.out.log',
-                     'caches/8.0/cache.properties']
+                     'caches/8.0/cache.properties',
+                     'caches/8.0/transforms/0a1b/metadata.bin']
+        transformed = 'caches/8.0/transforms/0a1b/transformed/classes.jar'      # Gradle 8 부터 버전 폴더 안에 있다
         for name in ('.gradle-runA', '.gradle-runB'):
             self.write(self.home / name / jar, b'PK jar bytes ' * 5000)
+            self.write(self.home / name / transformed, b'PK transformed ' * 5000)
             for rel in untouched:
                 self.write(self.home / name / rel, b'same bytes ' * 100)
         before = self.inodes()
 
         self.run_engine()
 
-        self.assertTrue(self.same_blocks(self.home / '.gradle-runA' / jar, self.home / '.gradle-runB' / jar))
+        for rel in (jar, transformed):
+            self.assertTrue(self.same_blocks(self.home / '.gradle-runA' / rel, self.home / '.gradle-runB' / rel), rel)
         for name in ('.gradle-runA', '.gradle-runB'):
             for rel in untouched:
                 path = self.home / name / rel
                 self.assertEqual(os.lstat(path).st_ino, before[str(path)], f'대상이 아님: {name}/{rel}')
+
+    def test_same_layout_is_never_taken_as_proof_of_same_content(self):
+        """복제본을 제자리에서 고치면 디스크에 내려쓰기 전까지 물리 배치가 원래와 같게 나온다. 그 순간을 흉내 내
+        runA 와 runB 의 배치가 같다고 답하게 하고, runB 만 내용을 바꿔 둔다."""
+        original, edited = b'o' * 8192, b'e' * 8192
+        real = self.engine.physical_signature
+        self.engine.physical_signature = lambda path, size: (
+            'same' if path.endswith('x.bin') and '/runC/' not in path else real(path, size))
+        for third in (original, edited):
+            with self.subTest(third=third[:1]):
+                files = {name: self.sdk(name) / 'lib/x.bin' for name in self.RUNNERS}
+                content = {'runA': original, 'runB': edited, 'runC': third}
+                for name, path in files.items():
+                    self.write(path, content[name])
+                busy = hold(self.home / 'actions/runB/bin/Runner.Worker')
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.engine.main(['--apply', '--home', str(self.home), '--tmp-dir', str(self.tmpdir),
+                                          '--min-age', '0'])
+                finally:
+                    stop(busy)
+                for name, path in files.items():
+                    self.assertEqual(path.read_bytes(), content[name], f'내용이 바뀌면 안 됨: {name}')
+
+    def test_recently_changed_file_is_not_used_as_a_source(self):
+        rel = 'lib/y.bin'
+        for name in self.RUNNERS:
+            self.write(self.sdk(name) / rel, b'y' * 8192, mtime=time.time() if name == 'runA' else None)
+        before = self.inodes()
+
+        self.run_engine('--min-age', '600')
+
+        fresh, b, c = (self.sdk(name) / rel for name in self.RUNNERS)
+        self.assertEqual(os.lstat(fresh).st_ino, before[str(fresh)])
+        self.assertFalse(self.same_blocks(fresh, b))
+        self.assertTrue(self.same_blocks(b, c))
+
+    def test_folder_times_survive_so_unused_sdks_still_age(self):
+        """cleanup-runner-cache.sh 는 7일 동안 안 바뀐 SDK 를 지운다 — 합치기가 그 시계를 되돌리면 안 된다."""
+        week_ago = time.time() - 8 * DAY
+        folders = [self.sdk(name) / 'lib' for name in self.RUNNERS]
+        for folder in folders:
+            os.utime(folder, (week_ago, week_ago))
+        before = [os.stat(folder).st_mtime_ns for folder in folders]
+
+        self.assertEqual(self.run_engine('--workers', '8')['replaced'], '6')
+
+        self.assertEqual([os.stat(folder).st_mtime_ns for folder in folders], before)
+
+    def test_leftovers_of_an_interrupted_run_are_removed(self):
+        gone = subprocess.Popen(['true'])
+        gone.wait()
+        stale = self.sdk('runB') / f'lib/.dd{gone.pid}_1_2'
+        alive = self.sdk('runB') / f'lib/.dd{os.getpid()}_1_2'
+        for path in (stale, alive):
+            self.write(path, b'leftover')
+
+        self.run_engine(apply=False)
+        self.assertTrue(stale.exists(), '미리 보기는 아무것도 지우지 않는다')
+        self.assertEqual(self.run_engine()['stale_temps'], '1')
+
+        self.assertFalse(stale.exists())
+        self.assertTrue(alive.exists(), '만든 프로세스가 살아 있으면 남긴다')
+
+    def test_cache_named_after_the_registered_runner_name(self):
+        """폴더 이름과 등록된 이름(agentName)이 다른 러너의 캐시도 주인을 찾는다."""
+        (self.home / 'actions/runA/.runner').write_text('\ufeff{"agentName": "runA-2"}', encoding='utf-8')
+        (self.home / 'actions/runC/.runner').write_text('{"agentName": "runB"}')
+        for name in ('.pub-cache-runA-2', '.pub-cache-runB'):
+            (self.home / name).mkdir()
+
+        _, families = self.engine.discover(str(self.home), str(self.tmpdir))
+
+        pub = {os.path.basename(r.path): r.owner for f in families if f.name == 'pub' for r in f.roots}
+        self.assertEqual(pub['.pub-cache-runA-2'], 'runA')
+        self.assertIsNone(pub['.pub-cache-runB'], '두 러너에 걸리는 이름이면 읽기만 한다')
 
     def test_dry_run_counts_without_changing_anything(self):
         result = self.run_wrapper(dry=True)

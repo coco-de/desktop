@@ -12,18 +12,22 @@ self-hosted 러너는 서로의 캐시를 덮어쓰지 않도록 SDK·패키지 
   1. 같은 종류의 사본 폴더(예: 러너별 Flutter SDK 폴더들)를 **같은 상대 경로로 동시에** 걷습니다.
   2. 둘 이상에 있는 일반 파일 중 크기가 같은 것의 **물리 배치**(F_LOG2PHYS_EXT)를 봅니다. 이미 복제로
      합쳐진 파일은 배치가 같아 읽지 않고 건너뜁니다 — 그래서 첫 회차 뒤에는 새로 생긴 파일만 읽습니다.
-  3. 배치가 다른 것만 SHA-256 으로 비교하고, 같으면 한 파일을 원본으로 삼아 나머지를
+  3. 배치가 다른 것만 SHA-256 으로 비교하고, 같으면 **해시를 뜬 바로 그 파일**을 원본으로 삼아 나머지를
      clonefile(원본) → 같은 폴더의 임시 이름 → 원래 파일의 모드·mtime 복원 → rename 으로 바꿉니다.
+     배치가 같다는 것은 건너뛸 근거로만 쓰고 바꿀 근거로는 쓰지 않습니다. 복제본을 제자리에서 고치면 디스크에
+     내려쓰기 전까지 내용이 달라도 배치가 같게 나오기 때문입니다. 바꿀 파일도 하나하나 해시로 확인합니다.
 
 [안전 기준]
   · 바꾸는 파일은 **쉬고 있는 러너의 것**뿐입니다. 지금 잡을 돌리는 러너(Runner.Worker 가 있는 러너)와
     여러 러너가 함께 쓰는 공용 캐시(`*-shared` 등)는 원본으로만 읽고 절대 바꾸지 않습니다.
-  · 바꾸기 직전마다 그 러너가 아직 쉬는지 다시 보고, 최근(기본 10분) 바뀐 파일과 해시·복제 사이에
-    바뀐 파일(inode·크기·mtime)은 건너뜁니다.
+  · 바꾸기 직전마다 그 러너가 아직 쉬는지 다시 봅니다. 최근(기본 10분) 바뀐 파일은 원본으로도 쓰지 않고,
+    해시·복제 사이에 바뀐 파일(inode·크기·mtime·ctime)은 건너뜁니다.
+  · 파일을 바꾼 폴더의 수정 시각을 되돌립니다 — cleanup-runner-cache.sh 가 'N일 동안 안 바뀜' 을 셀 때
+    합치기가 '방금 쓴 것' 으로 보이지 않게 합니다.
   · 쓰는 중에 바뀌는 파일은 대상이 아닙니다 — 락·pid·로그·DB·`_temp` 같은 이름은 빼고, Gradle 은 내려받은
-    산출물(`files-2.1` · `wrapper/dists` …)만, pub 은 `hosted` · `git` 소스만 봅니다.
+    산출물(`files-2.1` · `wrapper/dists` · `transforms` …)만, pub 은 `hosted` · `git` 소스만 봅니다.
   · 심볼릭 링크 · 하드링크(nlink>1) · 빈 파일 · 플래그가 붙은 파일(압축 등) · 한 사본에만 있는 파일 ·
-    내용이 다른 파일은 건드리지 않습니다. 아무것도 지우지 않습니다.
+    내용이 다른 파일은 건드리지 않습니다. 지우는 것은 중간에 끊긴 회차가 남긴 자기 임시 파일(`.dd*`)뿐입니다.
   · 교체는 임시 이름으로 만든 뒤 rename 하므로 읽는 쪽은 옛 파일이나 새 파일 중 하나를 온전히 봅니다.
 
 [사용]
@@ -34,6 +38,7 @@ self-hosted 러너는 서로의 캐시를 덮어쓰지 않도록 SDK·패키지 
   보통은 dedupe-runner-cache.sh 로 부릅니다 — 러너가 둘 이상 있는 맥에서만 일합니다.
 """
 import argparse
+import contextlib
 import ctypes
 import errno
 import fcntl
@@ -41,6 +46,7 @@ import fnmatch
 import glob
 import hashlib
 import itertools
+import json
 import os
 import re
 import stat
@@ -60,7 +66,7 @@ CLONE_NOFOLLOW = 0x0001
 DENY_DIRS = frozenset(['_temp', '.tmp', 'tmp', 'locks', 'daemon', '.cache'])
 DENY_FILES = ('lockfile', '*.lock', '*.lck', '*.pid', '*.sock', '*.log', '*.tmp', '.DS_Store',
               '*.db', '*.db-*', '*.sqlite*', '*.wal', '*.shm')
-OWN_TEMP = re.compile(r'^\.dd\d+_\d+_\d+$')          # 이 도구가 만드는 임시 이름
+OWN_TEMP = re.compile(r'^\.dd(\d+)_\d+_\d+$')        # 이 도구가 만드는 임시 이름
 
 Root = namedtuple('Root', 'path owner')               # owner: 러너 이름, 공용·알 수 없는 사본은 None(읽기 전용)
 Info = namedtuple('Info', 'root path st')
@@ -123,6 +129,12 @@ def physical_signature(path, size):
         os.close(fd)
 
 
+def same_state(a, b):
+    """그 사이 바뀌지 않았는가. ctime 은 mtime 을 되돌려 놓은 수정까지 잡는다."""
+    return ((a.st_ino, a.st_size, a.st_mtime_ns, a.st_ctime_ns)
+            == (b.st_ino, b.st_size, b.st_mtime_ns, b.st_ctime_ns))
+
+
 def is_candidate(st):
     return (stat.S_ISREG(st.st_mode) and st.st_size > 0 and st.st_nlink == 1
             and not getattr(st, 'st_flags', 0))
@@ -170,10 +182,11 @@ class Engine(object):
         self.libc = libc
         self.busy = busy
         self.lock = threading.Lock()
+        self.dir_locks = [threading.Lock() for _ in range(64)]      # 같은 폴더의 교체를 한 번에 하나씩
         self.counter = itertools.count()
         self.stats = dict(files_seen=0, already_shared=0, dup_files=0, dup_bytes=0, replaced=0,
                           replaced_bytes=0, would_replace=0, would_bytes=0, skipped_busy=0,
-                          skipped_recent=0, skipped_changed=0, skipped_other=0, errors=0,
+                          skipped_recent=0, skipped_changed=0, skipped_other=0, stale_temps=0, errors=0,
                           hashed_bytes=0, limited=0)
         self.err_samples = []
         self.deadline = time.monotonic() + args.max_seconds if args.max_seconds > 0 else None
@@ -217,48 +230,76 @@ class Engine(object):
         return info.root.owner is None or self.busy.is_busy(info.root.owner)
 
     # ---- 교체 ----
+    @contextlib.contextmanager
+    def keep_dir_mtime(self, d):
+        """안에서 파일을 바꿔도 폴더의 수정 시각을 그대로 둔다. 같은 폴더를 두 스레드가 함께 바꾸면 되돌릴
+        시각을 잘못 읽으므로 폴더마다 한 번에 하나씩만 한다."""
+        with self.dir_locks[hash(d) % len(self.dir_locks)]:
+            st = os.stat(d)
+            try:
+                yield
+            finally:
+                os.utime(d, ns=(st.st_atime_ns, st.st_mtime_ns))
+
     def replace(self, canon, tgt):
         """tgt 를 canon 의 복제본으로 원자적으로 바꾼다. 바꿨으면 True."""
         d = os.path.dirname(tgt.path)
         tmp = os.path.join(d, '.dd%d_%d_%d' % (os.getpid(), threading.get_ident() % 100000, next(self.counter)))
         try:
-            cur = os.lstat(canon.path)
-            if (cur.st_ino, cur.st_size, cur.st_mtime_ns) != (canon.st.st_ino, canon.st.st_size, canon.st.st_mtime_ns):
-                self.bump(skipped_changed=1)
-                return False
-            if self.libc.clonefile(os.fsencode(canon.path), os.fsencode(tmp), CLONE_NOFOLLOW) != 0:
-                err = ctypes.get_errno()
-                self.note_err('clonefile errno=%d %s' % (err, tgt.path))
-                if err in (errno.ENOTSUP, errno.EXDEV):
-                    self.stop = True                  # 복제를 못 하는 볼륨 — 같은 오류를 쌓지 않고 멈춘다
-                return False
-            try:
-                cur = os.lstat(tgt.path)
-                if (cur.st_ino, cur.st_size, cur.st_mtime_ns) != (tgt.st.st_ino, tgt.st.st_size, tgt.st.st_mtime_ns):
-                    self.bump(skipped_changed=1)
-                    os.unlink(tmp)
-                    return False
-                if self.busy.is_busy(tgt.root.owner):          # 바꾸기 직전에 한 번 더 — 그 사이 잡이 시작됐을 수 있다
-                    self.bump(skipped_busy=1)
-                    os.unlink(tmp)
-                    return False
-                if os.lstat(tmp).st_size != tgt.st.st_size:
-                    self.note_err('복제 크기 불일치 %s' % tgt.path)
-                    os.unlink(tmp)
-                    return False
-                os.chmod(tmp, stat.S_IMODE(tgt.st.st_mode))
-                os.utime(tmp, ns=(tgt.st.st_atime_ns, tgt.st.st_mtime_ns))
-                os.rename(tmp, tgt.path)
-            except BaseException:
+            with self.keep_dir_mtime(d):
                 try:
-                    os.unlink(tmp)
-                except OSError:
-                    pass
-                raise
-            return True
+                    return self.clone_over(canon, tgt, tmp)
+                finally:
+                    try:
+                        os.unlink(tmp)                         # 바꿨으면 이미 없다
+                    except FileNotFoundError:
+                        pass
         except OSError as e:
             self.note_err('%s %s' % (e, tgt.path))
             return False
+
+    def clone_over(self, canon, tgt, tmp):
+        if self.libc.clonefile(os.fsencode(canon.path), os.fsencode(tmp), CLONE_NOFOLLOW) != 0:
+            err = ctypes.get_errno()
+            self.note_err('clonefile errno=%d %s' % (err, tgt.path))
+            if err in (errno.ENOTSUP, errno.EXDEV):
+                self.stop = True                              # 복제를 못 하는 볼륨 — 같은 오류를 쌓지 않고 멈춘다
+            return False
+        # 복제한 뒤에 본다 — 해시를 뜬 때부터 복제까지 원본이 그대로였는지, 바꿀 파일도 그대로인지
+        if not (same_state(os.lstat(canon.path), canon.st) and same_state(os.lstat(tgt.path), tgt.st)):
+            self.bump(skipped_changed=1)
+            return False
+        if self.busy.is_busy(tgt.root.owner):                 # 바꾸기 직전에 한 번 더 — 그 사이 잡이 시작됐을 수 있다
+            self.bump(skipped_busy=1)
+            return False
+        if os.lstat(tmp).st_size != tgt.st.st_size:
+            self.note_err('복제 크기 불일치 %s' % tgt.path)
+            return False
+        os.chmod(tmp, stat.S_IMODE(tgt.st.st_mode))
+        os.utime(tmp, ns=(tgt.st.st_atime_ns, tgt.st.st_mtime_ns))
+        os.rename(tmp, tgt.path)
+        return True
+
+    def remove_stale_temps(self, entries):
+        """중간에 끊긴 회차가 남긴 임시 복제본을 지운다. 만든 프로세스가 살아 있으면 두고 다음에 본다."""
+        for root, e in entries:
+            pid = int(OWN_TEMP.match(e.name).group(1))
+            try:
+                os.kill(pid, 0)
+                continue
+            except ProcessLookupError:
+                pass
+            except (OSError, OverflowError):
+                continue
+            if not self.args.apply or root.owner is None or self.busy.is_busy(root.owner):
+                continue
+            try:
+                if e.is_file(follow_symlinks=False):
+                    with self.keep_dir_mtime(os.path.dirname(e.path)):
+                        os.unlink(e.path)
+                    self.bump(stale_temps=1)
+            except OSError as err:
+                self.note_err('%s %s' % (err, e.path))
 
     # ---- 같은 상대 경로의 파일 묶음 처리 ----
     def process(self, entries):
@@ -271,6 +312,9 @@ class Engine(object):
             self.bump(files_seen=1)
             if not is_candidate(st):
                 self.bump(skipped_other=1)
+                continue
+            if time.time() - st.st_mtime < self.args.min_age:
+                self.bump(skipped_recent=1)                  # 아직 바뀌는 중일 수 있다 — 원본으로도 쓰지 않는다
                 continue
             infos.append(Info(root, e.path, st))
         if len(infos) < 2:
@@ -292,27 +336,32 @@ class Engine(object):
             return
         by_digest = {}
         for members in groups.values():
-            try:
-                digest = self.sha256(members[0].path)   # 같은 배치의 파일은 내용도 같으니 하나만 읽는다
-            except OSError as e:
-                self.note_err('해시 %s %s' % (e, members[0].path))
-                continue
-            by_digest.setdefault(digest, []).append(members)
-        for sgroups in by_digest.values():
+            # 묶음마다 하나만 읽는다. 원본이 될 수 있으므로 바꾸지 않는 파일을 앞에 둔다
+            members.sort(key=lambda i: (not self.fixed(i), i.path))
+            digest = self.digest(members[0])
+            if digest is not None:
+                by_digest.setdefault(digest, []).append(members)
+        for digest, sgroups in by_digest.items():
             if len(sgroups) >= 2:
-                self.merge(sgroups)
+                self.merge(digest, sgroups)
 
-    def merge(self, sgroups):
+    def digest(self, info):
+        try:
+            return self.sha256(info.path)
+        except OSError as e:
+            self.note_err('해시 %s %s' % (e, info.path))
+            return None
+
+    def merge(self, digest, sgroups):
         # 원본 묶음: 바꾸지 않는 파일이 든 묶음 우선 → 파일이 많은 묶음 → 경로 사전순
         def rank(g):
             return (0 if any(self.fixed(i) for i in g) else 1, -len(g), min(i.path for i in g))
         canon_group = min(sgroups, key=rank)
-        fixed_in = [i for i in canon_group if self.fixed(i)]
-        canon = (fixed_in or sorted(canon_group, key=lambda i: i.path))[0]
+        canon = canon_group[0]                              # 해시를 뜬 바로 그 파일
         for g in sgroups:
             if g is canon_group:
                 continue
-            for tgt in g:
+            for n, tgt in enumerate(g):
                 size = tgt.st.st_size
                 self.bump(dup_files=1, dup_bytes=size)
                 if tgt.root.owner is None:
@@ -321,8 +370,8 @@ class Engine(object):
                 if self.busy.is_busy(tgt.root.owner):
                     self.bump(skipped_busy=1)
                     continue
-                if time.time() - tgt.st.st_mtime < self.args.min_age:
-                    self.bump(skipped_recent=1)
+                if n > 0 and self.digest(tgt) != digest:            # 배치만 같고 읽지 않은 파일 — 내용으로 확인한다
+                    self.bump(skipped_changed=1)
                     continue
                 if not self.args.apply:
                     self.bump(would_replace=1, would_bytes=size)
@@ -342,7 +391,10 @@ class Engine(object):
             except OSError:
                 continue
         for name, ents in names.items():
-            if len(ents) < 2 or OWN_TEMP.match(name):
+            if OWN_TEMP.match(name):
+                self.remove_stale_temps(ents)
+                continue
+            if len(ents) < 2:
                 continue
             if self.out_of_time():
                 return
@@ -387,6 +439,14 @@ class Engine(object):
 
 
 # ---- 사본 폴더 찾기 ----
+def agent_name(config):
+    try:
+        with open(config, encoding='utf-8-sig') as f:                # 러너가 BOM 을 붙여 쓴다
+            return json.load(f).get('agentName')
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def discover(home, tmp_dir):
     """(러너 이름들, Family 목록). 러너 = ~/actions/<이름>/.runner 가 있는 폴더."""
     actions = os.path.join(home, 'actions')
@@ -396,10 +456,17 @@ def discover(home, tmp_dir):
         return [], []
     runners = [n for n in names if os.path.isfile(os.path.join(actions, n, '.runner'))]
 
+    # 캐시 이름에는 폴더 이름이나 등록된 이름(.runner 의 agentName)이 붙는다. 둘은 다를 수 있다
+    aliases = {}
+    for r in runners:
+        for n in {r, agent_name(os.path.join(actions, r, '.runner')) or r}:
+            aliases.setdefault(n, set()).add(r)
+
     def owner_of(name):
         # 이름 끝이 '-<러너>' 인 러너. 러너 이름이 다른 러너 이름의 끝과 겹쳐도 가장 긴 쪽을 고른다
-        hits = [r for r in runners if name == r or name.endswith('-' + r)]
-        return max(hits, key=len) if hits else None
+        hits = [n for n in aliases if name == n or name.endswith('-' + n)]
+        owners = aliases[max(hits, key=len)] if hits else ()
+        return next(iter(owners)) if len(owners) == 1 else None      # 두 러너에 걸리는 이름이면 읽기만 한다
 
     def dirs(pattern):
         return sorted(p for p in glob.glob(pattern) if os.path.isdir(p) and not os.path.islink(p))
@@ -426,7 +493,7 @@ def discover(home, tmp_dir):
     gradle += [Root(p, None) for p in dirs(os.path.join(actions, '_cache*', 'gradle'))]
     families.append(Family('gradle', gradle,
                            allow=['caches/modules-2/files-2.1', 'wrapper/dists', 'caches/*/generated-gradle-jars',
-                                  'caches/jars-*', 'caches/transforms-*'],
+                                  'caches/jars-*', 'caches/transforms-*', 'caches/*/transforms'],
                            deny_file=r'\.(bin|properties)$'))
 
     tools = set()
