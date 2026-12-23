@@ -44,7 +44,7 @@
 #   2.5. Claude Figma 보조 플러그인 (MCP 직접 등록은 6.6단계)
 #   2.6. 다른 AI 코딩 CLI (codex=OpenAI · agy=Google Antigravity)
 #   2.7. Slack CLI
-#   3.   CLI 도구 (go·gh·jq·docker·direnv·openjdk-17·lefthook 등)
+#   3.   CLI 도구 (go·gh·jq·docker·direnv·openjdk-17·lefthook·terraform 등)
 #   3.2. Git 사용자 이메일 (git config --global user.email, TTY면 입력·s로 건너뜀)
 #   3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어로 자동 번역)
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login + gh auth setup-git)
@@ -1553,13 +1553,13 @@ fi
 # ============================================================
 
 # ------------------------------------------------------------
-# 3. CLI 도구 (go, git, gh, jq, docker, direnv, openjdk-17, lefthook 등)
+# 3. CLI 도구 (go, git, gh, jq, docker, direnv, openjdk-17, lefthook, terraform 등)
 #   맥(brew)에서 한 줄로 깔던 도구들을, 리눅스에서는 성격에 따라 세 가지 방법으로 나눠 깐다.
 #     1) 배포판 apt 저장소   — 버전이 충분히 최신인 기본 도구들
-#     2) 공식 apt 저장소     — gh·docker 처럼 배포판 판이 낡아 공식 저장소가 필요한 도구
+#     2) 공식 apt 저장소     — gh·docker·terraform 처럼 배포판 판이 낡았거나 없어 공식 저장소가 필요한 도구
 #     3) 공식 설치 스크립트  — awscli·lefthook 처럼 apt 에 아예 없는 도구
 # ------------------------------------------------------------
-log "3. CLI 도구 설치 (go, git, gh, jq, docker, direnv, openjdk-17, lefthook 등)"
+log "3. CLI 도구 설치 (go, git, gh, jq, docker, direnv, openjdk-17, lefthook, terraform 등)"
 
 # zsh-syntax-highlighting · direnv · openjdk-17: 팀 .zshrc 가 참조하는 도구들.
 # unzip: 아래 awscli 공식 설치본(zip)과 Android SDK 압축 해제에 쓴다.
@@ -1680,6 +1680,35 @@ else
     info "수동 설치: https://github.com/evilmartians/lefthook/releases 에서 lefthook_<버전>_Linux_<아키텍처>.gz 를 받아"
     info "           gunzip 후 ~/.local/bin/lefthook 으로 옮기고 chmod +x 하세요"
   fi
+fi
+
+# terraform — 서버·네트워크 같은 인프라를 코드로 관리하는 도구.
+#   배포판 apt 저장소에는 없어서 제작사(HashiCorp) 공식 저장소를 등록해 설치한다.
+#   다른 도구와 달리 이미 있어도 재실행할 때마다 최신 버전으로 올린다.
+if ! is_installed terraform && have terraform; then
+  # tfenv 등 다른 방법으로 직접 관리하는 경우 — 건드리지 않는다.
+  ok "terraform 이미 설치됨 (다른 방법으로 관리 중이라 자동 업데이트는 하지 않습니다)"
+else
+  # HashiCorp 는 우분투 중간 버전(예: 25.10)용 패키지를 올리지 않기도 한다. 그런 버전은 LTS 용을 쓴다
+  # (terraform 은 실행 파일 하나라 배포판 버전을 타지 않는다).
+  tf_codename="$DISTRO_CODENAME"
+  if ! curl -fsSL "https://apt.releases.hashicorp.com/dists/${tf_codename}/main/binary-${ARCH}/Packages" 2>/dev/null \
+       | grep -x "Package: terraform" >/dev/null; then
+    if [[ "$DISTRO_ID" == "debian" ]]; then tf_codename="bookworm"; else tf_codename="noble"; fi
+  fi
+  add_apt_repo hashicorp \
+    https://apt.releases.hashicorp.com/gpg \
+    "https://apt.releases.hashicorp.com ${tf_codename} main" \
+    || warn "HashiCorp 저장소 등록 실패 → terraform 설치·업데이트가 안 될 수 있습니다 (수동 설치: https://developer.hashicorp.com/terraform/install)"
+  if ! is_installed terraform; then
+    apt_install terraform || warn "terraform 설치 실패 → 건너뜀 (수동 설치: https://developer.hashicorp.com/terraform/install)"
+  elif apt_refresh && need_sudo \
+       && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --only-upgrade terraform </dev/null >/dev/null 2>&1; then
+    ok "terraform 최신 버전 확인 완료"
+  else
+    warn "terraform 업데이트 실패 → 지금 버전 유지 (수동: sudo apt update 후 sudo apt install --only-upgrade terraform)"
+  fi
+  unset tf_codename
 fi
 
 # ------------------------------------------------------------
@@ -3650,6 +3679,7 @@ echo "  jq      : $(ver jq '(수동 설치: sudo apt install jq)' --version)"
 echo "  direnv  : $(ver direnv '(수동 설치: sudo apt install direnv)' --version)"
 echo "  java    : $(ver java '(수동 설치: sudo apt install openjdk-17-jdk)' -version)"
 echo "  lefthook: $(ver lefthook '(수동 설치: 3단계 참고)' version)"
+echo "  terraform: $(ver terraform '(수동 설치: https://developer.hashicorp.com/terraform/install)' version)"
 echo "  trail   : $(ver trail '(수동 설치: DO_NOT_TRACK=1 npm install -g @trailhq/trail-code)' --version)"
 # trail 사용 통계: 6.7단계에서 껐는지 확인한다(trail 이 없으면 줄을 건너뛴다).
 have trail && echo "  trail 통계: $(trail telemetry status 2>/dev/null </dev/null | head -1 | sed 's/^telemetry: //')"

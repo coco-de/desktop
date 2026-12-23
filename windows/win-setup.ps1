@@ -640,7 +640,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   2.6. 다른 AI 코딩 CLI (codex · agy)
 #   2.7. Slack CLI
 #   3.   CLI 도구 (git, go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop,
-#        direnv, lefthook, JDK 17)
+#        direnv, lefthook, JDK 17, terraform)
 #   3.2. Git 사용자 이메일 (git config --global user.email)
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login, 안 되면 브라우저 로그인)
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh — Git Bash로 실행)
@@ -2212,7 +2212,7 @@ if (Test-Cmd 'slack') {
 
 # ============================================================
 # 3. CLI 도구 (git · go · pyenv · nvm · gh · jq · awscli · Docker Desktop ·
-#              direnv · lefthook · JDK 17)
+#              direnv · lefthook · JDK 17 · terraform)
 # ------------------------------------------------------------
 # 왜 이걸 하나요?
 #   맥 세팅 스크립트(mac-setup.sh)의 3단계 "brew install ..." 목록을 윈도우로 옮긴 부분입니다.
@@ -2232,7 +2232,7 @@ if (Test-Cmd 'slack') {
 #      colima → Docker Desktop, zsh-syntax-highlighting → PowerShell 내장 PSReadLine,
 #      docker-compose → 별도 설치 없이 Docker Desktop 내장("docker compose", 하이픈 없음).
 # ============================================================
-Write-Step "3. CLI 도구 설치 (git, go, pyenv, nvm, gh, jq, awscli, Docker Desktop, direnv, lefthook, JDK 17)"
+Write-Step "3. CLI 도구 설치 (git, go, pyenv, nvm, gh, jq, awscli, Docker Desktop, direnv, lefthook, JDK 17, terraform)"
 
 # 지역 헬퍼: winget으로 방금 깐 도구는 '이 창'의 PATH에 아직 없다.
 #   시스템/사용자 PATH를 다시 읽어 현재 세션 PATH에 없는 항목만 덧붙인다(중복·유실 없음).
@@ -2327,6 +2327,29 @@ if (Test-Cmd 'lefthook') {
   Write-Info "lefthook.yml 이 있는 프로젝트 폴더에서 최초 1회 'lefthook install' 실행이 필요합니다"
   Write-Info "훅 명령이 sh 문법(grep·xargs·파이프)을 쓰면 Git for Windows의 bash가 필요합니다 — 위에서 git을 설치했다면 준비된 상태입니다"
 }
+
+# ------------------------------------------------------------
+# 3-1-2. terraform (인프라를 코드로 관리하는 도구)
+#   다른 도구와 달리 이미 있어도 재실행할 때마다 최신 버전으로 올린다.
+#   winget 밖에서(Scoop·tfenv 등) 직접 관리 중이면 Install-Winget 이 '이미 설치됨'으로 보고 건드리지 않는다.
+#   내 계정에만 깔리는 도구라 관리자 승인(UAC)이 필요 없다.
+# ------------------------------------------------------------
+try {
+  if (Test-WingetInstalled 'Hashicorp.Terraform') {
+    & winget upgrade --id Hashicorp.Terraform --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-Null
+    # -1978335189 = 올릴 새 버전이 없음(이미 최신)
+    if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq -1978335189) {
+      Write-Ok 'terraform 최신 버전 확인 완료'
+    } else {
+      Write-Warn 'terraform 업데이트 실패 → 지금 버전 유지 (수동: winget upgrade -e --id Hashicorp.Terraform)'
+    }
+  } else {
+    Install-Winget -Id 'Hashicorp.Terraform' -Name 'terraform' -ProbeCmd 'terraform' | Out-Null
+  }
+} catch {
+  Write-Warn 'terraform 설치 중 오류 → 건너뜀 (수동 설치: winget install -e --id Hashicorp.Terraform)'
+}
+Update-CliToolPath
 
 # ------------------------------------------------------------
 # 3-2. Git 후속 설정 (인스톨러 옵션만으로는 부족한 부분)
@@ -5371,6 +5394,7 @@ Write-Host ("  JAVA_HOME: " + $(if (-not [string]::IsNullOrWhiteSpace($env:JAVA_
 Write-Host ("  docker   : " + $(if (Test-Cmd 'docker') { ((& docker --version 2>&1) | Select-Object -First 1) } else { '❌ (수동 설치: winget install -e --id Docker.DockerDesktop · 설치 후 재부팅 + 앱 최초 1회 실행)' }))
 Write-Host ("  docker compose: " + $(if (Test-Cmd 'docker') { ((& docker compose version 2>&1) | Select-Object -First 1) } else { '❌ (Docker Desktop 설치 필요 — compose는 별도 설치하지 않고 docker compose 로 사용)' }))
 Write-Host ("  direnv   : " + $(if (Test-Cmd 'direnv') { ((& direnv --version 2>$null) + ' (셸 연결: ' + $(if ((Test-Path $PROFILE.CurrentUserAllHosts) -and ((Get-Content $PROFILE.CurrentUserAllHosts -Raw -ErrorAction SilentlyContinue) -like '*direnv hook pwsh*')) { '✓ 등록됨' } else { '❌ 미등록' }) + ')') } else { '❌ (수동 설치: winget install -e --id direnv.direnv)' }))
+Write-Host ("  terraform: " + $(if (Test-Cmd 'terraform') { ((& terraform version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: winget install -e --id Hashicorp.Terraform · 방금 설치했다면 새 터미널에서 확인)' }))
 Write-Host ("  lefthook : " + $(if (Test-Cmd 'lefthook') { ((& lefthook version 2>$null) + ' (레포마다 lefthook install 1회 필요)') } else { '❌ (수동 설치: winget install -e --id evilmartians.lefthook)' }))
 
 Write-Host ''

@@ -365,7 +365,7 @@ fi
 #          런타임은 새 세션에서 MCP 서버가 실제 뜰 때만 필요 (그땐 스크립트 완료 후).
 #   2.6. 다른 AI 코딩 CLI (codex=OpenAI(brew cask) · agy=Google Antigravity(공식 스크립트→~/.local/bin))
 #   2.7. Slack CLI (공식 설치 스크립트 → /usr/local/bin 또는 ~/.local/bin)
-#   3.   CLI 도구 (brew formulae: go·gh·jq·docker 등)
+#   3.   CLI 도구 (brew formulae: go·gh·jq·docker 등 · terraform은 HashiCorp 공식 tap에서 항상 최신으로)
 #   3.2. Git 사용자 이메일 (git config --global user.email, TTY면 입력·s로 건너뜀)
 #   3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어로 자동 번역, 영어는 번역 안 함)
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login + gh auth setup-git,
@@ -1340,7 +1340,7 @@ fi
 # ------------------------------------------------------------
 # 3. CLI 도구 (go, pyenv, nvm, git 등)
 # ------------------------------------------------------------
-log "CLI 도구 설치 (go, pyenv, nvm, git, cocoapods, lefthook 등)"
+log "CLI 도구 설치 (go, pyenv, nvm, git, cocoapods, lefthook, terraform 등)"
 # zsh-syntax-highlighting, direnv, openjdk@17: 기존 .zshrc에서 참조하는 도구들
 # lefthook: 커밋·푸시 직전에 포맷/린트/테스트를 자동으로 돌려주는 Git 훅 관리자.
 #   팀 레포에 lefthook.yml 이 있으면 이 CLI가 깔려 있어야 훅이 동작한다
@@ -1352,6 +1352,34 @@ for f in "${FORMULAE[@]}"; do
   brew list "$f" >/dev/null 2>&1 && echo "  ✓ $f 이미 설치됨" \
     || brew install "$f" || echo "  ⚠ $f 설치 실패 → 건너뜀 (수동 설치: brew install $f)"
 done
+
+# terraform — 서버·네트워크 같은 인프라를 코드로 관리하는 도구.
+#   Homebrew 기본 저장소의 terraform은 라이선스 변경 때문에 1.5.7에 멈춰 있어, 제작사(HashiCorp)
+#   공식 tap에서 설치한다. 다른 도구와 달리 이미 있어도 재실행할 때마다 최신 버전으로 올린다.
+TF_FORMULA="hashicorp/tap/terraform"
+brew tap hashicorp/tap 2>/dev/null || true
+brew trust hashicorp/tap 2>/dev/null || true
+if brew list --formula --full-name 2>/dev/null | grep -qx "$TF_FORMULA"; then
+  if brew upgrade "$TF_FORMULA"; then
+    echo "  ✓ terraform 최신 버전 확인 완료"
+  else
+    echo "  ⚠ terraform 업데이트 실패 → 지금 버전 유지 (수동: brew upgrade $TF_FORMULA)"
+  fi
+elif brew list --formula terraform >/dev/null 2>&1; then
+  # 기본 저장소의 옛 버전(1.5.7)과 공식 tap 버전은 함께 깔 수 없다.
+  # 새 버전을 먼저 내려받아 두고, 성공했을 때만 옛 버전을 지우고 바꾼다.
+  echo "  · 기본 저장소의 옛 terraform 발견 → HashiCorp 공식 최신 버전으로 교체합니다"
+  if brew fetch "$TF_FORMULA" && brew uninstall --formula terraform && brew install "$TF_FORMULA"; then
+    echo "  ✓ terraform 최신 버전으로 교체 완료"
+  else
+    echo "  ⚠ terraform 교체 실패 → 건너뜀 (수동: brew uninstall terraform 실행 후 brew install $TF_FORMULA)"
+  fi
+elif have terraform; then
+  # tfenv 등 다른 방법으로 직접 관리하는 경우 — 건드리지 않는다.
+  echo "  ✓ terraform 이미 설치됨 (다른 방법으로 관리 중이라 자동 업데이트는 하지 않습니다)"
+else
+  brew install "$TF_FORMULA" || echo "  ⚠ terraform 설치 실패 → 건너뜀 (수동 설치: brew install $TF_FORMULA)"
+fi
 
 # ------------------------------------------------------------
 # 3.2. Git 전역 사용자 이메일 설정 (커밋 작성자 정보)
@@ -2861,6 +2889,7 @@ echo "  codex   : $(codex --version 2>/dev/null || echo '❌ (수동 설치: bre
 echo "  agy(antigravity): $(have agy && echo '✓ 설치됨 (최초 실행 시 agy 로 Google 로그인)' || echo '❌ (수동 설치: curl -fsSL https://antigravity.google/cli/install.sh | bash)')"
 echo "  slack   : $(slack --version 2>/dev/null || echo '❌ (수동 설치: curl -fsSL https://downloads.slack-edge.com/slack-cli/install.sh | bash)')"
 echo "  lefthook: $(lefthook version 2>/dev/null || echo '❌ (수동 설치: brew install lefthook)')"
+echo "  terraform: $(have terraform && terraform version 2>/dev/null | head -1 || echo '❌ (수동 설치: brew install hashicorp/tap/terraform)')"
 echo "  trail   : $(trail --version 2>/dev/null || echo '❌ (수동 설치: DO_NOT_TRACK=1 npm install -g @trailhq/trail-code)')"
 # trail 사용 통계: 6.7단계에서 껐는지 확인한다(trail 이 없으면 줄을 건너뛴다).
 have trail && echo "  trail 통계: $(trail telemetry status 2>/dev/null | head -1 | sed 's/^telemetry: //' || echo '확인 불가')"

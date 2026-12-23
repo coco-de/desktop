@@ -249,7 +249,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 <tr>
 <td align="center" width="100"><sub><b>maestro</b><br>(모바일 UI 자동화)</sub></td>
 <td align="center" width="100"><img src="assets/icons/trail.png" width="36" height="36" alt="Trail-code"><br><sub><b>trail</b><br>(코드 지도)</sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/terraform.svg" width="36" height="36" alt="Terraform"><br><sub><b>terraform</b><br>(최신 버전)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
@@ -343,7 +343,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 | 🧹 디스크 자동 정리 | **9.5단계**에서 macOS 예약 작업(launchd) 4개를 등록 — Flutter·Dart 테스트 임시 폴더(15분마다), self-hosted 러너 캐시·작업 폴더·안 쓰는 Flutter SDK(매일 04:10, 러너가 없는 맥은 할 일 없음), Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim(매일 04:40), 여유 공간 기록과 부족 알림(1시간마다). 실행 중이거나 최근에 쓴 것은 건드리지 않습니다 ([무엇을 언제 지우나](#disk-cleanup)) |
 | 🧩 cocode-skills 팀 플러그인 | 사설 레포 `coco-de/skills`의 `install.sh`로 cc-* 플러그인 번들(marionette·dart·figma·dev-cycle·coui 등) 자동 동기화 (⚠️ GitHub 인증 필요 — 보통 위 단계에서 1Password로 자동 처리되며, 안 됐다면 `gh auth login` 수동 실행 후 재실행) |
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요) |
-| 🛠 CLI 도구 | go, pyenv, nvm, git, gh, jq, cocoapods, fastlane, awscli, colima, docker, docker-compose, zsh-syntax-highlighting, direnv, openjdk@17, lefthook(Git 훅 관리자 — 레포별로 최초 1회 `lefthook install` 필요), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline(Claude Code 상태줄) → 실패 시 awesome-statusline(size: small)으로 자동 대체, codex, agy(Antigravity CLI), slack(Slack CLI), maestro(모바일 UI 자동화 CLI), op(1Password CLI), mas(App Store CLI — **Xcode.app이 없을 때만** 설치, Xcode 자동 설치용) |
+| 🛠 CLI 도구 | go, pyenv, nvm, git, gh, jq, cocoapods, fastlane, awscli, colima, docker, docker-compose, zsh-syntax-highlighting, direnv, openjdk@17, lefthook(Git 훅 관리자 — 레포별로 최초 1회 `lefthook install` 필요), terraform(HashiCorp 공식 tap — **재실행할 때마다 최신 버전으로 업데이트**), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline(Claude Code 상태줄) → 실패 시 awesome-statusline(size: small)으로 자동 대체, codex, agy(Antigravity CLI), slack(Slack CLI), maestro(모바일 UI 자동화 CLI), op(1Password CLI), mas(App Store CLI — **Xcode.app이 없을 때만** 설치, Xcode 자동 설치용) |
 | ✉️ Git 설정 | 커밋에 사용할 회사 이메일을 실행 중에 입력받아 전역 설정(`git config --global user.email`) — 이미 설정돼 있으면 묻지 않고 건너뜀 |
 | 🌐 브라우저 번역 언어 | Chrome의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정(`chrome://settings/languages`를 매번 손으로 누를 필요 없음) — 브라우저가 실행 중이면 건너뛰고 경고만 표시 |
 | 🐦 Flutter · Dart | fvm(버전 관리자)으로 **설치하는 시점의 최신 안정판** Flutter를 설치해 글로벌(기본) 버전으로 지정(Dart는 Flutter에 포함), DCM(Dart 코드 품질 검사 도구 — CI 인증 키 `DCM_EMAIL`·`DCM_CI_KEY`는 1Password에서 자동 주입) |
@@ -467,6 +467,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | | jq | JSON 형식의 데이터를 터미널에서 다루는 도구. 눈에 잘 안 띄지만 이 스크립트가 여러 곳에서 씁니다 — 브라우저 번역 언어 자동 설정(3.3단계), 팀 플러그인 설치(3.5단계), 상태줄 등록(6.5단계) |
 | | maestro | 모바일 앱 화면을 자동으로 조작·촬영하는 CLI. Claude Code의 pixel-loop MCP가 이 도구를 통해 실행 중인 앱 화면을 확인합니다 (공식 설치 스크립트 `get.maestro.mobile.dev`로 설치) |
 | <img src="assets/icons/lefthook.svg" width="20" height="20"> | lefthook | 커밋·푸시하기 직전에 코드 정리·검사·테스트를 자동으로 돌려주는 **Git 훅 관리자**([evilmartians/lefthook](https://github.com/evilmartians/lefthook)). 실수로 형식이 어긋나거나 깨진 코드가 올라가는 걸 미리 막아 줍니다. 이 스크립트는 도구만 설치하며, 실제로 켜는 건 레포마다 한 번씩입니다 — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install`을 실행하세요(설정 파일이 없는 레포에서는 할 일 없음) |
+| <img src="assets/icons/terraform.svg" width="20" height="20"> | terraform | 서버·네트워크 같은 클라우드 인프라를 코드로 관리하는 도구. Homebrew 기본 저장소 버전은 1.5.7에 멈춰 있어 HashiCorp 공식 tap(`hashicorp/tap/terraform`)에서 설치하고, 스크립트를 다시 실행하면 **최신 버전으로 업데이트**합니다. 기본 저장소의 옛 버전이 깔려 있으면 공식 버전으로 교체하고, `tfenv` 등으로 직접 관리 중이면 건드리지 않습니다 |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | Claude Code | 터미널에서 대화하듯 코드를 작성·수정하는 Claude CLI (공식 설치 스크립트 `claude.ai/install.sh`로 설치, `~/.local/bin`) |
 | <img src="assets/icons/trail.png" width="20" height="20"> | trail (Trail-code) | 코드베이스 '지도'를 만들어 AI 에이전트가 파일을 덜 뒤지고 바로 찾게 해 주는 CLI입니다(옛 이름 graft · [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code)). 6.7단계에서 `DO_NOT_TRACK=1 npm install -g @trailhq/trail-code`로 설치한 뒤 `trail telemetry disable`로 **사용 통계를 꺼 둡니다**(하루 한 번 새 버전을 npm에 묻는 확인은 남습니다). 명령은 `trail`입니다 — 옛 `graft` 명령은 없습니다. 이 스크립트는 설치까지만 하며, 레포에 연결하는 `trail init`은 **선택 사항**입니다([설치 후 14번](#after-install) 참고) |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | ccstatusline | Claude Code 하단 상태줄을 모델·세션 비용·컨텍스트 사용량·git 상태까지 보여주는 두 줄짜리 정보 표시줄로 바꿔 주는 대화형 TUI 도구입니다([sirmalloc/ccstatusline](https://github.com/sirmalloc/ccstatusline)). 별도 설치가 필요 없고 `npx -y ccstatusline@latest`로 그때그때 실행하며(Node.js 필요), 뜨는 화면에서 위젯을 고르고 저장하면 `~/.claude/settings.json`에 자동 등록됩니다. 대화형 도구라 이 스크립트에서는 자동 등록되지 않는 경우가 대부분이며, 그때는 아래 awesome-statusline이 자동으로 대신 설치됩니다 |
@@ -621,6 +622,7 @@ codex   : ...
 agy(antigravity): ...
 slack   : ...
 lefthook: ...
+terraform: ...
 trail   : ...
 trail 통계: ...
 상태줄(statusline): ...
@@ -857,7 +859,7 @@ API를 호출할 때는 `credential`을 base64 디코딩한 `.p8`로 **ES256 JWT
 
 네, 안전하게 다시 실행할 수 있도록 설계되어 있습니다.
 
-- **이미 설치된 앱/CLI는 건너뜁니다.** 재실행 시 기본 MCP 11개는 Claude Code 설정에 다시 병합해 갱신합니다(기존 파일은 최초 한 번 백업, 다른 설정·MCP는 유지). 예전 atlassian OAuth·flutter-mcp-toolkit 플러그인은 자동 정리됩니다. **Dart 글로벌 패키지**도 최신으로 다시 활성화되므로 `./mac-setup.sh --dart-only`는 재설치이자 업데이트 역할을 합니다.
+- **이미 설치된 앱/CLI는 건너뜁니다**(terraform은 최신 버전으로 업데이트합니다). 재실행 시 기본 MCP 11개는 Claude Code 설정에 다시 병합해 갱신합니다(기존 파일은 최초 한 번 백업, 다른 설정·MCP는 유지). 예전 atlassian OAuth·flutter-mcp-toolkit 플러그인은 자동 정리됩니다. **Dart 글로벌 패키지**도 최신으로 다시 활성화되므로 `./mac-setup.sh --dart-only`는 재설치이자 업데이트 역할을 합니다.
 - **일부가 실패해도 전체가 멈추지 않습니다.** 개별 항목 설치가 실패하면 `⚠` 표시와 함께 건너뛰고 나머지를 계속 진행합니다.
 - **설치 중 y/n 질문에 자동으로 답합니다.** (`NONINTERACTIVE=1`, `CI=true` 설정) 터미널 앞에서 계속 기다리지 않아도 되도록 하기 위함입니다. 사람 입력을 기다리는 곳은 두 종류뿐입니다 — ① **관리자(맥 로그인) 암호**: Homebrew 설치(0) · Xcode 전환(1.5) · 브라우저 확장 등록(1.6), ② **직접 답해야 하는 질문**: **Git 이메일 입력(3.2)** · **GitHub 브라우저 로그인(3.4 — 1Password 자동 로그인이 안 됐을 때만)** · **AWS 로그인(3.6)** · **ZenHub 토큰 주입(8.5)** · **Orca 권한 안내(9)** 에서만 잠깐 멈춥니다 — 각각 `s`로 건너뛸 수 있고, 이미 설정된 맥이라면 묻지 않습니다. (Jira 토큰 주입(8.6)·Slang GPT 키 주입(8.7)·DCM 키 주입(8.8)·Slack 토큰 주입(8.9)·TypeSafe 키 주입(8.10)·OpenAI 키 주입(8.11)은 ZenHub에서 켠 op 설정을 그대로 재사용하므로 따로 멈추지 않습니다.) (터미널이 아닌 파이프 실행이면 멈추지 않고 건너뜁니다.)
 - **Homebrew 자동 설치(0단계)에서 관리자 암호를 한 번 물어볼 수 있습니다.** Homebrew는 이미 있으면 건드리지 않고, 없을 때만 [공식 설치 스크립트](https://brew.sh)를 그대로 실행합니다(비공식 경로를 쓰지 않습니다). **여기만은 실패하면 `⚠` 후 계속이 아니라 스크립트가 멈춥니다** — 이후 단계 대부분이 Homebrew로 설치되기 때문에, 계속 진행하면 전부 실패해서 원인을 알아보기 어려워지기 때문입니다.
@@ -1045,7 +1047,7 @@ macOS 개인정보 보호(TCC) 창이라 **"항상 허용"이 없고**, 허용�
 
 아니요. 스크립트는 각 항목마다 설치 여부를 먼저 확인하고, 이미 있으면 `✓ 이미 설치됨`을 표시하며 건너뜁니다. 그래서 몇 번을 다시 실행해도 안전합니다.
 
-예외는 **Flutter**와 **Dart 글로벌 패키지**입니다. Flutter는 새 안정판이 나왔으면 그 버전을 설치해 기본 버전으로 바꾸고, Dart 글로벌 패키지는 일부러 매번 최신으로 다시 활성화합니다. 팀 패키지를 최신으로 올리고 싶을 때 `./mac-setup.sh --dart-only`만 돌리면 되는 이유입니다.
+예외는 **Flutter**·**terraform**·**Dart 글로벌 패키지**입니다. Flutter는 새 안정판이 나왔으면 그 버전을 설치해 기본 버전으로 바꾸고, terraform은 최신 버전으로 업데이트하고, Dart 글로벌 패키지는 일부러 매번 최신으로 다시 활성화합니다. 팀 패키지를 최신으로 올리고 싶을 때 `./mac-setup.sh --dart-only`만 돌리면 되는 이유입니다.
 
 </details>
 
