@@ -211,26 +211,34 @@ chmod +x linux-setup.sh
 <td align="center" width="100"><img src="assets/icons/1password.svg" width="36" height="36" alt="1Password CLI"><br><sub><b>op</b><br>(1Password CLI)</sub></td>
 <td align="center" width="100"><img src="assets/icons/claude.svg" width="36" height="36" alt="ccstatusline"><br><sub><b>ccstatusline</b><br>(상태줄)</sub></td>
 </tr>
+<tr>
+<td align="center" width="100"><img src="assets/icons/trail.png" width="36" height="36" alt="Trail-code"><br><sub><b>trail</b><br>(코드 지도)</sub></td>
+<td align="center" width="100"></td>
+<td align="center" width="100"></td>
+<td align="center" width="100"></td>
+<td align="center" width="100"></td>
+<td align="center" width="100"></td>
+</tr>
 </table>
 
 **🔌 AI 도구 · 기본 MCP 추가 항목**
 
 <table><tr>
-<td align="center" width="100"><img src="assets/icons/opencode.svg" width="36" height="36" alt="OpenCode"><br><sub><b>OpenCode</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/mobbin.png" width="36" height="36" alt="Mobbin MCP"><br><sub><b>Mobbin MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/atlassian.svg" width="36" height="36" alt="Atlassian MCP"><br><sub><b>Atlassian MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/zenhub.png" width="36" height="36" alt="ZenHub MCP"><br><sub><b>ZenHub MCP</b></sub></td>
+<td align="center" width="100"><sub><b>Law MCP</b><br>(법제처)</sub></td>
 <td align="center" width="100"><img src="assets/icons/chrome.svg" width="36" height="36" alt="Chrome DevTools MCP"><br><sub><b>Chrome DevTools</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/playwright.png" width="36" height="36" alt="Playwright MCP"><br><sub><b>Playwright MCP</b></sub></td>
 </tr></table>
 
-<sub>※ OpenCode·Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다.</sub>
+<sub>※ Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다.</sub>
 
 **💙 Flutter · Dart 패키지**
 
 <table>
 <tr>
-<td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="Flutter"><br><sub><b>Flutter</b><br>(3.47.6)</sub></td>
+<td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="Flutter"><br><sub><b>Flutter</b><br>(최신 안정판)</sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="Dart"><br><sub><b>Dart</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="fvm"><br><sub><b>fvm</b><br>(버전 관리)</sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="melos"><br><sub><b>melos</b><br>(모노레포)</sub></td>
@@ -249,7 +257,7 @@ chmod +x linux-setup.sh
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="marionette_mcp"><br><sub><b>marionette_mcp</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="mcp_server_dart"><br><sub><b>mcp_server_dart</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/androidstudio.svg" width="36" height="36" alt="Android SDK"><br><sub><b>Android SDK</b><br>+ NDK · AVD</sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="coarc"><br><sub><b>coarc</b><br>(CI 러너 관리)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 </tr>
@@ -279,7 +287,7 @@ chmod +x linux-setup.sh
 </tr>
 </table>
 
-<sub>※ 아이콘 출처 — 대부분 [Simple Icons](https://simpleicons.org). Simple Icons에 없어 실제 브랜드 아이콘을 사용한 것: Orca·Lumide·Slack·codex·Antigravity. 공식 아이콘이 없어 이름만 표기한 것: jq · awscli · direnv · btop · KVM · Pretendard · DCM · powerlevel10k · MesloLGS NF. Dart 생태계 CLI(fvm·melos·mason_cli·jaspr_cli·serverpod_cli·flutter_gen·coverage·cob·marionette_mcp·mcp_server_dart)는 Dart 아이콘을 공용으로 사용합니다.</sub>
+<sub>※ 아이콘 출처 — 대부분 [Simple Icons](https://simpleicons.org). Simple Icons에 없어 실제 브랜드 아이콘을 사용한 것: Orca·Lumide·Slack·codex·Antigravity·trail(Trail-code, 제작사 Trail의 로고). 공식 아이콘이 없어 이름만 표기한 것: jq · awscli · direnv · btop · KVM · Pretendard · DCM · powerlevel10k · MesloLGS NF. Dart 생태계 CLI(fvm·melos·mason_cli·jaspr_cli·serverpod_cli·flutter_gen·coverage·coarc·cob·marionette_mcp·mcp_server_dart)는 Dart 아이콘을 공용으로 사용합니다.</sub>
 
 <br>
 <a id="whats-installed"></a>
@@ -293,7 +301,7 @@ chmod +x linux-setup.sh
 | **0** | apt 기반 구성 — 빌드 필수 패키지, Flutter 리눅스 데스크톱 빌드 의존성, 에뮬레이터 라이브러리 |
 | **0.5** | 팀 셸 설정(`.zshrc`·`.p10k.zsh`) 확보 |
 | **1** | GUI 앱 — Android Studio · Slack · Chrome · 1Password · Tailscale · Orca · Lumide · Zed · Claude Desktop · btop |
-| **1.6** | Chrome 확장 자동 등록 (ZenHub for GitHub) |
+| **1.6** | Chrome 확장 자동 등록 ([1Password Nightly](https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf)) · 예전에 등록한 ZenHub 확장은 등록 해제 |
 | **1.7** | Pretendard 폰트 9개 스타일 |
 | **1.8** | 1Password CLI(`op`) — 화면 없는 환경에서 1단계를 건너뛴 경우에만 동작 |
 | **2** | Claude Code CLI |
@@ -303,14 +311,16 @@ chmod +x linux-setup.sh
 | **3** | CLI 도구 — go · git · gh · jq · docker · direnv · JDK 17 · awscli · lefthook |
 | **3.2** | Git 사용자 이메일 설정 |
 | **3.3** | Chrome 번역 언어 자동 설정 (한국어) |
-| **3.4** | GitHub 인증 자동화 (1Password 팀 토큰 → `gh auth login`) |
+| **3.4** | 1Password CLI 연결 확인(안 돼 있으면 안내 후 대기) → GitHub 인증 자동화 (1Password 팀 토큰 → `gh auth login`, 안 되면 브라우저 로그인) |
 | **3.5** | cocode-skills 팀 플러그인 |
+| **3.6** | AWS CLI 로그인 (`aws login` 브라우저 로그인 · AWS를 안 쓰면 `s`로 건너뜀) |
 | **4** | Flutter/Dart(fvm) · Dart 글로벌 패키지 · gcloud · DCM · Android SDK/AVD |
 | **5** | Python (pyenv로 최신 3.x) |
 | **6** | Node.js (nvm으로 LTS) |
 | **6.1** | codex 재설치 시도 — 2.6단계는 Node.js보다 앞이라 그때 건너뛰었기 때문 |
 | **6.5** | Claude Code 상태줄 (ccstatusline) |
-| **6.6** | OpenCode CLI(`npm install -g opencode-ai`) + 두 도구에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `chrome-devtools` · `playwright` 직접 등록 ([인증·실행 조건](#default-mcp)) |
+| **6.6** | Claude Code에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록 ([인증·실행 조건](#default-mcp)) |
+| **6.7** | Trail-code(`trail`, AI 에이전트용 코드베이스 지도 CLI) — `DO_NOT_TRACK=1 npm install -g @trailhq/trail-code` 후 `trail telemetry disable`로 사용 통계 끄기 |
 | **7** | oh-my-zsh + powerlevel10k |
 | **7.5** | 터미널 폰트 자동 적용 (MesloLGS NF) |
 | **8** | `~/.zshrc`·`~/.p10k.zsh` 반영 + 기본 셸을 zsh로 변경 |
@@ -350,14 +360,14 @@ chmod +x linux-setup.sh
 | <img src="assets/icons/nvm.svg" width="20"> | **nvm** | Node.js 버전 관리 (공식 설치 스크립트) |
 | <img src="assets/icons/github.svg" width="20"> | **gh** | GitHub CLI — PR·이슈 조작, 3.4단계 자동 로그인 (공식 apt 저장소) |
 | | **jq** | JSON 처리 — 3.3단계 브라우저 설정 편집에도 씁니다 (`apt install jq`) |
-| | **awscli** | AWS 명령줄 도구 (공식 zip 설치본 v2) |
+| | **awscli** | AWS 명령줄 도구 (공식 zip 설치본 v2). 3.6단계에서 `aws login`으로 로그인합니다 — 2.32.0 이상 필요, IAM 사용자는 `SignInLocalDevelopmentAccess` 권한 필요, 화면 없는 서버는 `aws login --remote` |
 | <img src="assets/icons/docker.svg" width="20"> | **Docker Engine** | 컨테이너 실행 — Jira MCP가 이걸로 뜹니다 (공식 apt 저장소 · **리눅스는 네이티브라 colima가 필요 없습니다**) |
 | | **direnv** | 폴더별 환경변수 자동 적용 (`apt install direnv`) |
 | <img src="assets/icons/lefthook.svg" width="20"> | **lefthook** | 커밋·푸시 직전 포맷/린트/테스트 자동 실행 (레포마다 최초 1회 `lefthook install` 필요) |
 | <img src="assets/icons/openjdk.svg" width="20"> | **JDK 17** | 안드로이드 빌드·`sdkmanager` 구동 (`apt install openjdk-17-jdk`) |
 | | **KVM** | 안드로이드 에뮬레이터 하드웨어 가속 (맥의 HVF, 윈도우의 WHPX에 해당) |
 | <img src="assets/icons/claude.svg" width="20"> | **Claude Code** | AI 코딩 CLI (공식 설치 스크립트) |
-| <img src="assets/icons/opencode.svg" width="20"> | **OpenCode** | 여러 AI 모델을 연결해 쓰는 코딩 CLI (`npm install -g opencode-ai`, 6.6단계) · 최초 실행 후 `/connect`로 모델 계정을 연결합니다 |
+| <img src="assets/icons/trail.png" width="20"> | **trail** (Trail-code) | 코드베이스 '지도'를 만들어 AI 에이전트가 파일을 덜 뒤지고 바로 찾게 해 주는 CLI (옛 이름 graft · [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code) · `DO_NOT_TRACK=1 npm install -g @trailhq/trail-code`, 6.7단계 · ⚠ Node 설치 후에 깔립니다). **사용 통계는 꺼 둔 상태**로 설치하며(하루 한 번 새 버전을 npm에 묻는 확인은 남습니다), 명령은 `trail`입니다 — 옛 `graft` 명령은 없습니다. 레포에 연결하는 `trail init`은 **선택 사항**입니다 ([후속 작업 7번](#after-install)) |
 | <img src="assets/icons/codex.png" width="20"> | **codex** | OpenAI 코딩 CLI (`npm install -g @openai/codex` · ⚠ Node 설치 후에 깔립니다) |
 | <img src="assets/icons/antigravity.png" width="20"> | **agy** | Google Antigravity CLI |
 | <img src="assets/icons/slack.png" width="20"> | **slack** | Slack 앱·워크플로 개발 CLI |
@@ -367,11 +377,13 @@ chmod +x linux-setup.sh
 
 | | 도구 | 용도 |
 |---|---|---|
-| <img src="assets/icons/flutter.svg" width="20"> | **Flutter (3.47.6)** | 팀 표준 버전. fvm으로 설치해 기본 버전으로 고정 (`fvm global 3.47.6` — 예전에 stable로 세팅한 PC도 다시 실행하면 3.47.6으로 바뀝니다) |
+| <img src="assets/icons/flutter.svg" width="20"> | **Flutter (최신 안정판)** | 스크립트를 실행하는 시점의 최신 안정판 번호를 조회해 fvm으로 설치하고 기본 버전으로 지정합니다. 다시 실행하면 그때의 최신 안정판으로 바뀝니다. 프로젝트별 버전은 레포의 `.fvmrc`를 따릅니다 |
+| <img src="assets/icons/dart.svg" width="20"> | **Dart** | Flutter 앱과 서버를 작성하는 프로그래밍 언어. Flutter에 함께 들어 있어 따로 설치하지 않습니다 |
 | <img src="assets/icons/dart.svg" width="20"> | **fvm** | Flutter 버전 관리 (공식 설치 스크립트) |
 | <img src="assets/icons/dart.svg" width="20"> | **melos** | 모노레포 패키지 관리 |
 | <img src="assets/icons/dart.svg" width="20"> | **mason_cli** | 코드 템플릿(brick) 생성 |
 | <img src="assets/icons/dart.svg" width="20"> | **cob** | co:code 전용 brick 도구 (`coco-de/co-bricks` — **비공개 레포라 GitHub 인증 필요**) |
+| <img src="assets/icons/dart.svg" width="20"> | **coarc** (co_arc) | GitHub Actions 실행기(셀프 호스티드 러너)를 관리하는 터미널 도구. 러너 등록·서비스 제어는 맥 기준이라, 리눅스에서는 주로 목록 조회(`coarc list`)에 씁니다. 공개 레포 [`coco-de/co-package`](https://github.com/coco-de/co-package/tree/main/packages/co_arc)에서 설치하며, 쓸 때는 `gh auth login`이 필요합니다 |
 | <img src="assets/icons/dart.svg" width="20"> | **serverpod_cli** | Serverpod 백엔드 (`^4.0.0-beta.4`) |
 | <img src="assets/icons/dart.svg" width="20"> | **jaspr_cli** | Dart 웹 프레임워크 |
 | <img src="assets/icons/dart.svg" width="20"> | **flutter_gen** | 에셋·폰트 코드 생성 |
@@ -423,6 +435,7 @@ chmod +x linux-setup.sh
 | `openjdk@17` (brew 고정 경로) | **`/usr/lib/jvm/java-17-openjdk-<arch>`** | 아키텍처(amd64·arm64)마다 경로가 달라 `.zshrc`가 실제 있는 것을 찾아 씁니다 |
 | Orca (brew cask) | **AppImage** | 리눅스판은 AppImage로 배포됩니다. `.desktop` 항목도 함께 만들어 앱 목록에 나옵니다 |
 | Full Disk Access 권한 (9단계) | **docker·kvm 그룹 가입 + udev 규칙** | macOS 권한 모델이 리눅스에 없습니다. 대신 리눅스에서 실제로 필요한 권한을 잡습니다 |
+| `trail`(Trail-code) 설치·동작 확인 완료 (6.7단계) | 같은 npm 패키지를 같은 방식으로 설치하지만 **리눅스 PC에서의 동작은 아직 직접 확인되지 않았습니다** | 패키지에 OS 제한이 없고 네이티브 컴포넌트도 없는 것으로 보이지만, 시험은 맥에서만 했습니다. 설치가 안 돼도 경고만 남기고 건너뛰니, 문제가 있으면 알려 주세요 |
 
 ### ❌ 빠진 것 (리눅스에서 불가능)
 
@@ -434,8 +447,8 @@ chmod +x linux-setup.sh
 | **fastlane** | 팀에서는 주로 iOS 배포에 씁니다 | 안드로이드 배포만 필요하면 `gem install fastlane`으로 직접 설치할 수 있습니다 |
 | **Figma 데스크톱 앱** | 리눅스 빌드가 없습니다 | [figma.com](https://figma.com) 웹 사용. 원격 `figma` MCP는 리눅스에서도 두 AI 도구에 동일하게 등록됩니다 |
 | **Rive 데스크톱 앱** | 리눅스 빌드가 없습니다 | [editor.rive.app](https://editor.rive.app) 웹 에디터 — 공식 문서상 데스크톱과 기능이 같습니다 |
-| **Dia 브라우저·리모트 디버깅 연결** | 리눅스 빌드가 없습니다 | `chrome-devtools` MCP가 별도 Chrome을 실행합니다. 맥 전용 `--autoConnect`·Dia 프로필 경로는 지정하지 않습니다 |
 | **ego lite (에이전트용 브라우저)** | 맥 전용 앱입니다. 리눅스는 공식 로드맵 단계라 빌드가 없습니다(윈도우도 클로즈드 베타 준비 중) | 에이전트의 브라우저 작업은 기본 MCP(`chrome-devtools`·`playwright`)가 Chrome으로 처리합니다. 정식 출시되면 설치 방식을 확인해 `linux-setup.sh`에 추가합니다 → [맥의 ego lite 설명](../macos/README.md#ego-lite) |
+| **Caffeine (잠자기 방지)** | 맥 전용 메뉴막대 앱입니다 | 설정 > 전원에서 화면·절전 시간을 늘리거나, 명령 하나가 끝날 때까지만 막으려면 `systemd-inhibit <명령>`을 씁니다 |
 | **mas (App Store CLI)** | App Store가 없습니다 | apt·snap이 그 역할을 합니다 |
 
 > ⚠️ **iOS 개발이 업무에 포함된다면 리눅스 PC만으로는 부족합니다.** Flutter 앱의 iOS 빌드·시뮬레이터·App Store 배포는 macOS에서만 가능하므로, 맥이 별도로 필요합니다.
@@ -449,6 +462,7 @@ chmod +x linux-setup.sh
 | **Homebrew on Linux** | 맥 포뮬러를 1:1로 재사용할 수 있지만, 500MB 추가 레이어와 잦은 소스 빌드로 설치가 크게 느려집니다 |
 | **flatpak** | 우분투 기본은 snap입니다. 둘을 함께 쓰면 설정이 한 겹 늘고 Android Studio 연동이 까다로워집니다 |
 | **스크립트 전체를 sudo로 실행** | fvm·pub·nvm·pyenv 설치물이 `/root`에 깔려 평소 터미널에서 안 보이게 됩니다. 필요할 때만 암호를 물어봅니다 |
+| **`coarc`로 러너 등록·서비스 제어** | `coarc` 설치는 세 OS가 같지만, 등록·상시 실행은 맥의 예약 실행(launchd) 기준으로 만들어져 리눅스에서는 확인되지 않았습니다. 목록 조회(`coarc list`)만 쓰고, 러너 등록은 맥에서 하세요 |
 | **디스크 자동 정리** (맥의 `--cleanup-only`) | 맥에서는 Flutter 테스트 임시 폴더·self-hosted 러너 캐시·Colima VM 디스크를 [예약 작업](../macos/disk-cleanup/)이 정리합니다. 리눅스는 `/tmp`가 재부팅 때 비워지고(systemd-tmpfiles), Docker가 VM 없이 돌아 지운 공간이 바로 돌아오며, 러너 호스트·Xcode는 맥에만 있어 같은 작업을 두지 않았습니다. 러너가 따로 받은 같은 SDK·패키지 캐시를 복제로 한 벌 크기로 합치는 작업도 맥(APFS)의 복제 기능(clonefile)에 기대는 것이라 두지 않았습니다. 재부팅 없이 오래 쓰다 디스크가 부족하면 `du -sh /tmp/dart_test.kernel.* /tmp/flutter_tools.*`로 확인하고, 테스트를 모두 끝낸 뒤 지우세요. Docker 빌드 캐시는 `docker builder prune`으로 비웁니다 |
 
 <br>
@@ -458,7 +472,7 @@ chmod +x linux-setup.sh
 
 <a id="default-mcp"></a>
 
-### 🔌 OpenCode·Claude Code 기본 MCP 10개
+### 🔌 Claude Code 기본 MCP 11개
 
 | | 등록 이름 | 하는 일 · 실행 방법 | 인증·준비 |
 |---|---|---|---|
@@ -470,23 +484,23 @@ chmod +x linux-setup.sh
 | <img src="assets/icons/mobbin.png" width="20"> | `mobbin` | 실제 제품의 디자인 사례 검색 · `https://api.mobbin.com/mcp` | 최초 OAuth 로그인 + Mobbin Pro·Team·Enterprise 플랜 |
 | <img src="assets/icons/slack.png" width="20"> | `slack` | 팀 메시지 읽기·쓰기 · `npx -y @modelcontextprotocol/server-slack` | `SLACK_TEAM_ID` + `SLACK_BOT_TOKEN` |
 | <img src="assets/icons/zenhub.png" width="20"> | `zenhub` | 이슈 보드 관리 · `https://api.zenhub.com/mcp` | `ZENHUB_API_TOKEN`, 팀 워크스페이스 자동 지정 |
+| <img src="assets/icons/law.png" width="20"> | `law-mcp` | 한국 법령 조문·시행일·벌칙 조회(법제처 공식·읽기 전용) · `https://www.law.go.kr/lawmcp` | 인증 없음. 조회 질문이 법제처 서버로 전송되므로 제품명·회사명·미공개 기획은 적지 않습니다 |
 | <img src="assets/icons/chrome.svg" width="20"> | `chrome-devtools` | 브라우저·네트워크·성능 분석 · `npx -y chrome-devtools-mcp@latest` | Node.js LTS + Chrome |
 | <img src="assets/icons/playwright.png" width="20"> | `playwright` | 웹 화면 자동 조작·검증 · `npx -y @playwright/mcp@latest --browser chrome` | Node.js LTS + Chrome |
 
-등록 위치는 Claude Code의 `~/.claude.json`(`mcpServers`, 사용자 범위)과 OpenCode의 `~/.config/opencode/opencode.json`(`mcp`)입니다. `XDG_CONFIG_HOME`을 지정했다면 OpenCode는 그 아래에 저장합니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 10개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 기존 `opencode.jsonc`에 같은 이름의 MCP가 있으면 그 설정이 우선합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
+등록 위치는 Claude Code의 `~/.claude.json`(`mcpServers`, 사용자 범위)입니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 11개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
 
-실제 토큰 대신 Claude Code에는 `${VAR}`, OpenCode에는 `{env:VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 `~/.zshrc`에 주입됩니다. **새 터미널에서 두 도구를 완전히 종료했다 다시 실행**하고 아래를 확인하세요. OpenCode 모델 계정은 `/connect`로 연결합니다.
+실제 토큰 대신 Claude Code에는 `${VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 `~/.zshrc`에 주입됩니다. **새 터미널에서 Claude Code를 완전히 종료했다 다시 실행**하고 아래를 확인하세요.
+
+> 예전 스크립트가 설치한 OpenCode와 그 설정은 이 스크립트가 지우지 않습니다. 필요 없으면 `npm uninstall -g opencode-ai` 로 직접 지우세요.
 
 ```bash
 claude mcp list               # 실제 연결 상태 확인 · Claude Code 안에서는 /mcp
-opencode mcp auth figma       # 최초 Figma 로그인
-opencode mcp auth mobbin      # 최초 Mobbin 로그인
-opencode mcp list             # 실제 연결 상태 확인
 ```
 
 Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. 스크립트의 `✓ 등록됨`은 설정 저장 확인이며 로그인·서버 연결 성공과는 다릅니다. 브라우저 MCP 패키지는 최초 연결 때 `npx`가 내려받습니다. 전체 스크립트를 재실행하면 이 등록도 갱신됩니다(`--dart-only`·`--env-only`는 각자의 단계만 실행합니다).
 
-브라우저 디버깅은 **`chrome-devtools` MCP가 별도 Chrome을 실행**하는 방식입니다. [macOS의 Dia 연결](../macos/README.md#dia-remote-debugging)은 Dia 실행·리모트 디버깅 허용이 필요하지만, 리눅스에는 Dia 빌드가 없어 해당 설정을 넣지 않습니다. `playwright`도 Chrome을 사용합니다.
+브라우저 디버깅은 **`chrome-devtools` MCP가 별도 Chrome을 실행**하는 방식입니다. `playwright`도 Chrome을 사용합니다.
 
 스크립트가 끝나면 마지막에 설치 검증 결과를 보여줍니다. 이런 모양입니다.
 
@@ -499,14 +513,14 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
   ✓ docker       27.3.1  ⚠ 그룹 반영을 위해 재로그인 필요
   ✓ go           1.22.2
   ✓ java         17.0.13
-  ✓ fvm/flutter  3.47.6
-  ✓ dart         3.13.5 (글로벌 패키지 10/10)
+  ✓ fvm/flutter  3.50.4
+  ✓ dart         3.14.4 (글로벌 패키지 11/11)
   ✓ gcloud       503.0.0
   ✓ node         v22.11.0 / npm 10.9.0
   ✓ python       3.13.1 (pyenv)
-  opencode: ...
+  trail   : ...
+  trail 통계: ...
   mcp:claude:figma: ✓ 등록됨 (연결·인증은 새 세션에서 확인)
-  mcp:opencode:figma: ✓ 등록됨 (연결·인증은 새 세션에서 확인)
   ✓ adb          35.0.2
   ✓ AVD          Pixel_7_API_35
   ❌ dcm         → 수동 설치: https://dcm.dev/docs/getting-started/
@@ -523,7 +537,17 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
 | **3** | `p10k configure` | 프롬프트 모양을 취향대로 (선택) |
 | **4** | 레포마다 최초 1회 `lefthook install` | 커밋 훅은 레포별로 등록해야 동작합니다 |
 | **5** | 1Password 연동이 안 됐다면 → 켠 뒤 `./linux-setup.sh --env-only` | 팀 공용 토큰(ZenHub·Jira 등) 주입이 건너뛰어졌을 수 있습니다 |
-| **6** | 두 도구 재시작 + Figma·Mobbin OAuth 로그인 ([기본 MCP 표](#default-mcp)) | 원격 MCP는 최초 인증이 필요합니다. OpenCode 모델 계정도 `/connect`로 연결합니다 |
+| **6** | Claude Code 재시작 + Figma·Mobbin OAuth 로그인 ([기본 MCP 표](#default-mcp)) | 원격 MCP는 최초 인증이 필요합니다. |
+| **7** | (AWS를 쓴다면) `aws login` | 설치 중 건너뛰었거나 로그인이 만료됐을 때 실행합니다 |
+| **8** | (선택) 레포에서 `trail` 쓰기 — 프로젝트 폴더에서 먼저 `trail init --dry-run` | AGENTS.md가 trail 안내를 담은 레포에서만 쓰며 **필수가 아닙니다.** 설치만으로는 어떤 레포도 바뀌지 않습니다 |
+
+> **Trail-code(`trail`) 사용 메모** — 먼저 `trail init --dry-run`으로 어떤 파일이 생기고 바뀌는지 확인한 뒤, 괜찮을 때만 `trail init`을 실행하세요.
+>
+> - 내 PC 전체 설정(`~/.claude` 등)을 건드리고 싶지 않다면 `trail init --no-global`을 쓰세요. 그래도 그 레포 안의 `.claude/settings.local.json`에는 훅이 들어갑니다.
+> - `trail init`이 만드는 `.claude/settings.json`·`.trail/`을 커밋할지는 레포 성격에 따라 팀이 정합니다. 이 문서는 어느 쪽도 권하지 않습니다.
+> - `trail init`은 내 Claude 메모·과거 대화를 읽어 `.trail/learnings/`에 저장할 수 있습니다. **커밋하기 전에 그 폴더의 내용을 꼭 확인하세요.**
+> - 새로 만든 작업 폴더(git worktree)에는 지도가 자동으로 생기지 않으니 `trail build`를 한 번 실행하세요. 이후에는 질의할 때 바뀐 부분만 자동으로 갱신됩니다.
+> - 사용 통계는 꺼 둔 상태입니다(`trail telemetry status`로 확인). 리눅스에서의 동작은 아직 직접 확인되지 않았습니다.
 
 <details>
 <summary>1Password CLI(op) 연동하는 법</summary>

@@ -37,7 +37,7 @@
 #   0.   apt 기본 구성 + 빌드 필수 패키지 (build-essential, curl, git, unzip 등)
 #   0.5. 팀 셸 설정(.zshrc·.p10k.zsh) 확보 — 스크립트 옆에 둘 다 없으면 레포에서 내려받기
 #   1.   GUI 앱 (Android Studio·Slack·Chrome·1Password·Tailscale·Orca·Lumide·Zed·Claude Desktop)
-#   1.6. Chrome 확장 프로그램 자동 추가 (ZenHub for GitHub)
+#   1.6. Chrome 확장 프로그램 자동 추가 (1Password Nightly · 예전에 등록한 ZenHub 확장은 등록 해제)
 #   1.7. Pretendard 폰트 설치 (9개 스타일)
 #   1.8. 1Password CLI(op) — 화면 없는 환경 보완 (1단계를 건너뛴 경우에만 동작)
 #   2.   Claude Code CLI
@@ -48,13 +48,17 @@
 #   3.2. Git 사용자 이메일 (git config --global user.email, TTY면 입력·s로 건너뜀)
 #   3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어로 자동 번역)
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login + gh auth setup-git)
+#        안 되면 TTY에서 브라우저 로그인
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh, gh 인증 필요)
+#   3.6. AWS CLI 로그인 (aws login 브라우저 로그인 · TTY면 Enter, s로 건너뜀)
 #   4.   Flutter/Dart(FVM) · Dart 글로벌 · gcloud · DCM · Android SDK/AVD
 #   5.   Python (pyenv)
 #   6.   Node.js (nvm)
 #   6.1. codex 재시도 (2.6단계는 Node.js 이전이라 그때 건너뛴 경우)
 #   6.5. Claude Code 상태줄 (ccstatusline)
-#   6.6. OpenCode CLI + 두 도구의 기본 MCP 10개 직접 등록 (기존 설정 병합)
+#   6.6. Claude Code 기본 MCP 11개 직접 등록 (기존 설정 병합)
+#   6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI 설치 + 사용 통계 끄기
+#        (npm, 6단계 Node 이후 · 레포 연결 `trail init` 은 사람이 레포별로 선택해 실행)
 #   7.   oh-my-zsh + powerlevel10k
 #   7.5. 터미널 폰트 자동 적용 (MesloLGS NF — GNOME Terminal·Konsole)
 #   8.   ~/.zshrc / ~/.p10k.zsh 반영 + 기본 셸을 zsh로 변경
@@ -125,7 +129,7 @@ usage() {
 
   (옵션 없음)    co:code 팀 표준 개발환경 전체 설치 (0~10단계)
                  필요한 저장소·도구는 스크립트가 알아서 등록·설치합니다.
-                 OpenCode·Claude Code에 기본 MCP 10개를 함께 등록합니다(6.6단계).
+                 Claude Code에 기본 MCP 11개를 등록합니다(6.6단계).
   --env-only     1Password(op)에서 팀 공용 토큰(ZENHUB_API_TOKEN·JIRA_API_TOKEN·
                  SLANG_GPT_API_KEY·DCM_EMAIL·DCM_CI_KEY·SLACK_TEAM_ID·
                  SLACK_BOT_TOKEN·TYPESAFE_API_KEY·OPENAI_API_KEY·COCODE_ASC_*·
@@ -134,7 +138,7 @@ usage() {
                  (토큰이 바뀌었거나, 설치 때 토큰 주입을 건너뛴 경우에 사용)
   --dart-only    Dart 글로벌 패키지(coverage·melos·mason_cli·flutter_gen·
                  jaspr_cli·serverpod_cli·flutterfire_cli·marionette_mcp·
-                 mcp_server_dart·cob)만 다시 설치/업데이트합니다.
+                 mcp_server_dart·coarc·cob)만 다시 설치/업데이트합니다.
                  (팀 패키지 목록이 바뀌었거나, 패키지만 최신으로 올리고 싶을 때 사용
                   — Flutter/Dart(fvm)는 이미 설치돼 있어야 합니다)
   --system-only  관리자 권한이 필요한 설정만 다시 적용합니다 — docker·kvm 그룹 가입,
@@ -484,12 +488,13 @@ op_read() {
 }
 
 # ------------------------------------------------------------
-# 팀 표준 Flutter 버전 — 4-a단계가 fvm으로 이 버전을 설치하고 기본(global) 버전으로 고정한다.
-#   'stable' 채널을 따라가면 PC마다 설치한 날의 최신판이 깔려 팀원끼리 버전이 어긋나므로 숫자로 못 박는다.
-#   4-a보다 먼저 실행되는 --dart-only 안내와 10단계 설치 검증도 이 값을 쓰므로 여기 둔다.
-#   버전을 올릴 때는 맥·윈도우 스크립트의 같은 값과 세 README의 Flutter 버전 표기를 함께 바꾼다.
+# 설치할 Flutter 버전 — 4-a단계가 '실행하는 시점의 최신 안정판' 번호(예: 3.50.4)를 조회해 이 값을 바꾼다.
+#   여기 적힌 stable(안정판 채널)은 조회에 실패했을 때와, 4-a보다 먼저 실행되는 --dart-only 안내에서 쓰는 기본값이다.
+#   설치한 날에 따라 팀원끼리 버전이 다를 수 있다 — 프로젝트별 버전은 각 레포의 .fvmrc 로 맞춘다.
+#   맥·윈도우 스크립트도 같은 방식이므로 바꿀 때는 셋을 함께 바꾼다.
 # ------------------------------------------------------------
-TEAM_FLUTTER_VERSION="3.47.6"
+TEAM_FLUTTER_VERSION="stable"
+FLUTTER_RELEASES_URL="https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json"
 
 # ============================================================
 # 0. apt 기반 구성 + 빌드 필수 패키지  /  0.5. 팀 셸 설정 확보
@@ -666,8 +671,8 @@ fi
 #   기본 패키지 — 팀 Makefile의 `make pub_global`과 같은 목록이라, 프로젝트를 받자마자
 #     바로 빌드·코드생성·테스트를 돌릴 수 있다:
 #     coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · flutterfire_cli
-#   co:code 추가분 — OpenCode·Claude Code가 쓰는 MCP 서버와 사내 스캐폴딩 CLI:
-#     marionette_mcp · mcp_server_dart · cob(co-bricks)
+#   co:code 추가분 — Claude Code가 쓰는 MCP 서버와 사내 CLI(CI 러너 관리·스캐폴딩):
+#     marionette_mcp · mcp_server_dart · coarc(co_arc) · cob(co-bricks)
 #
 #   [정의를 여기 둔 이유]
 #   --dart-only 는 설치 단계를 전부 건너뛰고 이 단계만 실행하고, 10단계 검증도 아래
@@ -698,7 +703,7 @@ dart_prepare_path() {
 
 run_dart_packages_step() {
   dart_prepare_path
-  log "4-b. Dart 글로벌 패키지 설치 (coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli + marionette_mcp, mcp_server_dart, cob)"
+  log "4-b. Dart 글로벌 패키지 설치 (coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli + marionette_mcp, mcp_server_dart, coarc, cob)"
   # 버전을 고정하지 않는 기본 패키지들은 한 번에 돌린다.
   #   dart pub global activate는 이미 설치돼 있어도 최신으로 다시 활성화만 하므로 여러 번 실행해도 안전하다.
   for pkg in coverage melos mason_cli flutter_gen jaspr_cli; do
@@ -712,6 +717,11 @@ run_dart_packages_step() {
   # 여기부터는 co:code 추가분 (위 기본 목록에는 없다)
   dart pub global activate marionette_mcp || warn "marionette_mcp 설치 실패 → 건너뜀"
   dart pub global activate mcp_server_dart || warn "mcp_server_dart 설치 실패 → 건너뜀"
+  # coarc(co_arc): GitHub Actions 셀프 호스티드 러너 관리 도구. pub.dev 판은 레포보다 늦게 올라와
+  #   공개 레포(coco-de/co-package)에서 바로 설치한다 — 공개라 GitHub 로그인 없이도 설치된다.
+  #   (러너 등록·서비스 제어는 맥 기준이라, 리눅스에서는 주로 러너 목록 조회에 쓴다)
+  GIT_TERMINAL_PROMPT=0 dart pub global activate --source git https://github.com/coco-de/co-package.git --git-path packages/co_arc \
+    || warn "coarc(co_arc) 설치 실패 → 건너뜀"
   # cob(co-bricks)는 비공개 레포라 순수 git 인증이 필요하다 — gh 인증(전체 실행이면 3.4단계에서
   # 1Password로 자동 로그인 시도) 상태를 먼저 확인해, 안 돼 있으면 원인을 알 수 있는 안내로 대신한다.
   # (인증 없이 그대로 시도하면 git이 사용자 이름/암호를 물어보다 알아보기 어려운 원문 에러로 실패한다.)
@@ -767,6 +777,12 @@ print_dart_packages_verification() {
   else
     echo "  flutterfire_cli: ❌"
     DART_PACKAGES_MISSING="$DART_PACKAGES_MISSING flutterfire_cli"
+  fi
+  if echo "$dart_list" | grep -q '^co_arc '; then
+    echo "  coarc(co_arc): ✓"
+  else
+    echo "  coarc(co_arc): ❌ ('./linux-setup.sh --dart-only' 로 다시 설치)"
+    DART_PACKAGES_MISSING="$DART_PACKAGES_MISSING coarc"
   fi
   if echo "$dart_list" | grep -q '^cob '; then
     echo "  cob(co-bricks): ✓"
@@ -1047,7 +1063,7 @@ else
   # --- Slack (팀 메신저) ---
   snap_install slack || true
 
-  # --- Google Chrome (기본 브라우저 · 1.6단계의 ZenHub 확장도 여기에 붙는다) ---
+  # --- Google Chrome (기본 브라우저 · 1.6단계의 1Password Nightly 확장도 여기에 붙는다) ---
   #   ⚠ 구글이 제공하는 리눅스 Chrome은 amd64(x86_64)뿐이다. ARM64 PC에서는 설치가
   #     실패하는데, 그 경우 우분투 기본 저장소의 chromium을 쓰면 확장·로그인 모두 동일하게 동작한다.
   if is_installed google-chrome-stable; then
@@ -1229,7 +1245,6 @@ EOF
 
   # 리눅스에는 Figma 데스크톱 앱이 없어 생략 — 대체: 웹(figma.com)으로 사용
   # 리눅스에는 Rive 데스크톱 앱이 없어 생략 — 대체: 웹(editor.rive.app)으로 사용
-  # 리눅스에는 Dia 브라우저가 없어 생략 — 대체: 위에서 설치한 Chrome 사용
 
   # --- Stats 대체: btop (터미널 시스템 모니터) ---
   # 맥의 메뉴막대 모니터 Stats는 macOS 전용이라 생략 — 대체: btop
@@ -1240,36 +1255,45 @@ EOF
   # 같은 이유로 mas(App Store CLI)·CocoaPods도 생략한다 (안드로이드·웹 빌드는 리눅스에서 그대로 된다)
 
   # ------------------------------------------------------------
-  # 1.6. Chrome 확장 프로그램 자동 추가 (ZenHub for GitHub)
+  # 1.6. Chrome 확장 프로그램 자동 추가 (1Password Nightly)
   #   구글이 공식 문서화한 "External Extensions" 드롭인 방식을 쓴다:
   #   리눅스 Chrome은 /opt/google/chrome/extensions/<확장ID>.json 파일을 심어 두면
   #   다음 실행 시 스토어에서 자동으로 받아 설치한다(Preferences 파일을 직접 고치는 방식은
   #   브라우저의 변조 감지로 되돌아가므로 이 공식 경로만 동작한다).
   #   시스템 폴더라 관리자 권한이 필요하고, 권한이 없으면 방법만 안내하고 건너뛴다.
+  #   예전 스크립트가 심어 둔 ZenHub 확장 등록 파일은 지운다 (ZenHub MCP와 토큰은 그대로 쓴다).
   # ------------------------------------------------------------
-  log "1.6. Chrome 확장 프로그램 자동 추가 (ZenHub for GitHub)"
+  log "1.6. Chrome 확장 프로그램 자동 추가 (1Password Nightly)"
 
-  ZENHUB_EXT_ID="ogcgkffhplmphkaahpmffcafajaocjbd"
-  ZENHUB_EXT_DIR="/opt/google/chrome/extensions"
-  ZENHUB_EXT_FILE="$ZENHUB_EXT_DIR/$ZENHUB_EXT_ID.json"
+  OP_EXT_ID="gejiddohjgogedgjnonbofjigllpkmbf"   # 1Password Nightly – Password Manager
+  OP_EXT_DIR="/opt/google/chrome/extensions"
+  OP_EXT_FILE="$OP_EXT_DIR/$OP_EXT_ID.json"
+  OLD_ZENHUB_EXT_FILE="$OP_EXT_DIR/ogcgkffhplmphkaahpmffcafajaocjbd.json"
+  if [[ -f "$OLD_ZENHUB_EXT_FILE" ]]; then
+    if need_sudo && $SUDO rm -f "$OLD_ZENHUB_EXT_FILE"; then
+      ok "예전 ZenHub 확장 등록 해제 (Chrome을 다시 실행하면 확장이 제거됩니다)"
+    else
+      warn "예전 ZenHub 확장 등록을 지우지 못함 → 건너뜀 (수동: sudo rm $OLD_ZENHUB_EXT_FILE)"
+    fi
+  fi
   if [[ ! -d /opt/google/chrome ]]; then
     warn "Chrome 미설치 → 확장 등록 건너뜀"
     info "Chrome을 설치한 뒤 이 스크립트를 다시 실행하면 자동으로 등록됩니다"
-  elif [[ -f "$ZENHUB_EXT_FILE" ]]; then
-    ok "Chrome: ZenHub for GitHub 확장 이미 등록됨"
+  elif [[ -f "$OP_EXT_FILE" ]]; then
+    ok "Chrome: 1Password Nightly 확장 이미 등록됨"
   elif need_sudo; then
-    if $SUDO install -d -m 0755 "$ZENHUB_EXT_DIR" \
-      && echo '{"external_update_url": "https://clients2.google.com/service/update2/crx"}' | $SUDO tee "$ZENHUB_EXT_FILE" >/dev/null; then
-      ok "Chrome: ZenHub for GitHub 확장 등록 완료 (다음 Chrome 실행 시 자동 설치됩니다)"
+    if $SUDO install -d -m 0755 "$OP_EXT_DIR" \
+      && echo '{"external_update_url": "https://clients2.google.com/service/update2/crx"}' | $SUDO tee "$OP_EXT_FILE" >/dev/null; then
+      ok "Chrome: 1Password Nightly 확장 등록 완료 (다음 Chrome 실행 시 자동 설치됩니다)"
     else
       warn "Chrome: 확장 등록 실패 → 건너뜀"
-      info "수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/$ZENHUB_EXT_ID"
+      info "수동 설치: https://chromewebstore.google.com/detail/$OP_EXT_ID"
     fi
   else
     warn "관리자 권한이 없어 확장 등록을 건너뜁니다"
-    info "수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/$ZENHUB_EXT_ID"
+    info "수동 설치: https://chromewebstore.google.com/detail/$OP_EXT_ID"
   fi
-  unset ZENHUB_EXT_ID ZENHUB_EXT_DIR ZENHUB_EXT_FILE
+  unset OP_EXT_ID OP_EXT_DIR OP_EXT_FILE OLD_ZENHUB_EXT_FILE
 
   # ------------------------------------------------------------
   # 1.7. Pretendard 폰트 설치 (9개 스타일)
@@ -1372,8 +1396,8 @@ fi
 
 # ------------------------------------------------------------
 # 2.5. Claude Code Figma 보조 플러그인
-#   디자인 작업용 스킬을 설치한다. 기본 MCP 10개는 런타임 설치가 끝난 6.6단계에서
-#   OpenCode·Claude Code에 직접 등록하므로 사설 플러그인 설치 여부에 의존하지 않는다.
+#   디자인 작업용 스킬을 설치한다. 기본 MCP 11개는 런타임 설치가 끝난 6.6단계에서
+#   Claude Code에 직접 등록하므로 사설 플러그인 설치 여부에 의존하지 않는다.
 # ------------------------------------------------------------
 log "2.5. Claude Code Figma 보조 플러그인 설치 (기본 MCP 등록은 6.6단계)"
 
@@ -1720,8 +1744,6 @@ fi
 #   심어둔 값이 되돌려진다 — 그래서 실행 중이면 건너뛰고 안내만 남긴다.
 #   프로필이 아직 없으면(최초 설치, 한 번도 실행 안 함) Default 프로필 폴더를 새로 만들어
 #   심어둔다 — 최초 실행 때 이 파일을 그대로 읽는다.
-#
-#   ※ 맥의 Dia 브라우저는 리눅스에 없어 생략 — 대체: Chrome 한 곳만 설정한다.
 # ------------------------------------------------------------
 log "3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어로 자동 번역, 영어는 번역 안 함)"
 if (( HAS_GUI != 0 )); then
@@ -1780,6 +1802,19 @@ fi
 #   ⚠ 후 계속 진행한다 — 아래 3.5단계와 4단계 cob 설치가 각자 gh 인증 상태를 다시 확인해
 #   알맞게 건너뛰므로 전체 설치가 멈추지 않는다.
 # ------------------------------------------------------------
+# GitHub(3.4)·AWS(3.6) 로그인은 1Password 를 쓰므로, 1Password CLI 연결을 먼저 마친다.
+#   화면이 없는 환경(HAS_GUI=1)이나 파이프 실행에서는 기다리지 않고 넘어간다.
+if have op && (( HAS_GUI == 0 )) && [[ -t 0 ]]; then
+  while ! op_has_account; do
+    info "1Password 앱에 팀 계정으로 로그인하고, 설정 > 개발자 > '1Password CLI와 통합' 을 켜 주세요"
+    info "Chrome 의 1Password 확장에도 로그인해 두면 브라우저 로그인이 편합니다"
+    printf "  ⏸  설정을 마쳤으면 Enter(재확인) · 나중에 하려면 s 입력 후 Enter: "
+    read -r op_ans || op_ans="s"
+    if [[ "$op_ans" == "s" || "$op_ans" == "S" ]]; then break; fi
+  done
+  unset op_ans
+fi
+
 log "3.4. GitHub 인증 자동화 (1Password → gh auth login)"
 GITHUB_TOKEN_OP_REF="op://API Token/GitHub API Token/credential"  # 팀 공용 항목 경로 (토큰 값은 1Password에만 존재)
 if have gh && gh auth status >/dev/null 2>&1; then
@@ -1799,6 +1834,21 @@ elif have gh && op_has_account; then
 else
   warn "gh 미설치 또는 1Password 계정 미연결 → GitHub 인증 건너뜀 (수동: gh auth login)"
   info "1Password 앱 > 설정 > 개발자 > '1Password CLI와 통합' 을 켠 뒤 다시 실행하면 자동으로 로그인됩니다"
+fi
+
+# 1Password 자동 로그인이 안 됐을 때의 대안 — 사람이 보고 있는 터미널이면 브라우저 로그인을 바로 이어서 한다.
+#   s 를 입력하면 건너뛰고, 파이프 실행(TTY 없음)이면 묻지 않는다. 실패해도 경고 후 계속 진행한다.
+if have gh && [[ -t 0 ]] && ! gh auth status >/dev/null 2>&1; then
+  printf "  ⏸  브라우저로 GitHub에 로그인하려면 Enter · 건너뛰려면 s 입력 후 Enter: "
+  read -r gh_ans || gh_ans="s"
+  if [[ "$gh_ans" == "s" || "$gh_ans" == "S" ]]; then
+    warn "GitHub 로그인 건너뜀 (수동: gh auth login → gh auth setup-git)"
+  elif gh auth login --hostname github.com --git-protocol https --web && gh auth setup-git; then
+    ok "gh 브라우저 로그인 완료 (git도 이 인증을 그대로 사용)"
+  else
+    warn "gh 브라우저 로그인 실패 → 건너뜀 (수동: gh auth login → gh auth setup-git)"
+  fi
+  unset gh_ans
 fi
 
 # ------------------------------------------------------------
@@ -1832,14 +1882,70 @@ else
   info "재실행하면 cocode-skills 팀 플러그인이 설치됩니다"
 fi
 
+# ------------------------------------------------------------
+# 3.6. AWS CLI 로그인 (aws login — 브라우저 로그인)
+#
+#   [이 단계가 하는 일 — 비개발자용 설명]
+#   awscli는 설치만으로는 쓸 수 없고 내 AWS 계정으로 로그인해야 한다. `aws login` 은 브라우저에서
+#   평소 AWS 콘솔에 들어가듯 로그인하면 잠깐만 유효한 임시 자격 증명을 받아 온다.
+#   오래 쓰는 비밀 키(Access Key)를 만들거나 파일에 적어 둘 필요가 없다.
+#   · 사람마다 계정이 달라 GitHub처럼 1Password 공용 토큰으로 대신하지 않는다.
+#   · 기본 리전이 없으면 aws 가 직접 물어본다 (예: 서울은 ap-northeast-2).
+#   · AWS CLI 2.32.0 이상이 필요하고(apt 판 v1에는 없다), IAM 사용자라면 로그인 권한
+#     (SignInLocalDevelopmentAccess)이 있어야 한다.
+#   · 화면 없는 서버에서는 주소를 다른 기기 브라우저에 붙여 넣는 `aws login --remote` 를 쓴다.
+#
+#   [멱등성] 이미 쓸 수 있는 자격 증명(aws login·SSO·키)이 있으면 건너뛴다.
+#   [건너뛰기] s 를 입력하거나 파이프 실행(TTY 없음)이면 건너뛴다. AWS를 안 쓰는 팀원은 s 를 누르면 된다.
+# ------------------------------------------------------------
+# 지금 자격 증명으로 AWS를 실제로 호출할 수 있는지 확인한다 (10단계 검증에서도 쓴다).
+#   네트워크가 막혀도 오래 멈추지 않도록 시간 제한을 두고, EC2 서버용 자격 증명 탐색은 끈다.
+aws_logged_in() {
+  have aws && AWS_EC2_METADATA_DISABLED=true AWS_PAGER="" AWS_MAX_ATTEMPTS=1 \
+    aws sts get-caller-identity --cli-connect-timeout 5 --cli-read-timeout 10 >/dev/null 2>&1 </dev/null
+}
+
+log "3.6. AWS CLI 로그인 (aws login)"
+if ! have aws; then
+  warn "awscli 미설치 → AWS 로그인 건너뜀 (3단계 설치 결과 확인 후 재실행)"
+elif aws_logged_in; then
+  ok "AWS 이미 로그인됨 (건너뜀)"
+elif [[ -t 0 ]]; then
+  aws_login_args=(login)
+  if (( HAS_GUI != 0 )); then aws_login_args+=(--remote); fi
+  printf "  ⏸  브라우저로 AWS에 로그인하려면 Enter · AWS를 쓰지 않으면 s 입력 후 Enter: "
+  read -r aws_ans || aws_ans="s"
+  if [[ "$aws_ans" == "s" || "$aws_ans" == "S" ]]; then
+    warn "AWS 로그인 건너뜀 (나중에 직접: aws login)"
+  elif aws "${aws_login_args[@]}"; then
+    ok "AWS 로그인 완료 (만료되면 다시: aws login)"
+  else
+    warn "AWS 로그인 실패 → 건너뜀 (수동: aws login)"
+    info "'login' 명령이 없다고 나오면 AWS CLI를 2.32.0 이상으로 업데이트하세요: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
+  fi
+  unset aws_ans aws_login_args
+else
+  warn "비대화형 실행 → AWS 로그인 건너뜀 (수동: aws login)"
+fi
+
 
 # ------------------------------------------------------------
-# 4-a. FVM + 팀 표준 Flutter(TEAM_FLUTTER_VERSION) 글로벌 설치
+# 4-a. FVM + 최신 안정판 Flutter 글로벌 설치
 #   FVM은 프로젝트마다 다른 Flutter 버전을 골라 쓰게 해 주는 도구다. 팀은 FVM으로 버전을
 #   맞추므로 Flutter를 직접 내려받지 않고 FVM을 먼저 깐다.
-#   예전에 stable 로 세팅한 PC도 재실행하면 이 버전이 설치되고 기본 버전도 이 버전으로 바뀐다.
+#   재실행하면 그 시점의 최신 안정판이 설치되고 기본 버전도 그 버전으로 바뀐다(예전 버전은 fvm 에 그대로 남는다).
 # ------------------------------------------------------------
-log "4-a. FVM 설치 및 Flutter $TEAM_FLUTTER_VERSION 글로벌 설정"
+log "4-a. FVM 설치 및 Flutter 최신 안정판 글로벌 설정"
+# Flutter 공식 배포 목록에서 지금의 안정판 번호를 읽는다. 채널 이름(stable)이 아니라 번호로 설치하는 이유:
+#   fvm 은 이미 받아 둔 stable 을 다시 받지 않아, 재실행해도 예전 버전에 머물기 때문이다.
+FLUTTER_LATEST="$(curl -fsSL --max-time 30 "$FLUTTER_RELEASES_URL" 2>/dev/null \
+  | jq -r '.current_release.stable as $h | first(.releases[] | select(.hash == $h and .channel == "stable") | .version)' 2>/dev/null || true)"
+if [[ "$FLUTTER_LATEST" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  TEAM_FLUTTER_VERSION="$FLUTTER_LATEST"
+  info "현재 최신 안정판: Flutter $TEAM_FLUTTER_VERSION"
+else
+  warn "Flutter 최신 버전 번호 조회 실패 → 안정판 채널(stable)로 설치합니다"
+fi
 if have fvm; then
   ok "fvm 이미 설치됨"
 else
@@ -2253,23 +2359,16 @@ else
 fi
 
 # ------------------------------------------------------------
-# 6.6. OpenCode CLI + OpenCode·Claude Code 기본 MCP
-#   기본 10개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
-#              chrome-devtools, playwright
+# 6.6. Claude Code 기본 MCP
+#   기본 11개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
+#              law-mcp, chrome-devtools, playwright
 #   로컬 실행 파일은 4단계(Dart)·6단계(Node)에서 준비한다. Figma·Mobbin은 OAuth,
 #   Atlassian·Slack·ZenHub는 8.5~8.9단계에서 주입하는 팀 공용 토큰으로 인증한다.
-#   두 클라이언트의 설정을 백업 후 병합한다. 토큰 값 대신 각 클라이언트의 환경변수
+#   law-mcp(법제처 법령 조회)는 인증이 없는 읽기 전용 서버라 준비할 것이 없다.
+#   설정을 백업 후 병합한다. 토큰 값 대신 환경변수
 #   참조 문법을 저장하며, 등록 확인과 실제 연결·인증 확인은 구분한다.
 # ------------------------------------------------------------
-log "6.6. OpenCode CLI 설치 + 기본 MCP 10개 등록 (OpenCode·Claude Code)"
-if have opencode; then
-  ok "opencode 이미 설치됨"
-elif have npm; then
-  npm install -g opencode-ai || warn "OpenCode 설치 실패 → 건너뜀 (수동: npm install -g opencode-ai)"
-else
-  warn "npm 없음 → OpenCode 설치 건너뜀 (6단계 확인 후 재실행)"
-fi
-
+log "6.6. Claude Code 기본 MCP 11개 등록"
 if have jq; then
   # 따옴표로 감싼 heredoc: ${VAR}를 지금 확장하지 않고 글자 그대로 저장한다.
   MCP_DEFAULTS=$(cat <<'MCP_JSON'
@@ -2282,61 +2381,77 @@ if have jq; then
   "mobbin": {"type":"http","url":"https://api.mobbin.com/mcp"},
   "slack": {"type":"stdio","command":"npx","args":["-y","@modelcontextprotocol/server-slack"],"env":{"SLACK_TEAM_ID":"${SLACK_TEAM_ID}","SLACK_BOT_TOKEN":"${SLACK_BOT_TOKEN}"}},
   "zenhub": {"type":"http","url":"https://api.zenhub.com/mcp","headers":{"Authorization":"${ZENHUB_API_TOKEN}","X-zh-workspace":"69ae742925c359000f5acf14"}},
+  "law-mcp": {"type":"http","url":"https://www.law.go.kr/lawmcp"},
   "chrome-devtools": {"type":"stdio","command":"npx","args":["-y","chrome-devtools-mcp@latest"]},
   "playwright": {"type":"stdio","command":"npx","args":["-y","@playwright/mcp@latest","--browser","chrome"]}
 }
 MCP_JSON
   )
-  for mcp_client in claude opencode; do
-    if [[ "$mcp_client" == claude ]]; then
-      mcp_config="$HOME/.claude.json"
-      mcp_key="mcpServers"
-      mcp_entries="$MCP_DEFAULTS"
-    else
-      mcp_config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.json"
-      mcp_key="mcp"
-      mcp_entries=$(printf '%s' "$MCP_DEFAULTS" | jq 'with_entries(.value |= (
-        if .type == "http" then
-          {type:"remote", url:.url, enabled:true}
-          + (if .headers then {oauth:false, headers:(.headers | map_values(gsub("\\$\\{(?<name>[A-Z_]+)\\}"; "{env:\(.name)}")))} else {} end)
-        else
-          {type:"local", command:([.command] + .args), enabled:true, timeout:30000}
-          + (if .env then {environment:(.env | map_values(gsub("\\$\\{(?<name>[A-Z_]+)\\}"; "{env:\(.name)}")))} else {} end)
-        end))') || { warn "OpenCode MCP 형식 변환 실패 → 건너뜀"; continue; }
-    fi
-    mkdir -p "$(dirname "$mcp_config")" || { warn "$mcp_client 설정 폴더 생성 실패 → 건너뜀"; continue; }
-    if [[ -f "$mcp_config" ]] && ! jq -e --arg key "$mcp_key" \
-      'type == "object" and ((.[$key] // {}) | type == "object")' "$mcp_config" >/dev/null 2>&1; then
-      warn "$mcp_config 형식 확인 필요 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
-      continue
-    fi
-    if [[ -f "$mcp_config" && ! -f "$mcp_config.bak" ]]; then
-      cp -p "$mcp_config" "$mcp_config.bak" || { warn "$mcp_client 설정 백업 실패 → 건너뜀"; continue; }
-    fi
-    mcp_tmp=$(mktemp "$mcp_config.tmp.XXXXXX") || { warn "$mcp_client 임시 파일 생성 실패 → 건너뜀"; continue; }
+  mcp_config="$HOME/.claude.json"
+  if [[ -f "$mcp_config" ]] && ! jq -e \
+    'type == "object" and ((.mcpServers // {}) | type == "object")' "$mcp_config" >/dev/null 2>&1; then
+    warn "$mcp_config 형식 확인 필요 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
+  elif [[ -f "$mcp_config" && ! -f "$mcp_config.bak" ]] && ! cp -p "$mcp_config" "$mcp_config.bak"; then
+    warn "claude 설정 백업 실패 → 건너뜀"
+  elif ! mcp_tmp=$(mktemp "$mcp_config.tmp.XXXXXX"); then
+    warn "claude 임시 파일 생성 실패 → 건너뜀"
+  else
     mcp_source="$mcp_config"
     [[ -f "$mcp_source" ]] || mcp_source=/dev/null
-    if jq -s --arg key "$mcp_key" --argjson defaults "$mcp_entries" '
+    if jq -s --argjson defaults "$MCP_DEFAULTS" '
       (.[0] // {})
-      | .[$key] = ((.[$key] // {}) + $defaults)
-      | if (.[$key]["mcp-atlassian"].command == "docker"
-            and (((.[$key]["mcp-atlassian"].args // []) | index("ghcr.io/sooperset/mcp-atlassian:latest")) != null))
-        then del(.[$key]["mcp-atlassian"]) else . end
-      | if $key == "mcp" then .["$schema"] = "https://opencode.ai/config.json" else . end
+      | .mcpServers = ((.mcpServers // {}) + $defaults)
+      | if (.mcpServers["mcp-atlassian"].command == "docker"
+            and (((.mcpServers["mcp-atlassian"].args // []) | index("ghcr.io/sooperset/mcp-atlassian:latest")) != null))
+        then del(.mcpServers["mcp-atlassian"]) else . end
       ' "$mcp_source" > "$mcp_tmp" && mv "$mcp_tmp" "$mcp_config"; then
-      ok "$mcp_client 기본 MCP 10개 등록/갱신 (기존 설정 병합)"
+      ok "claude 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
     else
       rm -f "$mcp_tmp"
-      warn "$mcp_client MCP 설정 저장 실패 → 건너뜀"
+      warn "claude MCP 설정 저장 실패 → 건너뜀"
     fi
-  done
-  unset MCP_DEFAULTS mcp_entries
-  [[ ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.jsonc" ]] \
-    || info "기존 opencode.jsonc의 같은 이름 설정이 우선 적용됩니다 — opencode mcp list 로 확인하세요"
+  fi
+  unset MCP_DEFAULTS
 else
   warn "jq 없음 → 기본 MCP 등록 건너뜀 (수동: sudo apt install jq 후 재실행)"
 fi
-info "새 터미널에서 두 도구를 재시작하세요. Claude Code: /mcp · OpenCode: opencode mcp auth figma · opencode mcp auth mobbin"
+info "새 터미널에서 Claude Code를 재시작한 뒤 /mcp 로 확인하세요"
+
+# ------------------------------------------------------------
+# 6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI (옛 이름 graft)
+#   레포의 코드를 읽어 '어디에 뭐가 있고 누가 누구를 부르는지' 지도를 만들어 두고,
+#   Claude Code·Codex·OpenCode 같은 에이전트가 파일을 덜 뒤지고 바로 찾게 해 준다
+#   (https://github.com/trailhq/Trail-Code · npm 패키지 @trailhq/trail-code).
+#   이 단계는 'CLI 설치 + 사용 통계 끄기'까지만 한다. 레포에 연결하는 `trail init` 은
+#   스크립트가 대신 돌리지 않는다 — 사용자 설정 파일(.claude 등)을 고치고, 내 Claude 메모·
+#   과거 대화를 읽어 팀 공유용 학습(.trail/learnings/)으로 저장할 수 있어서, 쓸지 말지는
+#   레포마다 사람이 정한다(아래 '다음 단계' 참고).
+#   - Node 22.3 이상(또는 20.16 이상) 필요 → 6단계 nvm LTS가 만족한다. npm 설치 뒤의
+#     postinstall 스크립트는 npm 버전에 따라 보류될 수 있어, 성공 여부는 trail 명령이
+#     있는지로만 판단한다.
+#   - 새 패키지는 trail 명령만 제공한다(옛 graft 명령은 없다).
+#   - 설치 순간에 '설치됨' 이벤트가 나갈 수 있어 DO_NOT_TRACK=1 을 붙여 설치하고, 이어서
+#     trail telemetry disable 로 사용 통계를 끈다(이 기기에 저장돼 이후에도 유지).
+#     하루 한 번 새 버전이 있는지 npm에 묻는 확인은 남는다.
+#   ※ 이 단계는 맥(Apple Silicon, Node 24)에서만 직접 확인했다. 패키지에는 OS 제한이
+#     없지만 우분투·데비안에서의 설치·실행은 아직 직접 확인되지 않았다 — 실패해도
+#     경고만 남기고 건너뛴다.
+# ------------------------------------------------------------
+log "6.7. Trail-code(trail) 설치 + 사용 통계 끄기 (AI 에이전트용 코드베이스 지도)"
+if have trail; then
+  ok "trail 이미 설치됨"
+elif have npm; then
+  DO_NOT_TRACK=1 npm install -g @trailhq/trail-code >/dev/null 2>&1 \
+    && ok "trail 설치 완료" \
+    || warn "Trail-code 설치 실패 → 건너뜀 (수동: DO_NOT_TRACK=1 npm install -g @trailhq/trail-code)"
+else
+  warn "npm 없음 → Trail-code 설치 건너뜀 (6단계 확인 후 재실행)"
+fi
+if have trail; then
+  DO_NOT_TRACK=1 trail telemetry disable >/dev/null 2>&1 \
+    && ok "trail 사용 통계 꺼짐 (확인: trail telemetry status)" \
+    || warn "trail 사용 통계 끄기 실패 → 건너뜀 (수동: trail telemetry disable)"
+fi
 
 # ------------------------------------------------------------
 # 7. oh-my-zsh + powerlevel10k + 플러그인
@@ -3524,6 +3639,8 @@ echo "  gh(GitHub CLI): $(ver gh '(수동 설치: sudo apt install gh)' --versio
 echo "  GitHub 인증(gh): $(have gh && gh auth status >/dev/null 2>&1 \
   && echo '✓ 인증됨' \
   || echo '❌ (1Password "API Token" 볼트의 "GitHub API Token" 항목 확인 또는 gh auth login 후 재실행)')"
+# AWS 로그인: 3.6단계 결과 — 로그인은 시간이 지나면 만료되므로 실제 호출로 확인한다.
+echo "  AWS 로그인: $(aws_logged_in && echo '✓ 로그인됨' || echo '❌ (AWS를 쓴다면: aws login)')"
 # docker는 '설치됨'과 '내 계정으로 쓸 수 있음'이 다르다 — 그룹에 없으면 명령마다 sudo가 필요하다.
 echo "  docker  : $(ver docker '(수동 설치: 3단계 참고 — 도커 공식 저장소)' --version)"
 echo "  docker 그룹: $(in_group docker && echo '✓ 가입됨' || echo '❌ 미가입 (sudo usermod -aG docker '"$(id -un)"' 후 다시 로그인 · 또는 ./linux-setup.sh --system-only)')"
@@ -3533,6 +3650,9 @@ echo "  jq      : $(ver jq '(수동 설치: sudo apt install jq)' --version)"
 echo "  direnv  : $(ver direnv '(수동 설치: sudo apt install direnv)' --version)"
 echo "  java    : $(ver java '(수동 설치: sudo apt install openjdk-17-jdk)' -version)"
 echo "  lefthook: $(ver lefthook '(수동 설치: 3단계 참고)' version)"
+echo "  trail   : $(ver trail '(수동 설치: DO_NOT_TRACK=1 npm install -g @trailhq/trail-code)' --version)"
+# trail 사용 통계: 6.7단계에서 껐는지 확인한다(trail 이 없으면 줄을 건너뛴다).
+have trail && echo "  trail 통계: $(trail telemetry status 2>/dev/null </dev/null | head -1 | sed 's/^telemetry: //')"
 echo "  fvm     : $(ver fvm '(수동 설치: curl -fsSL https://fvm.app/install.sh | bash)' --version)"
 echo "  flutter : $(ver flutter "(fvm install $TEAM_FLUTTER_VERSION && fvm global $TEAM_FLUTTER_VERSION)" --version)"
 echo "  dart    : $(ver dart "(fvm global $TEAM_FLUTTER_VERSION 후 새 터미널에서 확인)" --version)"
@@ -3542,7 +3662,6 @@ echo "  node    : $(ver node '(수동 설치: nvm install --lts)' --version)"
 echo "  npm     : $(ver npm '(nvm 으로 Node 를 깔면 함께 들어옵니다)' --version)"
 echo "  python  : $(pyenv exec python --version 2>/dev/null || python3 --version 2>/dev/null || echo '❌ (5단계 재실행 — pyenv install <버전>)')"
 echo "  claude  : $(ver claude '(수동 설치: curl -fsSL https://claude.ai/install.sh | bash)' --version)"
-echo "  opencode: $(ver opencode '(수동 설치: npm install -g opencode-ai)' --version)"
 # 다른 AI 코딩 CLI·Slack CLI — 맥(co-mac)도 같은 자리에서 셋 다 확인한다.
 #   slack 은 데스크톱 앱(snap)이 같은 이름의 명령을 만들므로 `slack version` 응답으로 CLI 만 가려낸다.
 echo "  codex   : $(ver codex '(수동 설치: npm install -g @openai/codex)' --version)"
@@ -3556,19 +3675,13 @@ echo "  상태줄(statusline): $(grep -q '"statusLine"' "$HOME/.claude/settings.
   && echo '✓ 등록됨 (Claude Code에서 적용)' \
   || echo '❌ 미등록 (수동 설정: npx -y ccstatusline@latest)')"
 # 연결을 시도하지 않고 설정 파일의 등록 여부만 확인한다. 실제 인증은 새 세션에서 확인한다.
-for mcp_client in claude opencode; do
-  mcp_config="$HOME/.claude.json"; mcp_key="mcpServers"
-  if [[ "$mcp_client" == opencode ]]; then
-    mcp_config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.json"; mcp_key="mcp"
+for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub law-mcp chrome-devtools playwright; do
+  if have jq && jq -e --arg name "$mcp_name" \
+    '.mcpServers[$name] != null' "$HOME/.claude.json" >/dev/null 2>&1; then
+    echo "  mcp:claude:$mcp_name: ✓ 등록됨 (연결·인증은 새 세션에서 확인)"
+  else
+    echo "  mcp:claude:$mcp_name: ❌ 미등록 (./linux-setup.sh 재실행 · 6.6단계 확인)"
   fi
-  for mcp_name in cob dart figma marionette atlassian mobbin slack zenhub chrome-devtools playwright; do
-    if have jq && jq -e --arg key "$mcp_key" --arg name "$mcp_name" \
-      '.[$key][$name] != null' "$mcp_config" >/dev/null 2>&1; then
-      echo "  mcp:$mcp_client:$mcp_name: ✓ 등록됨 (연결·인증은 새 세션에서 확인)"
-    else
-      echo "  mcp:$mcp_client:$mcp_name: ❌ 미등록 (./linux-setup.sh 재실행 · 6.6단계 확인)"
-    fi
-  done
 done
 # op는 '설치됨'과 '설정됨(1Password 앱 CLI 통합)'이 다르다 — 설치만 되고 통합이 꺼져 있으면 토큰을 못 읽는다.
 # 8.5단계에서 이미 판정한 OP_STATUS를 그대로 쓴다 (여기서 op를 다시 부르면 앱 승인 대기로 멈출 수 있음).
@@ -3670,8 +3783,7 @@ echo "     ↳ iOS 빌드·시뮬레이터·앱스토어 업로드가 필요하�
 echo "  7. Claude Code 로그인: claude"
 echo "     ↳ 함께 설치된 다른 AI 코딩 CLI도 최초 1회 로그인이 필요합니다: codex(실행: codex) · agy(실행: agy)"
 echo "     ↳ Claude Code에서 /mcp 실행 → figma·mobbin OAuth 로그인 (최초 1회, Mobbin 유료 플랜 필요)"
-echo "     ↳ OpenCode도 재시작한 뒤 /connect로 모델 계정 연결, opencode mcp auth figma · opencode mcp auth mobbin 실행"
-echo "     ↳ claude mcp list · opencode mcp list 로 기본 MCP 10개의 실제 연결을 확인하세요"
+echo "     ↳ claude mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요"
 echo "  8. 안드로이드 실기기로 테스트하려면 기기에서 '개발자 옵션 > USB 디버깅'을 켜고 USB로 연결하세요"
 echo "     ↳ 9단계에서 넣은 USB 규칙 덕분에 sudo 없이 인식됩니다 — 'adb devices' 로 확인"
 echo "     ↳ 'no permissions' 로 뜨면 다시 로그인했는지 확인하고, 그래도 안 되면: ./linux-setup.sh --system-only"
@@ -3679,3 +3791,11 @@ echo "  9. GitHub 인증(gh)이 '❌'이면 cocode-skills·cob(co-bricks) 둘 �
 echo "     ↳ 팀 'API Token' 볼트 > 'GitHub API Token' > 'credential' 필드에서 읽어 자동 로그인합니다"
 echo "     ↳ 그래도 안 되면 수동으로: gh auth login 후 스크립트 재실행"
 echo "       (cob만 다시 깔면 되는 상황이면 './linux-setup.sh --dart-only' 가 더 빠릅니다)"
+echo "     ↳ AWS를 쓴다면 — 로그인을 건너뛰었거나 만료됐을 때: aws login (화면 없는 서버는 aws login --remote)"
+echo " 10. Trail-code(trail)를 레포에서 쓰려면(선택) — AGENTS.md가 trail 안내를 담은 프로젝트 폴더에서: trail init --dry-run"
+echo "     ↳ 먼저 --dry-run 으로 어떤 파일이 생기고 바뀌는지 확인한 뒤, 괜찮을 때만 trail init 을 실행하세요 (필수가 아닙니다)"
+echo "     ↳ trail init 으로 생기는 .claude/settings.json·.trail/ 을 커밋할지는 레포 성격에 따라 팀이 정합니다 — 이 스크립트는 권하지 않습니다"
+echo "     ↳ trail init 은 내 Claude 메모·과거 대화를 읽어 .trail/learnings/ 에 저장할 수 있습니다 — 커밋하기 전에 그 폴더의 내용을 꼭 확인하세요"
+echo "     ↳ 내 PC 전체 설정(~/.claude 등)을 건드리고 싶지 않다면 trail init --no-global (그래도 그 레포 안의 .claude/settings.local.json 에는 훅이 들어갑니다)"
+echo "     ↳ 새로 만든 작업 폴더(git worktree)에는 지도가 자동으로 생기지 않으니 trail build 를 한 번 실행하세요 (이후에는 질의할 때 바뀐 부분만 자동 갱신)"
+echo "     ↳ 사용 통계는 꺼 두었습니다(하루 한 번 새 버전 확인은 남습니다). 상태 확인: trail telemetry status"

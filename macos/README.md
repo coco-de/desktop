@@ -121,7 +121,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 > ./mac-setup.sh --dart-only
 > ```
 >
-> 앱 설치·토큰 주입·권한 단계는 전부 건너뛰고 **Dart 글로벌 패키지**(`coverage`·`melos`·`mason_cli`·`flutter_gen`·`jaspr_cli`·`serverpod_cli`·`flutterfire_cli`·`marionette_mcp`·`mcp_server_dart`·`cob`)만 다시 설치합니다(4-b단계). 이미 깔린 패키지는 최신으로 다시 활성화되므로 몇 번을 실행해도 안전하고, 끝나면 무엇이 깔렸는지 요약해서 보여줍니다. 단 **Flutter/Dart(fvm)는 이미 설치돼 있어야 합니다** — 없으면 전체 설치를 먼저 하라고 안내하고 멈춥니다. `cob(co-bricks)`은 비공개 레포라 **GitHub 인증이 돼 있을 때만** 설치되고(안 돼 있으면 그 항목만 건너뜁니다), GitHub에서 받아 직접 빌드하므로 이 단계에서만 몇 분 걸릴 수 있습니다(멈춘 게 아니니 기다려 주세요).
+> 앱 설치·토큰 주입·권한 단계는 전부 건너뛰고 **Dart 글로벌 패키지**(`coverage`·`melos`·`mason_cli`·`flutter_gen`·`jaspr_cli`·`serverpod_cli`·`flutterfire_cli`·`marionette_mcp`·`mcp_server_dart`·`coarc`·`cob`)만 다시 설치합니다(4-b단계). 이미 깔린 패키지는 최신으로 다시 활성화되므로 몇 번을 실행해도 안전하고, 끝나면 무엇이 깔렸는지 요약해서 보여줍니다. 단 **Flutter/Dart(fvm)는 이미 설치돼 있어야 합니다** — 없으면 전체 설치를 먼저 하라고 안내하고 멈춥니다. `cob(co-bricks)`은 비공개 레포라 **GitHub 인증이 돼 있을 때만** 설치되고(안 돼 있으면 그 항목만 건너뜁니다), GitHub에서 받아 직접 빌드하므로 이 단계에서만 몇 분 걸릴 수 있습니다(멈춘 게 아니니 기다려 주세요).
 
 > 🔐 **Orca가 폴더 접근 허용 창을 계속 띄운다면**
 >
@@ -141,7 +141,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 > ./mac-setup.sh --cleanup-only
 > ```
 >
-> 설치·토큰 주입·권한 단계는 전부 건너뛰고 **정리 작업 4개만** macOS 예약 작업(launchd)으로 등록합니다(9.5단계). 몇 번을 실행해도 안전하고, 내용이 같으면 다시 등록하지 않습니다. 무엇을 언제 지우는지는 아래 [🧹 디스크 자동 정리](#disk-cleanup)를 봐주세요.
+> 설치·토큰 주입·권한 단계는 전부 건너뛰고 **작업 5개(정리 4개 · 여유 공간 알림 1개)만** macOS 예약 작업(launchd)으로 등록합니다(9.5단계). 몇 번을 실행해도 안전하고, 내용이 같으면 다시 등록하지 않습니다. 무엇을 언제 지우는지는 아래 [🧹 디스크 자동 정리](#disk-cleanup)를 봐주세요.
 
 <details>
 <summary>예전에 쓰던 맥이 있다면 (선택 사항)</summary>
@@ -197,16 +197,16 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 </tr>
 <tr>
 <td align="center" width="100"><img src="assets/icons/1password.svg" width="36" height="36" alt="1Password"><br><sub><b>1Password</b></sub></td>
-<td align="center" width="100"><img src="assets/icons/dia.png" width="36" height="36" alt="Dia"><br><sub><b>Dia</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/ego-lite.png" width="36" height="36" alt="ego lite"><br><sub><b>ego lite</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/tailscale.svg" width="36" height="36" alt="Tailscale"><br><sub><b>Tailscale</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/orca.png" width="36" height="36" alt="Orca"><br><sub><b>Orca</b></sub></td>
+<td align="center" width="100"><img src="assets/icons/lumide.png" width="36" height="36" alt="Lumide"><br><sub><b>Lumide</b></sub></td>
 </tr>
 <tr>
-<td align="center" width="100"><img src="assets/icons/lumide.png" width="36" height="36" alt="Lumide"><br><sub><b>Lumide</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/zed.svg" width="36" height="36" alt="Zed"><br><sub><b>Zed</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/rive.svg" width="36" height="36" alt="Rive"><br><sub><b>Rive</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/stats.png" width="36" height="36" alt="Stats"><br><sub><b>Stats</b></sub></td>
+<td align="center" width="100"><img src="assets/icons/caffeine.png" width="36" height="36" alt="Caffeine"><br><sub><b>Caffeine</b></sub></td>
 <td align="center" width="100"><sub><b>Pretendard</b><br>(폰트)</sub></td>
 </tr>
 </table>
@@ -248,7 +248,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 </tr>
 <tr>
 <td align="center" width="100"><sub><b>maestro</b><br>(모바일 UI 자동화)</sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/trail.png" width="36" height="36" alt="Trail-code"><br><sub><b>trail</b><br>(코드 지도)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
@@ -260,20 +260,28 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 
 <table>
 <tr>
+<td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="Flutter"><br><sub><b>Flutter</b><br>(최신 안정판)</sub></td>
+<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="Dart"><br><sub><b>Dart</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/flutter.svg" width="36" height="36" alt="fvm"><br><sub><b>fvm</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="DCM"><br><sub><b>DCM</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="serverpod_cli"><br><sub><b>serverpod_cli</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="marionette_mcp"><br><sub><b>marionette_mcp</b></sub></td>
-<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="mcp_server_dart"><br><sub><b>mcp_server_dart</b></sub></td>
-<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="cob"><br><sub><b>cob</b><br>(co-bricks)</sub></td>
 </tr>
 <tr>
+<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="mcp_server_dart"><br><sub><b>mcp_server_dart</b></sub></td>
+<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="cob"><br><sub><b>cob</b><br>(co-bricks)</sub></td>
 <td align="center" width="100"><img src="assets/icons/firebase.svg" width="36" height="36" alt="flutterfire_cli"><br><sub><b>flutterfire_cli</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="coverage"><br><sub><b>coverage</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="melos"><br><sub><b>melos</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="mason_cli"><br><sub><b>mason_cli</b></sub></td>
+</tr>
+<tr>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="flutter_gen"><br><sub><b>flutter_gen</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="jaspr_cli"><br><sub><b>jaspr_cli</b></sub></td>
+<td align="center" width="100"><img src="assets/icons/dart.svg" width="36" height="36" alt="coarc"><br><sub><b>coarc</b><br>(CI 러너 관리)</sub></td>
+<td align="center" width="100"></td>
+<td align="center" width="100"></td>
+<td align="center" width="100"></td>
 </tr>
 </table>
 
@@ -304,15 +312,15 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 **🔌 AI 도구 · 기본 MCP 추가 항목**
 
 <table><tr>
-<td align="center" width="100"><img src="assets/icons/opencode.svg" width="36" height="36" alt="OpenCode"><br><sub><b>OpenCode</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/mobbin.png" width="36" height="36" alt="Mobbin MCP"><br><sub><b>Mobbin MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/atlassian.svg" width="36" height="36" alt="Atlassian MCP"><br><sub><b>Atlassian MCP</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/zenhub.png" width="36" height="36" alt="ZenHub MCP"><br><sub><b>ZenHub MCP</b></sub></td>
+<td align="center" width="100"><sub><b>Law MCP</b><br>(법제처)</sub></td>
 <td align="center" width="100"><img src="assets/icons/chrome.svg" width="36" height="36" alt="Chrome DevTools MCP"><br><sub><b>Chrome DevTools</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/playwright.png" width="36" height="36" alt="Playwright MCP"><br><sub><b>Playwright MCP</b></sub></td>
 </tr></table>
 
-<sub>※ OpenCode·Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Slack · Dia · Orca · Lumide · Stats · codex(OpenAI) · agy(Antigravity)도 실제 브랜드 아이콘(파비콘)을 사용합니다. ego lite는 앱 번들(`ego lite.app`)에 들어 있는 공식 앱 아이콘을 사용합니다. awscli, pyenv, colima, direnv, jq, maestro, oh-my-zsh, powerlevel10k, MesloLGS NF, Pretendard는 공식 브랜드 아이콘이 없어 텍스트로만 표기했습니다. DCM · coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · marionette_mcp · mcp_server_dart · cob(co-bricks)는 Dart 아이콘, op는 1Password 아이콘, ccstatusline · awesome-statusline은 Claude 아이콘을 공용으로 사용합니다.</sub>
+<sub>※ Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다. Slack · Orca · Lumide · Stats · codex(OpenAI) · agy(Antigravity) · trail(Trail-code, 제작사 Trail의 로고)도 실제 브랜드 아이콘(파비콘)을 사용합니다. ego lite는 앱 번들(`ego lite.app`)에 들어 있는 공식 앱 아이콘을, Caffeine은 공식 사이트의 앱 아이콘을 사용합니다. awscli, pyenv, colima, direnv, jq, maestro, oh-my-zsh, powerlevel10k, MesloLGS NF, Pretendard는 공식 브랜드 아이콘이 없어 텍스트로만 표기했습니다. DCM · coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · marionette_mcp · mcp_server_dart · cob(co-bricks)는 Dart 아이콘, op는 1Password 아이콘, ccstatusline · awesome-statusline은 Claude 아이콘을 공용으로 사용합니다.</sub>
 
 <br>
 
@@ -323,22 +331,23 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 | 분류 | 항목 |
 |---|---|
 | 🍺 Homebrew | 맥용 패키지 관리자. 없으면 [공식 설치 스크립트](https://brew.sh)로 자동 설치하고 이어서 진행합니다(0단계 · 관리자 암호를 한 번 물어볼 수 있음). Homebrew가 필요로 하는 **Xcode Command Line Tools**도 이때 함께 설치됩니다. 이미 있으면 건너뜁니다 |
-| 🖥 GUI 앱 | Android Studio, Slack, Figma, Claude Desktop, Google Chrome, Dia, **ego lite**(AI 에이전트와 함께 쓰는 브라우저 — Homebrew cask가 없어 공식 dmg로 설치 · 최초 1회 직접 실행 필요 · [자세히](#ego-lite)), 1Password, Tailscale, Orca, Lumide, Zed, Rive, Stats(메뉴막대 시스템 모니터 — 최초 1회 직접 실행 필요), Pretendard 폰트(9개 스타일: Thin~Black) |
-| 🤖 ego lite 에이전트 연동 | Claude Code·Codex·OpenCode가 `ego-browser`로 ego lite를 쓰게 하는 설정입니다. 에이전트용 스킬은 ego lite를 처음 실행할 때 앱이 직접 설치하고, 이 스크립트는 설치 상태 확인과 Codex·OpenCode용 **전용 실행 명령**(`codex-ego`·`opencode-ego`)을 제공합니다 ([에이전트별 사용법](#ego-lite-agents)) |
+| 🖥 GUI 앱 | Android Studio, Slack, Figma, Claude Desktop, Google Chrome, **ego lite**(AI 에이전트와 함께 쓰는 브라우저 — Homebrew cask가 없어 공식 dmg로 설치 · 최초 1회 직접 실행 필요 · [자세히](#ego-lite)), 1Password, Tailscale, Orca, Lumide, Zed, Rive, Stats(메뉴막대 시스템 모니터 — 최초 1회 직접 실행 필요), Caffeine(맥 잠자기 방지 — 최초 1회 직접 실행 필요), Pretendard 폰트(9개 스타일: Thin~Black) |
+| 🤖 ego lite 에이전트 연동 | Claude Code·Codex가 `ego-browser`로 ego lite를 쓰게 하는 설정입니다. 에이전트용 스킬은 ego lite를 처음 실행할 때 앱이 직접 설치하고, 이 스크립트는 설치 상태 확인과 Codex용 **전용 실행 명령**(`codex-ego`)을 제공합니다 ([에이전트별 사용법](#ego-lite-agents)) |
 | 🍎 Xcode 개발자 도구 | Xcode.app이 없으면 `mas`(App Store CLI)로 자동 설치 시도(App Store 로그인 필요 · 수십 GB라 오래 걸릴 수 있음). Command Line Tools만 활성화돼 있으면(`xcodebuild` "requires Xcode" 에러 원인) `xcode-select`를 Xcode.app으로 자동 전환하고 최초 실행 동의(`xcodebuild -runFirstLaunch`)까지 진행 (sudo 암호 입력 필요) |
-| 🧩 브라우저 확장 프로그램 | Chrome·Dia에 [ZenHub for GitHub](https://chromewebstore.google.com/detail/zenhub-for-github/ogcgkffhplmphkaahpmffcafajaocjbd) 확장을 자동 등록(External Extensions 드롭인 방식, sudo 암호 입력 필요) — Dia는 동작이 보장되지 않아 실패해도 경고만 남기고 계속 진행 |
-| 🔌 OpenCode·Claude Code MCP | **6.6단계**에서 OpenCode CLI(`npm install -g opencode-ai`) 설치 + 두 도구에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `chrome-devtools` · `playwright` 직접 등록. `chrome-devtools`는 실행 중인 **Dia**에 연결합니다. 기존 설정은 백업 후 병합합니다. Figma 보조 플러그인도 설치합니다. 인증·실행 조건은 [기본 MCP 표](#default-mcp)를 참고하세요 |
+| 🧩 브라우저 확장 프로그램 | Chrome·ego lite에 [1Password Nightly](https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf) 확장을 자동 등록(External Extensions 드롭인 방식, sudo 암호 입력 필요). 예전에 등록한 ZenHub 확장은 등록을 해제합니다 |
+| 🔌 Claude Code MCP | **6.6단계**에서 Claude Code에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록. 기존 설정은 백업 후 병합합니다. Figma 보조 플러그인도 설치합니다. 인증·실행 조건은 [기본 MCP 표](#default-mcp)를 참고하세요 |
 | 🔑 팀 공용 토큰 | 위 `ZENHUB_API_TOKEN`·`JIRA_API_TOKEN`·`SLACK_TEAM_ID`·`SLACK_BOT_TOKEN`에 더해, 다국어 자동 번역 도구 `slang_gpt`가 쓰는 `SLANG_GPT_API_KEY`, DCM을 CI 모드로 인증하는 `DCM_EMAIL`·`DCM_CI_KEY`(1Password 항목 `DCM CI CD`의 이메일+키 한 쌍), TypeSafe(판단형 AI 모델 Jev) SDK가 쓰는 `TYPESAFE_API_KEY`(1Password 항목 `TypeSafe Jev`), OpenAI SDK가 쓰는 `OPENAI_API_KEY`(1Password 항목 `OPENAI_API_KEY`)도 같은 방식(1Password CLI → `~/.zshrc`)으로 자동 주입 — `SLANG_GPT_API_KEY`·`DCM_EMAIL`·`DCM_CI_KEY`·`TYPESAFE_API_KEY`·`OPENAI_API_KEY`는 MCP가 아니라 명령줄 도구·SDK가 직접 읽는 값이라 등록·로그인 과정이 없음 ([설정 방법](#after-install)) |
-| 🔑 GitHub 인증(gh) | coco-de 조직의 비공개 레포(`co-bricks`·`skills`) 접근용 GitHub 로그인을 팀 공용 1Password 토큰으로 자동 처리(`gh auth login` + `gh auth setup-git`) — 이미 인증돼 있으면 건너뜀. 실패해도 계속 진행하며, 아래 cocode-skills·cob(co-bricks)가 각자 인증 상태를 다시 확인해 건너뜀([설정 방법](#after-install)) |
+| 🔑 GitHub 인증(gh) | **1Password CLI 연결(3.35단계)을 먼저 마친 뒤**, coco-de 조직의 비공개 레포(`co-bricks`·`skills`) 접근용 GitHub 로그인을 팀 공용 1Password 토큰으로 자동 처리(`gh auth login` + `gh auth setup-git`) — 이미 인증돼 있으면 건너뜀. 토큰을 읽지 못하면 그 자리에서 브라우저 로그인으로 이어집니다(`s`로 건너뜀). 실패해도 계속 진행하며, 아래 cocode-skills·cob(co-bricks)가 각자 인증 상태를 다시 확인해 건너뜀([설정 방법](#after-install)) |
+| 🔑 AWS 로그인 | **3.6단계**에서 `aws login`으로 브라우저 로그인. 브라우저 로그인은 **ego lite와 1Password Nightly 확장이 설치된 뒤 ego lite에서** 열립니다(첫 설정·확장 로그인을 마치고 Enter, `s`면 기본 브라우저) — 비밀 키를 만들지 않고 잠깐만 유효한 임시 자격 증명을 받습니다. 사람마다 계정이 달라 공용 토큰은 쓰지 않습니다. 이미 로그인돼 있으면 건너뛰고, AWS를 안 쓰면 `s`로 건너뛰면 됩니다. AWS CLI 2.32.0 이상이 필요하고, IAM 사용자는 `SignInLocalDevelopmentAccess` 권한이 있어야 합니다 |
 | 🔏 서명 키체인 (선택) | `--keychains-only`로 laputa·fastlane_tmp의 자동 잠금 설정·서명 도구 ACL을 확인하고, **1Password → login 암호화 캐시 → 사용자 로그인 후 자동 해제**를 등록합니다. 전체 설치에서는 자동으로 켜지지 않습니다 ([등록·검증·제거](#signing-keychains)) |
-| 🧹 디스크 자동 정리 | **9.5단계**에서 macOS 예약 작업(launchd) 4개를 등록 — Flutter·Dart 테스트 임시 폴더(15분마다), self-hosted 러너 캐시·작업 폴더(하루마다, 러너가 없는 맥은 할 일 없음), Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim(하루마다), 러너가 따로 받은 같은 SDK·패키지 캐시를 복제로 한 벌 크기로 합치기(하루마다, 지우지 않음, 러너가 둘 미만인 맥은 할 일 없음). 실행 중이거나 최근에 쓴 것은 건드리지 않습니다 ([무엇을 언제 지우나](#disk-cleanup)) |
+| 🧹 디스크 자동 정리 | **9.5단계**에서 macOS 예약 작업(launchd) 5개를 등록 — Flutter·Dart 테스트 임시 폴더(15분마다), self-hosted 러너 캐시·작업 폴더·안 쓰는 Flutter SDK(매일 04:10, 러너가 없는 맥은 할 일 없음), Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim(매일 04:40), 러너가 따로 받은 같은 SDK·패키지 캐시를 복제로 한 벌 크기로 합치기(하루마다, 지우지 않음, 러너가 둘 미만인 맥은 할 일 없음), 여유 공간 기록과 부족 알림(1시간마다). 실행 중이거나 최근에 쓴 것은 건드리지 않습니다 ([무엇을 언제 지우나](#disk-cleanup)) |
 | 🧩 cocode-skills 팀 플러그인 | 사설 레포 `coco-de/skills`의 `install.sh`로 cc-* 플러그인 번들(marionette·dart·figma·dev-cycle·coui 등) 자동 동기화 (⚠️ GitHub 인증 필요 — 보통 위 단계에서 1Password로 자동 처리되며, 안 됐다면 `gh auth login` 수동 실행 후 재실행) |
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요) |
-| 🛠 CLI 도구 | go, pyenv, nvm, git, gh, jq, cocoapods, fastlane, awscli, colima, docker, docker-compose, zsh-syntax-highlighting, direnv, openjdk@17, lefthook(Git 훅 관리자 — 레포별로 최초 1회 `lefthook install` 필요), Claude Code, **OpenCode**, ccstatusline(Claude Code 상태줄) → 실패 시 awesome-statusline(size: small)으로 자동 대체, codex, agy(Antigravity CLI), slack(Slack CLI), maestro(모바일 UI 자동화 CLI), op(1Password CLI), mas(App Store CLI — **Xcode.app이 없을 때만** 설치, Xcode 자동 설치용) |
+| 🛠 CLI 도구 | go, pyenv, nvm, git, gh, jq, cocoapods, fastlane, awscli, colima, docker, docker-compose, zsh-syntax-highlighting, direnv, openjdk@17, lefthook(Git 훅 관리자 — 레포별로 최초 1회 `lefthook install` 필요), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline(Claude Code 상태줄) → 실패 시 awesome-statusline(size: small)으로 자동 대체, codex, agy(Antigravity CLI), slack(Slack CLI), maestro(모바일 UI 자동화 CLI), op(1Password CLI), mas(App Store CLI — **Xcode.app이 없을 때만** 설치, Xcode 자동 설치용) |
 | ✉️ Git 설정 | 커밋에 사용할 회사 이메일을 실행 중에 입력받아 전역 설정(`git config --global user.email`) — 이미 설정돼 있으면 묻지 않고 건너뜀 |
-| 🌐 브라우저 번역 언어 | Chrome·Dia의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정(`dia://settings/languages` = `chrome://settings/languages`를 매번 손으로 누를 필요 없음) — 브라우저가 실행 중이면 건너뛰고 경고만 표시 |
-| 🐦 Flutter | fvm(버전 관리자)으로 팀 표준 Flutter **3.47.6**을 설치해 글로벌(기본) 버전으로 고정, DCM(Dart 코드 품질 검사 도구 — CI 인증 키 `DCM_EMAIL`·`DCM_CI_KEY`는 1Password에서 자동 주입) |
-| 🎯 Dart 글로벌 패키지 | coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli(pub.dev 최신 베타/RC 버전 자동 조회), flutterfire_cli, marionette_mcp, mcp_server_dart, cob(co-bricks) (⚠️ cob은 비공개 레포라 GitHub 인증 필요 — 보통 위 단계에서 1Password로 자동 처리되며, 안 됐다면 `gh auth login` 수동 실행 후 재실행) · 나중에 이 목록만 다시 깔려면 `./mac-setup.sh --dart-only` |
+| 🌐 브라우저 번역 언어 | Chrome의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정(`chrome://settings/languages`를 매번 손으로 누를 필요 없음) — 브라우저가 실행 중이면 건너뛰고 경고만 표시 |
+| 🐦 Flutter · Dart | fvm(버전 관리자)으로 **설치하는 시점의 최신 안정판** Flutter를 설치해 글로벌(기본) 버전으로 지정(Dart는 Flutter에 포함), DCM(Dart 코드 품질 검사 도구 — CI 인증 키 `DCM_EMAIL`·`DCM_CI_KEY`는 1Password에서 자동 주입) |
+| 🎯 Dart 글로벌 패키지 | coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli(pub.dev 최신 베타/RC 버전 자동 조회), flutterfire_cli, marionette_mcp, mcp_server_dart, coarc(co_arc), cob(co-bricks) (⚠️ cob은 비공개 레포라 GitHub 인증 필요 — 보통 위 단계에서 1Password로 자동 처리되며, 안 됐다면 `gh auth login` 수동 실행 후 재실행) · 나중에 이 목록만 다시 깔려면 `./mac-setup.sh --dart-only` |
 | ☁️ 클라우드 | Google Cloud CLI (gcloud) |
 | 🐍 언어 런타임 | Python 최신 3.x (pyenv), Node.js LTS + npm (nvm) |
 | 💻 터미널 환경 | oh-my-zsh, powerlevel10k 테마, zsh-autosuggestions, zsh-syntax-highlighting, MesloLGS NF 폰트 |
@@ -366,7 +375,6 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 | <img src="assets/icons/figma.svg" width="20" height="20"> | Figma | 디자인 툴 |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | Claude Desktop | Claude AI 어시스턴트 데스크톱 앱 |
 | <img src="assets/icons/chrome.svg" width="20" height="20"> | Google Chrome | 웹 브라우저 |
-| <img src="assets/icons/dia.png" width="20" height="20"> | Dia | AI 기반 웹 브라우저 |
 | <img src="assets/icons/ego-lite.png" width="20" height="20"> | ego lite | 사람과 AI 에이전트가 한 브라우저를 나눠 쓰는 크로미움 기반 브라우저 ([lite.ego.app](https://lite.ego.app/ko), Citro Labs). Homebrew cask가 없어 공식 dmg로 설치하고, 설치 후 최초 1회 실행해야 에이전트와 연결됩니다 — [자세히](#ego-lite) |
 | <img src="assets/icons/1password.svg" width="20" height="20"> | 1Password | 비밀번호 관리자 |
 | <img src="assets/icons/tailscale.svg" width="20" height="20"> | Tailscale | 팀 내부망 접속용 VPN 메시 네트워크 (메뉴바 앱 + CLI) |
@@ -375,13 +383,16 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 | <img src="assets/icons/zed.svg" width="20" height="20"> | Zed | 협업 기능이 내장된 코드 에디터 ([zed.dev](https://zed.dev)) |
 | <img src="assets/icons/rive.svg" width="20" height="20"> | Rive | 인터랙티브 애니메이션·모션 그래픽 디자인 툴 ([rive.app](https://rive.app)) |
 | <img src="assets/icons/stats.png" width="20" height="20"> | Stats | 메뉴막대에 CPU·메모리·디스크·네트워크 사용량을 보여 주는 시스템 모니터 ([exelban/stats](https://github.com/exelban/stats)) — 설치 후 최초 1회 실행해야 메뉴막대에 나타납니다 |
+| <img src="assets/icons/caffeine.png" width="20" height="20"> | Caffeine | 긴 빌드·다운로드·발표 중에 맥이 잠들거나 화면이 꺼지지 않게 하는 메뉴막대 앱 ([caffeine-app.net](https://www.caffeine-app.net/ko/)). 커피잔을 누르면 켜지고 다시 누르면 꺼집니다. Homebrew cask `domzilla-caffeine` · macOS 14 이상 필요 · 최초 1회 직접 실행해야 합니다 |
 | | Pretendard (font-pretendard) | Figma 시안 등 디자인 작업에서 널리 쓰이는 한글 폰트. 9개 굵기(Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black)를 한 번에 설치해, 로컬에 폰트가 없어 시안과 다르게 렌더링되는 문제를 막아 줍니다 |
 
 이미 `/Applications`에 앱이 설치되어 있으면 건너뜁니다(Pretendard는 앱이 아닌 폰트라 `brew`에 이미 설치돼 있는지로 판단합니다).
 
 **브라우저 확장 프로그램 자동 등록**
 
-Chrome·Dia 설치 직후, [ZenHub for GitHub](https://chromewebstore.google.com/detail/zenhub-for-github/ogcgkffhplmphkaahpmffcafajaocjbd) 확장을 구글이 공식 문서화한 "External Extensions" 드롭인 방식(`/Library/Application Support/<브라우저>/External Extensions/<확장ID>.json`)으로 자동 등록합니다. 다음에 해당 브라우저를 실행하면 스토어에서 자동으로 받아 설치됩니다. 시스템 폴더에 파일을 심어야 해서 **sudo 암호 입력이 필요**하며(터미널 대화형 실행일 때만 시도), Preferences 파일을 직접 고치는 방식은 브라우저의 변조 감지로 되돌아가기 때문에 이 공식 경로만 사용합니다. Dia는 Chrome과 같은 크로미움 기반이라 동일한 방식을 시도하지만, Arc 계열 제품 특성상 엔터프라이즈 정책 훅이 막혀 있을 수 있어 실제 설치까지 이어진다는 보장은 없습니다 — 적용되지 않아도 오류로 취급하지 않고 조용히 넘어가며, 안 될 경우 위 링크에서 수동으로 추가하면 됩니다.
+[1Password Nightly](https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf) 확장을 구글이 공식 문서화한 "External Extensions" 드롭인 방식(`/Library/Application Support/Google/Chrome/External Extensions/<확장ID>.json`)으로 자동 등록합니다. **ego lite도 Chrome과 같은 폴더를 읽기 때문에** 한 번 등록하면 두 브라우저에 함께 적용됩니다. 다음에 브라우저를 실행하면 스토어에서 자동으로 받아 오며, 확인 창이 뜨면 **확장 사용**을 눌러야 켜집니다.
+
+예전 스크립트가 등록한 ZenHub 확장은 **등록을 해제**하므로, 브라우저를 다시 실행하면 Chrome과 ego lite 양쪽에서 빠집니다(ZenHub MCP와 토큰은 그대로 씁니다). 시스템 폴더를 고쳐야 해서 **sudo 암호 입력이 필요**하며, 터미널에서 직접 실행할 때만 시도합니다. 안 되면 위 링크에서 직접 추가하세요.
 
 <a id="ego-lite"></a>
 
@@ -395,7 +406,7 @@ ego lite는 [Citro Labs](https://lite.ego.app/ko)가 만든 크로미움 기반 
 - 복사하기 전에 **Apple 공증, 서명이 깨지지 않았는지, 서명한 팀이 Citro Labs(Team ID `JGQLC6YQYJ`)인지를 모두 확인**합니다. 직접 내려받는 방식은 brew처럼 체크섬 검사가 없어서, 이 확인이 내용이 바뀌어 서명이 깨진 파일이나 다른 개발자가 서명한 파일을 걸러 줍니다. 하나라도 맞지 않으면 설치하지 않고 경고만 남긴 채 다음 단계로 넘어갑니다.
 - 이미 설치돼 있으면(`/Applications` 또는 `~/Applications`) 내려받지 않고 건너뜁니다. 업데이트는 하지 않습니다.
 - 다운로드·검증이 실패해도 전체 설치는 멈추지 않습니다. 안내된 주소(<https://lite.ego.app/ko>)에서 Mac용 앱을 직접 받아 설치하면 됩니다.
-- Chrome·Dia에만 적용되는 ZenHub 확장 자동 등록과 번역 언어 자동 설정은 ego lite에는 적용하지 않습니다.
+- 1Password Nightly 확장은 Chrome과 함께 ego lite에도 자동 등록됩니다. 번역 언어 자동 설정은 Chrome에만 적용합니다.
 
 *설치 후 직접 해야 하는 일 — 첫 실행(온보딩)*
 
@@ -403,18 +414,17 @@ ego lite는 [Citro Labs](https://lite.ego.app/ko)가 만든 크로미움 기반 
 
 <a id="ego-lite-agents"></a>
 
-*에이전트별 사용법* — 공식 가이드: [Claude Code](https://lite.ego.app/document/ko/docs/claude-code) · [Codex](https://lite.ego.app/document/ko/docs/codex) · [OpenCode](https://lite.ego.app/document/ko/docs/opencode)
+*에이전트별 사용법* — 공식 가이드: [Claude Code](https://lite.ego.app/document/ko/docs/claude-code) · [Codex](https://lite.ego.app/document/ko/docs/codex)
 
 | 에이전트 | 스킬이 놓이는 곳 | 필요한 권한 모드 | 터미널에서 실행 | 스킬 불러오기 (벤더 가이드, 데스크톱 앱 기준) |
 |---|---|---|---|---|
 | Claude Code | `~/.claude/skills/ego-browser` | Bypass permissions | `claude` — 팀 `.zshrc`의 함수가 이미 `--dangerously-skip-permissions`로 실행하므로 따로 할 일 없음 | `/ego-browser` 입력 후 선택 |
 | Codex | `~/.agents/skills/ego-browser` | Full access | `codex-ego` (= `codex --dangerously-bypass-approvals-and-sandbox`) | `/ego` 입력 후 목록에서 ego-browser 선택 |
-| OpenCode | `~/.agents/skills/ego-browser` | Auto-accept permissions | `opencode-ego` (= `opencode <인자> --auto`) | `/ego-browser` 입력 후 선택 |
 
-데스크톱 앱을 쓴다면 터미널 명령 대신 앱에서 권한 모드를 고릅니다. Claude Code는 입력창 옆 권한 메뉴에서 **Bypass permissions**(Cowork가 아니라 **Code** 모드에서 사용), Codex는 입력창 왼쪽 아래 권한 메뉴에서 **Full access**(ChatGPT 데스크톱 앱이면 왼쪽 위 모드를 Codex로), OpenCode는 **Settings > General > Auto-accept permissions**입니다.
+데스크톱 앱을 쓴다면 터미널 명령 대신 앱에서 권한 모드를 고릅니다. Claude Code는 입력창 옆 권한 메뉴에서 **Bypass permissions**(Cowork가 아니라 **Code** 모드에서 사용), Codex는 입력창 왼쪽 아래 권한 메뉴에서 **Full access**(ChatGPT 데스크톱 앱이면 왼쪽 위 모드를 Codex로)입니다.
 
 - 터미널(TUI)에서는 벤더 가이드가 "`ego-browser`를 불러온 다음 작업을 입력"하라고만 안내합니다. 목록에 `ego-browser`가 안 보이면 스킬이 `~/.claude/skills`·`~/.agents/skills`에 있는지 확인하고, 있으면 그 에이전트를 완전히 종료했다가 다시 실행하세요.
-- `codex-ego`·`opencode-ego`는 이 레포의 `.zshrc`가 만드는 **전용 실행 명령**입니다(팀 `.zshrc`를 쓰는 경우에 한해, 새 터미널을 열어야 적용). 예전 `.zshrc`를 그대로 쓰면 이 명령과 `claude`의 권한 우회 함수가 없으니 [직접 추가](#after-install)하거나 같은 플래그로 실행하세요. 권한 확인·샌드박스를 끄는 모드라서 평소 쓰는 `codex`·`opencode`는 그대로 두었습니다 — **ego lite 작업을 할 때만, 믿을 수 있는 프로젝트에서** 쓰세요. `opencode --auto`는 명시적으로 거부된 권한은 그대로 거부합니다.
+- `codex-ego`는 이 레포의 `.zshrc`가 만드는 **전용 실행 명령**입니다(팀 `.zshrc`를 쓰는 경우에 한해, 새 터미널을 열어야 적용). 예전 `.zshrc`를 그대로 쓰면 이 명령과 `claude`의 권한 우회 함수가 없으니 [직접 추가](#after-install)하거나 같은 플래그로 실행하세요. 권한 확인·샌드박스를 끄는 모드라서 평소 쓰는 `codex`는 그대로 두었습니다 — **ego lite 작업을 할 때만, 믿을 수 있는 프로젝트에서** 쓰세요.
 - 권한 모드가 꺼져 있으면 에이전트가 ego lite를 실행하지 못하거나 승인 대기에서 멈출 수 있습니다.
 - ego-browser 스킬은 "브라우저가 필요하면 내장 브라우저나 다른 웹 도구보다 ego-browser를 우선 쓰라"고 안내합니다. 그래서 기본 MCP `playwright`·`chrome-devtools` 대신 ego lite가 쓰일 수 있습니다.
 - 에이전트가 사이트에서 로그인이나 확인을 요구하면 ego lite의 에이전트 Space에서 직접 마친 뒤 에이전트에게 계속 진행하라고 알려 주세요.
@@ -443,12 +453,12 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | | pyenv | 여러 Python 버전을 관리하는 도구 |
 | <img src="assets/icons/nvm.svg" width="20" height="20"> | nvm | 여러 Node.js 버전을 관리하는 도구 |
 | <img src="assets/icons/git.svg" width="20" height="20"> | git | 버전 관리 시스템 |
-| <img src="assets/icons/github.svg" width="20" height="20"> | gh | GitHub를 터미널에서 다루는 도구. coco-de 비공개 레포(co-bricks·skills) 접근에 필요한 로그인은 팀 공용 1Password 토큰으로 자동 처리됩니다(`gh auth login` + `gh auth setup-git`) — 안 되면 `gh auth login`으로 직접 로그인 |
+| <img src="assets/icons/github.svg" width="20" height="20"> | gh | GitHub를 터미널에서 다루는 도구. coco-de 비공개 레포(co-bricks·skills) 접근에 필요한 로그인은 팀 공용 1Password 토큰으로 자동 처리됩니다(`gh auth login` + `gh auth setup-git`) — 안 되면 브라우저 로그인으로 이어집니다 |
 | <img src="assets/icons/cocoapods.svg" width="20" height="20"> | cocoapods | iOS 라이브러리 의존성 관리자 |
 | <img src="assets/icons/fastlane.svg" width="20" height="20"> | fastlane | 앱 빌드·배포 자동화 도구 |
 | <img src="assets/icons/1password.svg" width="20" height="20"> | 서명 키체인 자동 해제 (선택) | 서명된 전용 helper만 읽는 login 키체인 암호화 사본으로 재부팅 후 사용자 로그인 때 laputa·fastlane_tmp를 엽니다. 설치: `--keychains-only install`, 확인: `--keychains-only status` |
-| | 디스크 자동 정리 | 맥 디스크를 조용히 채우는 '아무도 치우지 않는 파일'(테스트 임시 폴더 · 러너 캐시 사본 · Docker가 맥에 돌려주지 않은 공간)을 정해진 주기로 치우는 예약 작업 4개(러너 사본은 지우지 않고 같은 내용을 한 벌 크기로 합칩니다). 다시 등록: `--cleanup-only`, 확인: 설치 검증의 `디스크 자동 정리` 줄 |
-| | awscli | AWS(아마존 클라우드)를 터미널에서 다루는 도구 |
+| | 디스크 자동 정리 | 맥 디스크를 조용히 채우는 '아무도 치우지 않는 파일'(테스트 임시 폴더 · 러너 캐시 사본 · Docker가 맥에 돌려주지 않은 공간)을 정해진 주기로 치우는 예약 작업 4개(러너 사본은 지우지 않고 같은 내용을 한 벌 크기로 합칩니다)와 여유 공간이 부족하면 알려 주는 작업 1개. 다시 등록: `--cleanup-only`, 확인: 설치 검증의 `디스크 자동 정리` 줄 |
+| | awscli | AWS(아마존 클라우드)를 터미널에서 다루는 도구. 3.6단계에서 `aws login`으로 브라우저 로그인합니다 |
 | | colima | Docker Desktop 없이 가볍게 컨테이너를 실행하는 도구 |
 | <img src="assets/icons/docker.svg" width="20" height="20"> | docker / docker-compose | 컨테이너 실행 및 관리 CLI (colima와 함께 사용) |
 | <img src="assets/icons/zsh.svg" width="20" height="20"> | zsh-syntax-highlighting | 터미널 명령어에 색을 입혀 오타를 줄여주는 플러그인 |
@@ -458,7 +468,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | | maestro | 모바일 앱 화면을 자동으로 조작·촬영하는 CLI. Claude Code의 pixel-loop MCP가 이 도구를 통해 실행 중인 앱 화면을 확인합니다 (공식 설치 스크립트 `get.maestro.mobile.dev`로 설치) |
 | <img src="assets/icons/lefthook.svg" width="20" height="20"> | lefthook | 커밋·푸시하기 직전에 코드 정리·검사·테스트를 자동으로 돌려주는 **Git 훅 관리자**([evilmartians/lefthook](https://github.com/evilmartians/lefthook)). 실수로 형식이 어긋나거나 깨진 코드가 올라가는 걸 미리 막아 줍니다. 이 스크립트는 도구만 설치하며, 실제로 켜는 건 레포마다 한 번씩입니다 — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install`을 실행하세요(설정 파일이 없는 레포에서는 할 일 없음) |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | Claude Code | 터미널에서 대화하듯 코드를 작성·수정하는 Claude CLI (공식 설치 스크립트 `claude.ai/install.sh`로 설치, `~/.local/bin`) |
-| <img src="assets/icons/opencode.svg" width="20" height="20"> | OpenCode | 여러 AI 모델을 연결해 쓰는 코딩 CLI (`npm install -g opencode-ai`, 6.6단계) · 최초 실행 후 `/connect`로 모델 계정을 연결합니다 |
+| <img src="assets/icons/trail.png" width="20" height="20"> | trail (Trail-code) | 코드베이스 '지도'를 만들어 AI 에이전트가 파일을 덜 뒤지고 바로 찾게 해 주는 CLI입니다(옛 이름 graft · [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code)). 6.7단계에서 `DO_NOT_TRACK=1 npm install -g @trailhq/trail-code`로 설치한 뒤 `trail telemetry disable`로 **사용 통계를 꺼 둡니다**(하루 한 번 새 버전을 npm에 묻는 확인은 남습니다). 명령은 `trail`입니다 — 옛 `graft` 명령은 없습니다. 이 스크립트는 설치까지만 하며, 레포에 연결하는 `trail init`은 **선택 사항**입니다([설치 후 14번](#after-install) 참고) |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | ccstatusline | Claude Code 하단 상태줄을 모델·세션 비용·컨텍스트 사용량·git 상태까지 보여주는 두 줄짜리 정보 표시줄로 바꿔 주는 대화형 TUI 도구입니다([sirmalloc/ccstatusline](https://github.com/sirmalloc/ccstatusline)). 별도 설치가 필요 없고 `npx -y ccstatusline@latest`로 그때그때 실행하며(Node.js 필요), 뜨는 화면에서 위젯을 고르고 저장하면 `~/.claude/settings.json`에 자동 등록됩니다. 대화형 도구라 이 스크립트에서는 자동 등록되지 않는 경우가 대부분이며, 그때는 아래 awesome-statusline이 자동으로 대신 설치됩니다 |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | awesome-statusline | ccstatusline이 대화형이라 자동 등록에 실패했을 때 대신 설치되는 상태줄 도구입니다([AwesomeJun/CC-statusline](https://github.com/AwesomeJun/CC-statusline)). 크기를 인자로 주면(`curl -fsSL https://raw.githubusercontent.com/AwesomeJun/CC-statusline/main/install.sh \| bash -s -- small`) 완전 비대화형으로 설치되어 `~/.claude/settings.json`에 바로 등록됩니다. 이 스크립트는 크기 `small`로 자동 설치합니다 — 다른 크기(xs/s/m/l/xl)를 원하면 위 명령의 마지막 인자만 바꿔 다시 실행하면 됩니다 |
 | <img src="assets/icons/codex.png" width="20" height="20"> | codex | OpenAI의 터미널 AI 코딩 에이전트. `brew install --cask codex`로 설치하며, 처음 실행할 때 ChatGPT 계정으로 로그인합니다 |
@@ -471,7 +481,9 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 
 | | 도구 | 용도 |
 |---|---|---|
-| <img src="assets/icons/flutter.svg" width="20" height="20"> | fvm | Flutter 버전 관리자. 팀 표준 버전 **3.47.6**을 `fvm install 3.47.6` → `fvm global 3.47.6`으로 설치해 글로벌(기본) 버전으로 고정합니다. 예전에 stable로 세팅한 맥도 스크립트를 다시 실행하면 3.47.6으로 바뀝니다 |
+| <img src="assets/icons/flutter.svg" width="20" height="20"> | Flutter (최신 안정판) | 하나의 코드로 iOS·안드로이드·웹·데스크톱 앱을 만드는 프레임워크. 설치하는 시점의 최신 안정판을 아래 `fvm`으로 설치합니다 |
+| <img src="assets/icons/dart.svg" width="20" height="20"> | Dart | Flutter 앱과 서버를 작성하는 프로그래밍 언어. Flutter에 함께 들어 있어 따로 설치하지 않으며, `dart` 명령도 바로 쓸 수 있습니다 |
+| <img src="assets/icons/flutter.svg" width="20" height="20"> | fvm | Flutter 버전 관리자. 스크립트를 실행할 때 Flutter 공식 배포 목록에서 최신 안정판 번호를 조회해 `fvm install <버전>` → `fvm global <버전>`으로 설치하고 글로벌(기본) 버전으로 지정합니다. 다시 실행하면 그때의 최신 안정판으로 바뀌며, 예전 버전은 지워지지 않습니다(`fvm list`로 확인, `fvm remove <버전>`으로 삭제). 프로젝트별 버전은 레포의 `.fvmrc`를 따릅니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | DCM (Dart Code Metrics) | Dart 코드 품질 검사 도구. CI/자동화 모드 인증에 쓰는 이메일+키(`DCM_EMAIL`·`DCM_CI_KEY`)는 팀 공용 1Password 항목 `DCM CI CD`에서 자동 주입됩니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | coverage | 테스트가 코드의 어느 부분까지 확인했는지(커버리지)를 측정해 리포트로 만들어 줍니다 (`dart pub global activate`로 설치) |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | melos | 여러 패키지를 한 레포에 담은 프로젝트(모노레포)의 의존성 설치·스크립트 실행을 한 번에 처리해 줍니다 (`dart pub global activate`로 설치) |
@@ -479,9 +491,10 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | <img src="assets/icons/dart.svg" width="20" height="20"> | flutter_gen | 이미지·폰트 같은 파일과 색상을 코드에서 오타 없이 쓰도록 Dart 코드로 자동 생성해 줍니다 (`dart pub global activate`로 설치) |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | jaspr_cli | Dart로 웹사이트를 만드는 Jaspr 프레임워크의 CLI(개발 서버 실행·빌드) (`dart pub global activate`로 설치) |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | serverpod_cli | Serverpod 백엔드 프레임워크 CLI. pub.dev API로 지금 시점 실제 최신 버전(안정판 latest에 안 잡히는 베타·RC 포함)을 조회해 그 버전으로 설치하므로, 4.x → 5.x처럼 major가 올라가도 손대지 않아도 자동으로 따라갑니다 (jq/curl 조회 실패 시에만 안정판으로 대체 설치, `dart pub global activate`로 설치) |
-| <img src="assets/icons/dart.svg" width="20" height="20"> | marionette_mcp | 두 도구의 `marionette` MCP 서버 — 실행 중인 Flutter 앱을 위젯 단위로 조작합니다 (`dart pub global activate`로 설치) |
+| <img src="assets/icons/dart.svg" width="20" height="20"> | marionette_mcp | Claude Code의 `marionette` MCP 서버 — 실행 중인 Flutter 앱을 위젯 단위로 조작합니다 (`dart pub global activate`로 설치) |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | mcp_server_dart | 추가 Dart MCP 패키지 (`dart pub global activate`로 설치). 기본 `dart` MCP는 SDK에 포함된 공식 `dart mcp-server`로 등록합니다 |
 | <img src="assets/icons/firebase.svg" width="20" height="20"> | flutterfire_cli | Flutter 프로젝트를 Firebase 프로젝트와 연동해주는 CLI(`flutterfire configure` 등). pub.dev 공개 패키지라 GitHub 인증 없이 설치됩니다 (`dart pub global activate`로 설치) |
+| <img src="assets/icons/dart.svg" width="20" height="20"> | coarc (co_arc) | 팀 컴퓨터를 GitHub Actions 실행기(셀프 호스티드 러너)로 등록하고 상태를 보는 터미널 도구. 공개 레포 [`coco-de/co-package`](https://github.com/coco-de/co-package/tree/main/packages/co_arc)에서 바로 설치하며(`dart pub global activate --source git`), 쓸 때는 `gh auth login`이 필요합니다 |
 | <img src="assets/icons/dart.svg" width="20" height="20"> | cob (co-bricks) | Mason bricks(코드 스캐폴딩 템플릿) 동기화·관리 CLI. `cc-bricks` 플러그인이 Feature/프로젝트를 빠르게 생성할 때 사용합니다 (`dart pub global activate --source git`로 설치 — 비공개 레포라 GitHub 인증 필요, 보통 위 `gh`에서 1Password로 자동 처리됨) |
 
 **클라우드 / 언어 런타임**
@@ -530,16 +543,17 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 
 ## 🧹 디스크 자동 정리
 
-개발하다 보면 맥 디스크가 **'쓰고 나서 아무도 치우지 않는 파일'** 로 조금씩 찹니다. 전체 설치의 9.5단계가 그런 파일을 정해진 주기로 치우는 macOS 예약 작업(launchd) 4개를 등록합니다. 이미 세팅한 맥은 `./mac-setup.sh --cleanup-only`로 이 단계만 실행하면 됩니다.
+개발하다 보면 맥 디스크가 **'쓰고 나서 아무도 치우지 않는 파일'** 로 조금씩 찹니다. 전체 설치의 9.5단계가 그런 파일을 정해진 주기로 치우는 macOS 예약 작업(launchd) 4개와, 여유 공간이 부족하면 알려 주는 작업 1개를 등록합니다. 이미 세팅한 맥은 `./mac-setup.sh --cleanup-only`로 이 단계만 실행하면 됩니다.
 
 | 작업 | 주기 | 치우는 것 |
 |---|---|---|
 | `im.cocode.dart-tmp-cleanup` | 15분마다 | Flutter·Dart 테스트를 중간에 끊으면 임시 폴더에 남는 `dart_test.kernel.*`·`flutter_tools.*` (개당 수 GB~수십 GB) |
-| `im.cocode.runner-cache-cleanup` | 하루마다 | self-hosted 러너가 러너마다 따로 둔 캐시 사본과 오래 쓰지 않은 작업 폴더. 러너가 없는 맥은 할 일이 없습니다 |
-| `im.cocode.docker-disk-cleanup` | 하루마다 | Colima의 오래된 빌드 캐시·주인 없는 익명 볼륨, 그리고 VM 안에서 지운 공간을 맥으로 돌려주기(`fstrim`). Colima가 꺼져 있으면 쉽니다 |
+| `im.cocode.runner-cache-cleanup` | 매일 04:10 | self-hosted 러너가 러너마다 따로 둔 캐시 사본, 오래 쓰지 않은 작업 폴더, 어느 저장소도 쓰지 않는 Flutter SDK, 상한보다 커진 러너별 캐시. 러너가 없는 맥은 할 일이 없습니다 |
+| `im.cocode.docker-disk-cleanup` | 매일 04:40 | Colima의 오래된 빌드 캐시·주인 없는 익명 볼륨, 그리고 VM 안에서 지운 공간을 맥으로 돌려주기(`fstrim`). Colima가 꺼져 있으면 쉽니다 |
 | `im.cocode.runner-cache-dedupe` | 하루마다 | self-hosted 러너가 러너마다 따로 받은 **같은 Flutter SDK·pub·Gradle 캐시**를 지우지 않고 복제본으로 바꿔 한 벌 크기로 합치기. 러너가 둘 미만인 맥은 할 일이 없습니다 |
+| `im.cocode.disk-space-watch` | 1시간마다 | 치우지 않습니다. 여유 공간을 기록하고 전체의 20% 아래로 떨어지면 macOS 알림을 띄웁니다 |
 
-**실행 중이거나 최근에 쓴 것은 건드리지 않습니다.** 쓰는 프로세스가 없고, 그 안에서 바뀐 파일이 정해진 시간(테스트 임시 폴더 70분~6시간 · 러너 캐시 72시간 · 러너 작업 폴더 14일) 동안 하나도 없을 때만 지웁니다. Docker 이미지·컨테이너·이름 붙은 볼륨은 지우지 않고, Colima를 켜거나 끄지도 않습니다. 사본 합치기는 아무것도 지우지 않습니다 — 잡을 돌리는 러너와 공용 캐시는 읽기만 하고, 쉬는 러너의 파일 중 내용이 같은 것만 복제본으로 바꿉니다.
+**실행 중이거나 최근에 쓴 것은 건드리지 않습니다.** 쓰는 프로세스가 없고, 그 안에서 바뀐 파일이 정해진 시간(테스트 임시 폴더 70분~6시간 · 러너 캐시 72시간 · 러너 작업 폴더 14일 · 안 쓰는 Flutter SDK 7일) 동안 하나도 없을 때만 지웁니다. 상한보다 커진 러너별 캐시만은 매일 쓰더라도, 그 러너가 쉬고 1시간 동안 바뀐 파일이 없으면 비웁니다. Docker 이미지·컨테이너·이름 붙은 볼륨은 지우지 않고, Colima를 켜거나 끄지도 않습니다. 사본 합치기는 아무것도 지우지 않습니다 — 잡을 돌리는 러너와 공용 캐시는 읽기만 하고, 쉬는 러너의 파일 중 내용이 같은 것만 복제본으로 바꿉니다.
 
 ```bash
 launchctl list | grep im.cocode                      # 네 작업이 보이면 등록된 것
@@ -556,7 +570,7 @@ DRY_RUN=1 sh ~/.local/bin/dedupe-runner-cache.sh     # 바꾸지 않고 합칠 �
 
 <a id="default-mcp"></a>
 
-### 🔌 OpenCode·Claude Code 기본 MCP 10개
+### 🔌 Claude Code 기본 MCP 11개
 
 | | 등록 이름 | 하는 일 · 실행 방법 | 인증·준비 |
 |---|---|---|---|
@@ -568,66 +582,54 @@ DRY_RUN=1 sh ~/.local/bin/dedupe-runner-cache.sh     # 바꾸지 않고 합칠 �
 | <img src="assets/icons/mobbin.png" width="20"> | `mobbin` | 실제 제품의 디자인 사례 검색 · `https://api.mobbin.com/mcp` | 최초 OAuth 로그인 + Mobbin Pro·Team·Enterprise 플랜 |
 | <img src="assets/icons/slack.png" width="20"> | `slack` | 팀 메시지 읽기·쓰기 · `npx -y @modelcontextprotocol/server-slack` | `SLACK_TEAM_ID` + `SLACK_BOT_TOKEN` |
 | <img src="assets/icons/zenhub.png" width="20"> | `zenhub` | 이슈 보드 관리 · `https://api.zenhub.com/mcp` | `ZENHUB_API_TOKEN`, 팀 워크스페이스 자동 지정 |
-| <img src="assets/icons/dia.png" width="20"> | `chrome-devtools` | 실행 중인 Dia의 브라우저·네트워크·성능 분석 · `npx -y chrome-devtools-mcp@latest --autoConnect --user-data-dir="$HOME/Library/Application Support/Dia/User Data"` | Node.js LTS + Dia 실행·리모트 디버깅 허용 ([설정 순서](#dia-remote-debugging)) |
+| <img src="assets/icons/law.png" width="20"> | `law-mcp` | 한국 법령 조문·시행일·벌칙 조회(법제처 공식·읽기 전용) · `https://www.law.go.kr/lawmcp` | 인증 없음. 조회 질문이 법제처 서버로 전송되므로 제품명·회사명·미공개 기획은 적지 않습니다 |
+| <img src="assets/icons/chrome.svg" width="20"> | `chrome-devtools` | 별도로 실행한 Chrome의 브라우저·네트워크·성능 분석 · `npx -y chrome-devtools-mcp@latest` | Node.js LTS + Chrome |
 | <img src="assets/icons/playwright.png" width="20"> | `playwright` | 웹 화면 자동 조작·검증 · `npx -y @playwright/mcp@latest --browser chrome` | Node.js LTS + Chrome |
 
-등록 위치는 Claude Code의 `~/.claude.json`(`mcpServers`, 사용자 범위)과 OpenCode의 `~/.config/opencode/opencode.json`(`mcp`)입니다. `XDG_CONFIG_HOME`을 지정했다면 OpenCode는 그 아래에 저장합니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 10개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 기존 `opencode.jsonc`에 같은 이름의 MCP가 있으면 그 설정이 우선합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
+등록 위치는 Claude Code의 `~/.claude.json`(`mcpServers`, 사용자 범위)입니다. 기존 파일은 최초 한 번 `.bak`으로 백업하고, 기본 11개 정의만 갱신하며 다른 설정·MCP는 유지합니다. 예전 팀 Docker 등록명 `mcp-atlassian`은 `atlassian`으로 통합합니다.
 
-실제 토큰 대신 Claude Code에는 `${VAR}`, OpenCode에는 `{env:VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 `~/.zshrc`에 주입됩니다. **새 터미널에서 두 도구를 완전히 종료했다 다시 실행**하고 아래를 확인하세요. OpenCode 모델 계정은 `/connect`로 연결합니다.
+실제 토큰 대신 Claude Code에는 `${VAR}` 참조가 저장됩니다. ZenHub·Jira·Slack 토큰은 기존 1Password 단계에서 `~/.zshrc`에 주입됩니다. **새 터미널에서 Claude Code를 완전히 종료했다 다시 실행**하고 아래를 확인하세요.
+
+> 예전 스크립트가 설치한 OpenCode와 그 설정은 이 스크립트가 지우지 않습니다. 필요 없으면 `npm uninstall -g opencode-ai` 로 직접 지우세요.
 
 ```bash
 claude mcp list               # 실제 연결 상태 확인 · Claude Code 안에서는 /mcp
-opencode mcp auth figma       # 최초 Figma 로그인
-opencode mcp auth mobbin      # 최초 Mobbin 로그인
-opencode mcp list             # 실제 연결 상태 확인
 ```
 
 Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. 스크립트의 `✓ 등록됨`은 설정 저장 확인이며 로그인·서버 연결 성공과는 다릅니다. 브라우저 MCP 패키지는 최초 연결 때 `npx`가 내려받습니다. 전체 스크립트를 재실행하면 이 등록도 갱신됩니다(`--dart-only`·`--env-only`는 각자의 단계만 실행합니다).
 
-<a id="dia-remote-debugging"></a>
-
-#### 🌐 Dia 리모트 디버깅 설정
-
-1. **Dia를 실행**하고 주소창에 `dia://inspect/#remote-debugging`을 입력하세요.
-2. **Allow remote debugging for this browser instance**를 켭니다. 화면에 **Server running at 127.0.0.1:9222**처럼 서버 주소가 표시되는지 확인하세요.
-3. **OpenCode·Claude Code를 완전히 종료했다 다시 실행**하세요. 연결 허용 창이 Dia에 뜨면 허용합니다.
-4. Claude Code의 `/mcp` 또는 `opencode mcp list`에서 연결을 확인하고, AI에 **“Dia에서 열린 탭 목록을 확인해 줘”**라고 요청해 실제 브라우저 연결까지 확인하세요. MCP 등록·서버 시작 성공만으로 Dia 탭에 연결됐다는 뜻은 아닙니다.
-
-설치 스크립트는 두 도구의 `chrome-devtools`에 `--autoConnect`와 **현재 사용자의 Dia 프로필 경로**(`~/Library/Application Support/Dia/User Data`)를 저장합니다. MCP는 이 폴더의 `DevToolsActivePort`에서 현재 포트와 WebSocket 주소를 읽으므로, `9222`나 재시작할 때 바뀌는 주소를 설정에 고정할 필요가 없습니다. Dia의 이 설정은 HTTP 조회(`/json/version`)가 `404`를 반환할 수 있어 `--browser-url=http://127.0.0.1:9222` 대신 이 연결 방식을 사용합니다.
-
-**연결이 안 되면:** Dia 실행 여부 → 허용 체크박스 → 연결 허용 창을 확인한 뒤 두 AI 도구를 재시작하세요. `DevToolsActivePort`를 찾지 못한다면 프로필 경로를 확인합니다. `opencode.jsonc`에 예전 `chrome-devtools`가 남아 있다면 위 인자에 맞게 갱신하세요. Dia가 꺼져 있거나 허용하지 않아도 나머지 설치·MCP 등록은 진행됩니다.
-
-`playwright`는 별도 Chrome을 사용하는 웹 자동화 도구입니다. Windows·Linux의 `chrome-devtools`도 각 OS에서 설치하는 Chrome을 사용합니다.
+브라우저 디버깅은 **`chrome-devtools` MCP가 별도 Chrome을 실행**하는 방식입니다. 예전에 Dia 연결로 등록했던 맥도 스크립트를 다시 실행하면 이 방식으로 바뀝니다. 내가 로그인해 둔 브라우저에서 에이전트가 일해야 한다면 [ego lite](#ego-lite)를 쓰세요.
 
 스크립트 맨 마지막에 아래 항목들의 버전을 자동으로 출력해서, 잘 설치됐는지 바로 확인할 수 있게 해줍니다.
 
 ```
 brew    : ...
 Xcode.app: ...
-디스크 자동 정리: ✓ 4종 등록됨 (기록: ~/Library/Logs/ 의 *-cleanup.log · runner-cache-dedupe.log)
+디스크 자동 정리: ✓ 5종 등록됨 (기록: ~/Library/Logs/ 의 *-cleanup.log · runner-cache-dedupe.log · disk-space-watch.log)
 xcode-select: ...
-ZenHub 확장(Chrome/Dia): ...
+1Password Nightly 확장(Chrome·ego lite): ...
 Stats.app: ...
+Caffeine.app: ...
 ego lite: ...
 fvm     : ...
 flutter : ...
+dart    : ...
 go      : ...
 python  : ...
 node    : ...
 npm     : ...
 claude  : ...
-opencode: ...
 codex   : ...
 agy(antigravity): ...
 slack   : ...
 lefthook: ...
+trail   : ...
+trail 통계: ...
 상태줄(statusline): ...
 git email: ...
 GitHub 인증(gh): ...
+AWS 로그인: ...
 mcp:claude:figma: ✓ 등록됨 (연결·인증은 새 세션에서 확인)
-mcp:opencode:figma: ✓ 등록됨 (연결·인증은 새 세션에서 확인)
-mcp:claude:chrome-devtools: ✓ Dia 연결 설정 등록됨 (Dia에서 디버깅 허용 후 실제 연결 확인)
-mcp:opencode:chrome-devtools: ✓ Dia 연결 설정 등록됨 (Dia에서 디버깅 허용 후 실제 연결 확인)
 op(1Password CLI): ...
 mcp:zenhub: ...
 mcp:atlassian(jira): ...
@@ -640,6 +642,7 @@ dart 기본 패키지: ...
 marionette: ...
 mcp_server_dart: ...
 flutterfire_cli: ...
+coarc(co_arc): ...
 cob(co-bricks): ...
 cocode-skills: ...
 android : ...
@@ -652,9 +655,11 @@ Orca 전체 디스크 접근: ...
 
 > `Stats.app`은 메뉴막대에 시스템 사용량을 띄워 주는 앱이라, **설치됨과 메뉴막대에 보임이 다릅니다**. 여기 `✓ 설치됨`이 찍혀도 메뉴막대에 아무것도 없다면 아직 한 번도 실행하지 않은 것이니 `open -a Stats`로 최초 1회 실행해 주세요.
 
-> `ego lite`도 **설치됨과 에이전트에서 쓸 수 있음이 다릅니다**. `✓ 설치됨 — 아직 첫 실행 전입니다`가 나오면 앱은 깔렸지만 `ego-browser` 명령과 에이전트용 스킬은 아직 없는 상태이니, `open -a "ego lite"`로 최초 1회 실행해 첫 설정을 마쳐 주세요. 마친 뒤에는 `ego-browser 명령 ✓ · 에이전트 스킬 — Claude Code ✓ · Codex·OpenCode ✓`가 보여야 준비 완료입니다. `❌`는 ego lite가 아직 만들지 못한 것이니, 첫 설정을 마쳤는지 확인하고 ego lite를 완전히 종료했다 다시 실행해 보세요(에이전트는 먼저 설치돼 있어야 스킬이 들어갑니다). 스킬이 있는데 에이전트에서 안 보일 때만 그 에이전트를 완전히 종료했다가 다시 실행하면 됩니다. 스크립트를 다시 돌리지 않고 지금 상태만 보려면 `command -v ego-browser`와 `ls ~/.claude/skills/ego-browser ~/.agents/skills/ego-browser`를 실행하세요. 자세한 내용은 [ego lite](#ego-lite)에 있습니다.
+> `ego lite`도 **설치됨과 에이전트에서 쓸 수 있음이 다릅니다**. `✓ 설치됨 — 아직 첫 실행 전입니다`가 나오면 앱은 깔렸지만 `ego-browser` 명령과 에이전트용 스킬은 아직 없는 상태이니, `open -a "ego lite"`로 최초 1회 실행해 첫 설정을 마쳐 주세요. 마친 뒤에는 `ego-browser 명령 ✓ · 에이전트 스킬 — Claude Code ✓ · Codex ✓`가 보여야 준비 완료입니다. `❌`는 ego lite가 아직 만들지 못한 것이니, 첫 설정을 마쳤는지 확인하고 ego lite를 완전히 종료했다 다시 실행해 보세요(에이전트는 먼저 설치돼 있어야 스킬이 들어갑니다). 스킬이 있는데 에이전트에서 안 보일 때만 그 에이전트를 완전히 종료했다가 다시 실행하면 됩니다. 스크립트를 다시 돌리지 않고 지금 상태만 보려면 `command -v ego-browser`와 `ls ~/.claude/skills/ego-browser ~/.agents/skills/ego-browser`를 실행하세요. 자세한 내용은 [ego lite](#ego-lite)에 있습니다.
 
 > `lefthook`은 커밋·푸시 직전에 검사를 자동으로 돌려주는 Git 훅 관리자입니다. 여기 버전이 찍히면 도구는 준비된 것이고, **실제로 켜는 건 레포마다 한 번씩**입니다 — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install`을 실행하세요(설정 파일이 없는 레포에서는 할 일 없음).
+
+> `trail`은 코드베이스 지도를 만들어 AI 에이전트를 돕는 CLI(Trail-code)입니다. 여기 버전이 찍히면 도구는 준비된 것이고, `trail 통계:` 줄에 `off`가 보이면 사용 통계가 꺼진 상태입니다. `❌`이면 안내된 수동 설치 명령(`DO_NOT_TRACK=1 npm install -g @trailhq/trail-code`)을 실행한 뒤 `trail telemetry disable`을 한 번 실행하세요(Node.js 22.3 이상이 필요하며 6단계의 nvm LTS가 만족합니다). 레포에 연결하는 `trail init`은 **선택 사항**이라 설치만으로는 아무 레포도 바뀌지 않습니다.
 
 > `GitHub 인증(gh)`이 `❌`이면 바로 아래 `cob(co-bricks)`·`cocode-skills` 둘 다 설치되지 않습니다 — 둘 다 coco-de의 비공개 레포라 GitHub 로그인이 필요하기 때문입니다. 보통은 팀 공용 1Password 항목("API Token" 볼트 > "GitHub API Token" > credential 필드)으로 자동 로그인되며, 항목이 없거나 실패했다면 `gh auth login`을 직접 실행한 뒤 스크립트를 다시 실행하세요.
 >
@@ -678,17 +683,23 @@ Orca 전체 디스크 접근: ...
 
 1. 새 터미널을 열거나 `source ~/.zshrc` 실행
 2. **Orca를 완전히 종료(⌘Q, 메뉴막대 아이콘까지)했다가 다시 실행** — 9단계에서 켠 **전체 디스크 접근 권한**은 앱이 시작하는 시점에 읽히기 때문에, 재시작 전에는 적용되지 않습니다. 권한을 아직 안 켰거나 폴더 허용 창이 계속 뜬다면 `./mac-setup.sh --perms-only`로 안내를 다시 받을 수 있습니다 (아래 [🔐 Orca 전체 디스크 접근 권한](#orca-full-disk-access) 참고)
-3. **macOS 기본 Terminal.app을 쓰고 있었다면** 폰트가 이미 **MesloLGS NF**로 자동 적용되어 있습니다(7.5단계) — 별도로 할 일 없습니다. **iTerm2 등 다른 터미널 앱**을 쓰고 있었다면 그 앱의 환경설정에서 폰트를 **MesloLGS NF**로 직접 변경해주세요 — 폰트 자체는 자동 설치되지만, 실제로 사용하도록 선택하는 건 직접 해주셔야 powerlevel10k 아이콘이 깨지지 않습니다
+3. **macOS 기본 Terminal.app을 쓰고 있었다면** 폰트가 **MesloLGS NF**로 자동 적용됩니다(7.5단계) — 설치 검증의 `터미널 글꼴` 줄이 `✓`면 할 일이 없습니다. 프롬프트 아이콘이 `?`로 깨지고 `❌`가 나오면 Terminal을 완전히 종료(⌘Q)했다 다시 켠 뒤 스크립트를 재실행하세요. **iTerm2 등 다른 터미널 앱**을 쓰고 있었다면 그 앱의 환경설정에서 폰트를 **MesloLGS NF**로 직접 변경해주세요 — 폰트 자체는 자동 설치되지만, 실제로 사용하도록 선택하는 건 직접 해주셔야 powerlevel10k 아이콘이 깨지지 않습니다
 4. `p10k configure` 실행 — 아직 p10k 테마 설정을 해본 적이 없다면
 5. Android Studio 실행 후 `flutter doctor`로 최종 확인 — SDK/NDK/에뮬레이터/AVD는 스크립트가 이미 자동으로 설치·구성해 두었으므로 첫 실행 설치 마법사를 따로 진행할 필요는 없습니다
 6. **(선택) `colima start` 미리 실행 — Jira(Atlassian) MCP를 쓰려면 필요합니다** (아래 🐳 안내 참고). Jira MCP는 docker 컨테이너로 뜨는데, colima가 그 docker 데몬입니다. 이제 `claude`/`cld` 실행 시 꺼져 있으면 자동으로 켜주지만, 최초 기동엔 수십 초가 걸릴 수 있어 미리 켜두면 더 빠릅니다
 7. `claude` 실행 후 Claude Code 로그인 (함께 설치된 `codex`는 ChatGPT 계정, `agy`(Antigravity)는 Google 계정으로 각각 처음 실행할 때 한 번 로그인). Claude Code 하단 상태줄(모델·비용·컨텍스트·git 상태)은 6.5단계에서 이미 자동으로 설정됐을 겁니다 — `ccstatusline`이 대화형이라 등록에 실패하면 `awesome-statusline`(size: small)이 자동으로 대신 등록됩니다. 직접 위젯을 골라 커스터마이징하고 싶다면 `npx -y ccstatusline@latest`를, 다른 크기로 바꾸고 싶다면 `curl -fsSL https://raw.githubusercontent.com/AwesomeJun/CC-statusline/main/install.sh | bash -s -- <크기>`를 실행하면 됩니다(크기: xs/s/m/l/xl). 되돌리려면 `~/.claude/settings.json`의 `statusLine` 키만 지우면 됩니다
-8. **Dia 리모트 디버깅 허용 + 두 AI 도구 재시작 + Figma·Mobbin OAuth 로그인**을 마치세요([기본 MCP 표](#default-mcp)). Dia의 `dia://inspect/#remote-debugging`에서 허용 체크박스를 켜고 연결 허용 창을 확인합니다([설정 순서](#dia-remote-debugging)). Claude Code에서는 `/mcp`, OpenCode에서는 `opencode mcp auth figma`·`opencode mcp auth mobbin`을 실행합니다. zenhub·atlassian·slack은 아래 팀 공용 토큰으로 인증됩니다
-9. **설치 검증에 `GitHub 인증(gh): ❌`가 찍혔다면** — `cob(co-bricks)`·`cocode-skills` 둘 다 설치되지 않습니다. 팀 공용 1Password 항목("API Token" 볼트 > "GitHub API Token")으로 자동 로그인을 시도하니, 항목이 없다면 팀 관리자에게 생성을 요청하세요. 그래도 안 되면 `gh auth login`으로 직접 로그인한 뒤 스크립트를 다시 실행하면 됩니다 (`cob(co-bricks)`만 다시 깔면 되는 상황이라면 `./mac-setup.sh --dart-only`가 더 빠릅니다 — `cocode-skills`는 전체 재실행이 필요합니다)
+8. **Claude Code 재시작 + Figma·Mobbin OAuth 로그인**을 마치세요([기본 MCP 표](#default-mcp)). Claude Code에서 `/mcp`를 실행합니다. zenhub·atlassian·slack은 아래 팀 공용 토큰으로 인증됩니다
+9. **설치 검증에 `GitHub 인증(gh): ❌`가 찍혔다면** — `cob(co-bricks)`·`cocode-skills` 둘 다 설치되지 않습니다. 팀 공용 1Password 항목("API Token" 볼트 > "GitHub API Token")으로 자동 로그인을 시도하니, 항목이 없다면 팀 관리자에게 생성을 요청하세요. 그래도 안 되면 `gh auth login`으로 직접 로그인한 뒤 스크립트를 다시 실행하면 됩니다 (`cob(co-bricks)`만 다시 깔면 되는 상황이라면 `./mac-setup.sh --dart-only`가 더 빠릅니다 — `cocode-skills`는 전체 재실행이 필요합니다). `AWS 로그인: ❌`는 AWS를 쓰는 분만 `aws login`을 실행하면 됩니다(로그인이 만료됐을 때도 같습니다)
 10. Slack CLI로 직접 앱/워크플로를 개발하려면 `slack login`으로 워크스페이스 인증(최초 1회) — Claude Code의 `slack` MCP는 이 로그인과 무관하게 아래 팀 공용 토큰으로 별도 인증됩니다
 11. **Git 훅(lefthook)은 레포마다 한 번씩 켜기** — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install`을 실행하면, 그 레포에서 커밋·푸시할 때 포맷/린트/테스트가 자동으로 돌아갑니다 (설정 파일이 없는 레포에서는 할 일 없음)
-12. **Stats(시스템 모니터)를 최초 1회 실행** — `open -a Stats`. 설치만으로는 메뉴막대에 나타나지 않고, 한 번 실행해야 CPU·메모리·디스크·네트워크 사용량이 메뉴막대에 표시됩니다. 실행 후 Stats 설정에서 **"로그인 시 시작"** 을 켜 두면 다음부터는 자동으로 떠 있습니다
-13. **ego lite(에이전트용 브라우저)를 최초 1회 실행해 첫 설정 마치기** — `open -a "ego lite"`. Chrome 데이터를 가져올지 한 번 묻고, 끝나면 `ego-browser` 명령과 에이전트용 스킬이 자동으로 등록됩니다. 이미 켜 둔 에이전트는 **완전히 종료했다가 다시 실행**하고, 권한 확인 없는 모드로 실행하세요(Claude Code는 `claude` 그대로 · Codex는 `codex-ego` · OpenCode는 `opencode-ego` — 새 터미널에서 적용). 그다음 에이전트에서 `/ego-browser`(Codex는 `/ego` 입력 후 선택 — 데스크톱 앱 기준, 터미널은 `ego-browser` 스킬을 불러온 뒤 작업 입력)로 스킬을 불러오면 됩니다 ([에이전트별 사용법](#ego-lite-agents))
+12. **Stats(시스템 모니터)를 최초 1회 실행** — `open -a Stats`. 설치만으로는 메뉴막대에 나타나지 않고, 한 번 실행해야 CPU·메모리·디스크·네트워크 사용량이 메뉴막대에 표시됩니다. 실행 후 Stats 설정에서 **"로그인 시 시작"** 을 켜 두면 다음부터는 자동으로 떠 있습니다. **Caffeine(잠자기 방지)** 도 `open -a Caffeine`으로 최초 1회 실행하면 메뉴막대에 커피잔이 나타납니다
+13. **ego lite(에이전트용 브라우저)를 최초 1회 실행해 첫 설정 마치기** — `open -a "ego lite"`. Chrome 데이터를 가져올지 한 번 묻고, 끝나면 `ego-browser` 명령과 에이전트용 스킬이 자동으로 등록됩니다. 이미 켜 둔 에이전트는 **완전히 종료했다가 다시 실행**하고, 권한 확인 없는 모드로 실행하세요(Claude Code는 `claude` 그대로 · Codex는 `codex-ego` — 새 터미널에서 적용). 그다음 에이전트에서 `/ego-browser`(Codex는 `/ego` 입력 후 선택 — 데스크톱 앱 기준, 터미널은 `ego-browser` 스킬을 불러온 뒤 작업 입력)로 스킬을 불러오면 됩니다 ([에이전트별 사용법](#ego-lite-agents))
+14. **(선택) Trail-code(`trail`)를 레포에서 쓰기** — AGENTS.md가 trail 안내를 담은 프로젝트 폴더에서 **먼저 `trail init --dry-run`**으로 어떤 파일이 생기고 바뀌는지 확인하세요. 괜찮을 때만 `trail init`을 실행합니다(필수가 아닙니다).
+    - 내 PC 전체 설정(`~/.claude` 등)을 건드리고 싶지 않다면 `trail init --no-global`을 쓰세요. 그래도 그 레포 안의 `.claude/settings.local.json`에는 훅이 들어갑니다.
+    - `trail init`이 만드는 `.claude/settings.json`·`.trail/`을 커밋할지는 레포 성격에 따라 팀이 정합니다. 이 문서는 어느 쪽도 권하지 않습니다.
+    - `trail init`은 내 Claude 메모·과거 대화를 읽어 `.trail/learnings/`에 저장할 수 있습니다. **커밋하기 전에 그 폴더의 내용을 꼭 확인하세요.**
+    - 새로 만든 작업 폴더(git worktree)에는 지도가 자동으로 생기지 않으니 `trail build`를 한 번 실행하세요. 이후에는 질의할 때 바뀐 부분만 자동으로 갱신됩니다.
+    - 사용 통계는 꺼 둔 상태입니다(`trail telemetry status`로 확인).
 
 > ✉️ **Git 이메일 (실행 중 입력)**: 스크립트 실행 도중 Git 설정 단계(3.2)에서 커밋에 사용할 회사 이메일을 물어봅니다. 입력하면 `git config --global user.email`에 저장되고, 이미 설정된 맥이라면 묻지 않고 건너뜁니다. `s` + Enter로 건너뛸 수도 있으며, 그 경우 나중에 터미널에서 `git config --global user.email <이메일>`을 직접 실행하면 됩니다.
 
@@ -739,14 +750,14 @@ Orca 전체 디스크 접근: ...
 >
 > - **왜 docker가 필요한가?** Jira MCP는 파이썬 서버라서, 팀 전원이 똑같이 동작하도록 **docker 컨테이너**로 실행됩니다. colima가 그 docker 엔진입니다.
 > - **자동 기동이 안 보이면**: 최초 콜드 스타트는 수십 초가 걸릴 수 있습니다 — `🐳 colima(docker) 데몬이 꺼져 있어 ...` 메시지가 뜨면 정상 동작 중이니 기다려 주세요. 미리 켜두고 싶다면 터미널에서 `colima start`를 직접 실행해도 됩니다.
-> - **그래도 안 될 때**: Claude Code의 `/mcp` 또는 `opencode mcp list`에서 `atlassian`이 연결 실패로 뜨면 `colima start`를 직접 실행하고 **새 터미널에서 두 도구를 다시 켜세요**. `docker info`가 에러 없이 나오면 데몬이 켜진 상태입니다. `.zshrc`의 자동 기동 함수는 Claude Code용이므로 OpenCode 사용 전에는 `colima start`가 필요합니다.
+> - **그래도 안 될 때**: Claude Code의 `/mcp`에서 `atlassian`이 연결 실패로 뜨면 `colima start`를 직접 실행하고 **새 터미널에서 Claude Code를 다시 켜세요**. `docker info`가 에러 없이 나오면 데몬이 켜진 상태입니다.
 > - 참고: ZenHub·figma·slack 등 다른 MCP는 docker가 필요 없습니다. **Jira MCP만** docker로 뜹니다.
 
 > 🔑 **ZenHub·Jira·Slang GPT·DCM·Slack·TypeSafe·OpenAI·GitHub 토큰 · 1Password CLI 설정 (실행 중 안내됨)**
 >
 > **이게 무슨 단계인가요?** ZenHub(이슈 보드)·Jira·Slack을 Claude Code에서 쓰거나, 다국어 문구를 자동 번역하는 `slang_gpt`, 코드 품질 검사 도구 `DCM`을 CI 모드로 인증하거나, TypeSafe의 판단형 AI 모델(Jev)이나 OpenAI의 AI 모델을 부르려면 비밀번호 같은 **토큰/키** 값이 필요합니다. 이 값은 사람마다 복사해 붙여넣지 않도록 **팀 공용 1Password 금고**에 넣어 두었고, **1Password CLI(`op`)** 가 그 금고를 대신 열어 읽어옵니다. `op`는 1Password의 터미널 버전이라고 보시면 되고, 아래 설정은 `op`에게 **"1Password 앱에 이미 로그인해 둔 상태를 그대로 써도 된다"** 고 허락해 주는 과정입니다. (Jira는 예전엔 `/mcp` OAuth 로그인을 매번 해야 했지만, ZenHub처럼 팀 공용 토큰 방식으로 통일했습니다.)
 >
-> 스크립트 실행 도중 토큰 주입 단계(ZenHub 8.5 · Jira 8.6 · Slang GPT 8.7 · DCM 8.8 · Slack 8.9 · TypeSafe 8.10 · OpenAI 8.11)에서 1Password 준비가 안 돼 있으면 **화면이 잠깐 멈추고 같은 내용의 안내**가 뜹니다. 아래를 마친 뒤 **Enter**를 누르면 팀 공용 토큰이 자동으로 `~/.zshrc`에 주입됩니다 (지금 하기 어려우면 `s` + Enter로 건너뛰고, 나중에 `./mac-setup.sh --env-only`로 토큰만 다시 주입하면 됩니다 — 전체 설치를 다시 돌릴 필요가 없습니다). 멈춰서 물어보는 건 ZenHub(8.5) 한 곳뿐이고, **op 설정을 한 번만 마치면 ZenHub·Jira·Slang GPT·DCM·Slack·TypeSafe·OpenAI 토큰이 함께 주입됩니다.**
+> 1Password CLI 연결은 GitHub 로그인 전(3.35단계)에 먼저 안내합니다. 그때 건너뛰었다면 스크립트 실행 도중 토큰 주입 단계(ZenHub 8.5 · Jira 8.6 · Slang GPT 8.7 · DCM 8.8 · Slack 8.9 · TypeSafe 8.10 · OpenAI 8.11)에서 1Password 준비가 안 돼 있으면 **화면이 잠깐 멈추고 같은 내용의 안내**가 뜹니다. 아래를 마친 뒤 **Enter**를 누르면 팀 공용 토큰이 자동으로 `~/.zshrc`에 주입됩니다 (지금 하기 어려우면 `s` + Enter로 건너뛰고, 나중에 `./mac-setup.sh --env-only`로 토큰만 다시 주입하면 됩니다 — 전체 설치를 다시 돌릴 필요가 없습니다). 멈춰서 물어보는 건 ZenHub(8.5) 한 곳뿐이고, **op 설정을 한 번만 마치면 ZenHub·Jira·Slang GPT·DCM·Slack·TypeSafe·OpenAI 토큰이 함께 주입됩니다.**
 >
 > **설정 방법 — 1Password 앱에서**
 >
@@ -799,7 +810,7 @@ Orca 전체 디스크 접근: ...
 >
 > **Slack MCP 토큰(SLACK_TEAM_ID·SLACK_BOT_TOKEN)은 무엇에 쓰나요**
 >
-> `SLACK_TEAM_ID`·`SLACK_BOT_TOKEN`은 두 AI 도구의 **`slack` MCP**(`@modelcontextprotocol/server-slack`, npx로 실행)가 Slack 워크스페이스에 접속할 때 쓰는 **팀 ID + 봇 토큰** 한 쌍입니다. Claude Code 설정에는 `${VAR}`, OpenCode 설정에는 `{env:VAR}` 참조만 저장되며 실제 값은 `~/.zshrc`에서 런타임에 채워집니다. 두 값은 팀 공용 1Password **"API Token" 볼트 > "Cocode Slack" 항목**의 **SLACK_TEAM_ID · SLACK_BOT_TOKEN** 필드에 있고, op 설정만 되어 있으면 8.9단계에서 자동으로 주입됩니다. **두 값이 모두 읽혀야** 주입되며, 하나라도 못 읽으면 반쪽 인증을 막기 위해 아무것도 넣지 않습니다. Slack CLI의 `slack login`은 이 토큰과 별개입니다.
+> `SLACK_TEAM_ID`·`SLACK_BOT_TOKEN`은 Claude Code의 **`slack` MCP**(`@modelcontextprotocol/server-slack`, npx로 실행)가 Slack 워크스페이스에 접속할 때 쓰는 **팀 ID + 봇 토큰** 한 쌍입니다. Claude Code 설정에는 `${VAR}` 참조만 저장되며 실제 값은 `~/.zshrc`에서 런타임에 채워집니다. 두 값은 팀 공용 1Password **"API Token" 볼트 > "Cocode Slack" 항목**의 **SLACK_TEAM_ID · SLACK_BOT_TOKEN** 필드에 있고, op 설정만 되어 있으면 8.9단계에서 자동으로 주입됩니다. **두 값이 모두 읽혀야** 주입되며, 하나라도 못 읽으면 반쪽 인증을 막기 위해 아무것도 넣지 않습니다. Slack CLI의 `slack login`은 이 토큰과 별개입니다.
 >
 > **TypeSafe 키(TYPESAFE_API_KEY)는 무엇에 쓰나요**
 >
@@ -838,7 +849,7 @@ API를 호출할 때는 `credential`을 base64 디코딩한 `.p8`로 **ES256 JWT
 
 > **GitHub 인증(gh)은 위 토큰들과 뭐가 다른가요**
 >
-> coco-de 조직의 `co-bricks`·`skills` 레포는 비공개라서, `cob(co-bricks)` 설치(4단계)와 `cocode-skills` 팀 플러그인 설치(3.5단계)에는 GitHub 로그인이 필요합니다. 위 토큰들처럼 `~/.zshrc`에 환경변수로 주입되는 대신, 같은 팀 공용 1Password **"API Token" 볼트 > "GitHub API Token" 항목 > "credential" 필드**(레포 read 권한이면 충분한 Personal Access Token)에서 읽은 값으로 `gh auth login` + `gh auth setup-git`을 대신 실행해 둡니다(3.4단계) — 이후 `git`이 github.com에 접근할 때도 이 인증을 그대로 씁니다. **이미 `gh auth login`이 돼 있다면 건너뜁니다(멱등)**. 위 8.5~8.11 토큰과 달리 이 단계는 준비가 안 돼 있어도 화면을 멈추지 않고 경고만 남긴 뒤 계속 진행하며, `--env-only`로는 재실행되지 않으므로(설치 단계에 속함) 안 됐다면 전체 스크립트를 다시 실행하거나 `gh auth login`을 직접 실행하세요. (`gh auth login`을 마친 뒤 `cob(co-bricks)`만 다시 깔면 되는 상황이라면 `./mac-setup.sh --dart-only`로 그 단계만 다시 돌릴 수 있습니다.)
+> coco-de 조직의 `co-bricks`·`skills` 레포는 비공개라서, `cob(co-bricks)` 설치(4단계)와 `cocode-skills` 팀 플러그인 설치(3.5단계)에는 GitHub 로그인이 필요합니다. 위 토큰들처럼 `~/.zshrc`에 환경변수로 주입되는 대신, 같은 팀 공용 1Password **"API Token" 볼트 > "GitHub API Token" 항목 > "credential" 필드**(레포 read 권한이면 충분한 Personal Access Token)에서 읽은 값으로 `gh auth login` + `gh auth setup-git`을 대신 실행해 둡니다(3.4단계) — 이후 `git`이 github.com에 접근할 때도 이 인증을 그대로 씁니다. **이미 `gh auth login`이 돼 있다면 건너뜁니다(멱등)**. 위 8.5~8.11 토큰과 달리 이 단계는 1Password가 준비되지 않았으면 브라우저 로그인을 할지 물어보고(`s`로 건너뜀) 계속 진행하며, `--env-only`로는 재실행되지 않으므로(설치 단계에 속함) 안 됐다면 전체 스크립트를 다시 실행하거나 `gh auth login`을 직접 실행하세요. (`gh auth login`을 마친 뒤 `cob(co-bricks)`만 다시 깔면 되는 상황이라면 `./mac-setup.sh --dart-only`로 그 단계만 다시 돌릴 수 있습니다.)
 
 <br>
 
@@ -848,12 +859,13 @@ API를 호출할 때는 `credential`을 base64 디코딩한 `.p8`로 **ES256 JWT
 
 네, 안전하게 다시 실행할 수 있도록 설계되어 있습니다.
 
-- **이미 설치된 앱/CLI는 건너뜁니다.** 재실행 시 기본 MCP 10개는 두 도구의 설정에 다시 병합해 갱신합니다(기존 파일은 최초 한 번 백업, 다른 설정·MCP는 유지). 예전 atlassian OAuth·flutter-mcp-toolkit 플러그인은 자동 정리됩니다. **Dart 글로벌 패키지**도 최신으로 다시 활성화되므로 `./mac-setup.sh --dart-only`는 재설치이자 업데이트 역할을 합니다.
+- **이미 설치된 앱/CLI는 건너뜁니다.** 재실행 시 기본 MCP 11개는 Claude Code 설정에 다시 병합해 갱신합니다(기존 파일은 최초 한 번 백업, 다른 설정·MCP는 유지). 예전 atlassian OAuth·flutter-mcp-toolkit 플러그인은 자동 정리됩니다. **Dart 글로벌 패키지**도 최신으로 다시 활성화되므로 `./mac-setup.sh --dart-only`는 재설치이자 업데이트 역할을 합니다.
 - **일부가 실패해도 전체가 멈추지 않습니다.** 개별 항목 설치가 실패하면 `⚠` 표시와 함께 건너뛰고 나머지를 계속 진행합니다.
-- **설치 중 y/n 질문에 자동으로 답합니다.** (`NONINTERACTIVE=1`, `CI=true` 설정) 터미널 앞에서 계속 기다리지 않아도 되도록 하기 위함입니다. 사람 입력을 기다리는 곳은 두 종류뿐입니다 — ① **관리자(맥 로그인) 암호**: Homebrew 설치(0) · Xcode 전환(1.5) · 브라우저 확장 등록(1.6), ② **직접 답해야 하는 질문**: **Git 이메일 입력(3.2)** · **ZenHub 토큰 주입(8.5)** · **Orca 권한 안내(9)** 에서만 잠깐 멈춥니다 — 각각 `s`로 건너뛸 수 있고, 이미 설정된 맥이라면 묻지 않습니다. (Jira 토큰 주입(8.6)·Slang GPT 키 주입(8.7)·DCM 키 주입(8.8)·Slack 토큰 주입(8.9)·TypeSafe 키 주입(8.10)·OpenAI 키 주입(8.11)은 ZenHub에서 켠 op 설정을 그대로 재사용하므로 따로 멈추지 않습니다.) (터미널이 아닌 파이프 실행이면 멈추지 않고 건너뜁니다.)
+- **설치 중 y/n 질문에 자동으로 답합니다.** (`NONINTERACTIVE=1`, `CI=true` 설정) 터미널 앞에서 계속 기다리지 않아도 되도록 하기 위함입니다. 사람 입력을 기다리는 곳은 두 종류뿐입니다 — ① **관리자(맥 로그인) 암호**: Homebrew 설치(0) · Xcode 전환(1.5) · 브라우저 확장 등록(1.6), ② **직접 답해야 하는 질문**: **Git 이메일 입력(3.2)** · **GitHub 브라우저 로그인(3.4 — 1Password 자동 로그인이 안 됐을 때만)** · **AWS 로그인(3.6)** · **ZenHub 토큰 주입(8.5)** · **Orca 권한 안내(9)** 에서만 잠깐 멈춥니다 — 각각 `s`로 건너뛸 수 있고, 이미 설정된 맥이라면 묻지 않습니다. (Jira 토큰 주입(8.6)·Slang GPT 키 주입(8.7)·DCM 키 주입(8.8)·Slack 토큰 주입(8.9)·TypeSafe 키 주입(8.10)·OpenAI 키 주입(8.11)은 ZenHub에서 켠 op 설정을 그대로 재사용하므로 따로 멈추지 않습니다.) (터미널이 아닌 파이프 실행이면 멈추지 않고 건너뜁니다.)
 - **Homebrew 자동 설치(0단계)에서 관리자 암호를 한 번 물어볼 수 있습니다.** Homebrew는 이미 있으면 건드리지 않고, 없을 때만 [공식 설치 스크립트](https://brew.sh)를 그대로 실행합니다(비공식 경로를 쓰지 않습니다). **여기만은 실패하면 `⚠` 후 계속이 아니라 스크립트가 멈춥니다** — 이후 단계 대부분이 Homebrew로 설치되기 때문에, 계속 진행하면 전부 실패해서 원인을 알아보기 어려워지기 때문입니다.
 - **Xcode 전환(1.5단계)에서 sudo 암호를 한 번 물어볼 수 있습니다.** `xcode-select`가 Command Line Tools를 가리키고 있으면 Xcode.app으로 전환하는데, 이 작업엔 관리자 암호가 필요합니다. 이미 Xcode.app을 가리키고 있다면 묻지 않고 건너뜁니다. (터미널이 아닌 파이프 실행이면 시도하지 않고 건너뜁니다.)
 - **Terminal.app 폰트 자동 적용(7.5단계)은 macOS 기본 Terminal.app에서 실행 중일 때만 동작합니다.** 지금 실행 중인 터미널이 Terminal.app이 아니면(예: iTerm2) 건드리지 않고 건너뛰므로, 다른 터미널 앱에서 예상치 못한 창이 뜨는 일은 없습니다.
+- **설치한 글꼴(Pretendard · MesloLGS NF)은 macOS에 등록까지 합니다.** 파일만 복사되고 글꼴 목록에 올라가지 않으면 Terminal이 글꼴 변경을 조용히 무시해 프롬프트 아이콘이 `?`로 깨집니다.
 - **기존 `~/.zshrc`는 자동으로 백업됩니다.** 새 설정을 쓰기 전에 `~/.zshrc.backup.년월일시분초` 형식으로 복사해 둡니다. 마음에 안 들면 이 백업 파일로 언제든 되돌릴 수 있습니다.
 - **권한은 스크립트가 대신 켜지 않습니다.** Orca의 [전체 디스크 접근 권한(9단계)](#orca-full-disk-access)은 macOS가 SIP로 잠가 두어 프로그램이 켤 수 없고, 스크립트는 **상태 확인 · 설정 창 열기 · 안내**까지만 합니다. 마지막 토글은 반드시 사용자가 직접 누르며, 켜지 않아도(=`s`로 건너뛰어도) 나머지 설치는 그대로 진행됩니다. 다만 이 권한은 홈 폴더 전체와 다른 앱의 데이터까지 읽을 수 있는 **강한 권한**이니, 무엇을 허용하는지 이해한 뒤 켜 주세요.
 - **디스크 자동 정리(9.5단계)는 아무도 쓰지 않는 것만 지웁니다.** 쓰는 프로세스가 없고 그 안에서 정해진 시간 동안 바뀐 파일이 없는 임시 폴더·캐시 사본만 대상이며, Docker 이미지·이름 붙은 볼륨처럼 다시 만들기 어려운 것은 건드리지 않습니다. 러너 사본 합치기는 아무것도 지우지 않고, 쉬는 러너의 내용이 같은 파일만 복제본으로 바꿉니다. `DRY_RUN=1`로 지우기 전 대상을 볼 수 있고, 끄는 방법은 [disk-cleanup/README.md](disk-cleanup/README.md)에 있습니다.
@@ -877,7 +889,7 @@ API를 호출할 때는 `credential`을 base64 디코딩한 `.p8`로 **ES256 JWT
 - `pyenv init` — 없으면 새 터미널에서 `python`이 "command not found"로 뜹니다 (설치는 돼 있어도 경로가 안 잡힘)
 - `ANDROID_HOME` / SDK PATH — 없으면 `adb`·`sdkmanager`·`emulator`를 터미널에서 부를 수 없고, Gradle이 SDK를 못 찾습니다
 - `claude`/`cld` 실행 시 colima 자동 기동 함수 — 없으면 Jira MCP를 쓰기 전에 `colima start`를 직접 실행해야 합니다
-- `claude` 권한 우회 실행 함수(`--dangerously-skip-permissions`)와 `codex-ego`·`opencode-ego` — 없으면 에이전트에서 ego lite를 쓸 때 권한 모드를 직접 켜야 합니다 ([에이전트별 사용법](#ego-lite-agents))
+- `claude` 권한 우회 실행 함수(`--dangerously-skip-permissions`)와 `codex-ego` — 없으면 에이전트에서 ego lite를 쓸 때 권한 모드를 직접 켜야 합니다 ([에이전트별 사용법](#ego-lite-agents))
 
 </details>
 
@@ -987,7 +999,7 @@ sudo xcodebuild -runFirstLaunch
 `❌ dart 명령을 찾지 못했습니다` 가 뜬다면 Flutter/Dart가 아직 준비되지 않은 것입니다. 화면에 뜨는 안내가 두 가지로 갈립니다.
 
 - **fvm도 없는 맥** — 옵션 없이 `./mac-setup.sh`로 전체 설치를 먼저 해주세요.
-- **fvm은 있는데 기본 버전이 안 잡힌 맥** — 안내대로 `fvm global 3.47.6`을 먼저 실행한 뒤 `./mac-setup.sh --dart-only`를 다시 실행하면 됩니다.
+- **fvm은 있는데 기본 버전이 안 잡힌 맥** — 안내대로 `fvm global stable`을 먼저 실행한 뒤 `./mac-setup.sh --dart-only`를 다시 실행하면 됩니다.
 
 </details>
 
@@ -1022,7 +1034,7 @@ macOS 개인정보 보호(TCC) 창이라 **"항상 허용"이 없고**, 허용�
 
 <br>
 
-먼저 설치 검증의 `디스크 자동 정리` 줄이 `✓ 4종 등록됨`인지 확인하세요. `❌`라면 `./mac-setup.sh --cleanup-only`로 다시 등록합니다. 등록돼 있는데도 줄어든다면, 자동 정리가 다루지 않는 **한 번에 크게 차는 것**일 가능성이 큽니다 — OpenCode 대화 기록 DB, 오래 안 연 프로젝트의 `build/`, 아이폰 기기 심볼(`iOS DeviceSupport`), 쓰지 않는 Docker 이미지 등입니다. 어디를 어떻게 확인하는지는 [disk-cleanup/README.md의 '그래도 디스크가 부족하면'](disk-cleanup/README.md#그래도-디스크가-부족하면)에 있습니다.
+먼저 설치 검증의 `디스크 자동 정리` 줄이 `✓ 5종 등록됨`인지 확인하세요. `❌`라면 `./mac-setup.sh --cleanup-only`로 다시 등록합니다. 등록돼 있는데도 줄어든다면, 자동 정리가 다루지 않는 **한 번에 크게 차는 것**일 가능성이 큽니다 — 오래 안 연 프로젝트의 `build/`, 아이폰 기기 심볼(`iOS DeviceSupport`), 쓰지 않는 Docker 이미지 등입니다. 어디를 어떻게 확인하는지는 [disk-cleanup/README.md의 '그래도 디스크가 부족하면'](disk-cleanup/README.md#그래도-디스크가-부족하면)에 있습니다.
 
 `du -sh ~/*`로는 원인이 잘 안 보입니다 — 숨김 폴더와 임시 폴더(`$TMPDIR`)가 빠지기 때문입니다.
 
@@ -1035,7 +1047,7 @@ macOS 개인정보 보호(TCC) 창이라 **"항상 허용"이 없고**, 허용�
 
 아니요. 스크립트는 각 항목마다 설치 여부를 먼저 확인하고, 이미 있으면 `✓ 이미 설치됨`을 표시하며 건너뜁니다. 그래서 몇 번을 다시 실행해도 안전합니다.
 
-예외는 **Dart 글로벌 패키지**입니다 — 이쪽은 일부러 매번 최신으로 다시 활성화합니다. 팀 패키지를 최신으로 올리고 싶을 때 `./mac-setup.sh --dart-only`만 돌리면 되는 이유입니다.
+예외는 **Flutter**와 **Dart 글로벌 패키지**입니다. Flutter는 새 안정판이 나왔으면 그 버전을 설치해 기본 버전으로 바꾸고, Dart 글로벌 패키지는 일부러 매번 최신으로 다시 활성화합니다. 팀 패키지를 최신으로 올리고 싶을 때 `./mac-setup.sh --dart-only`만 돌리면 되는 이유입니다.
 
 </details>
 

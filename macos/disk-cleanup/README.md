@@ -1,6 +1,6 @@
 # 🧹 디스크 자동 정리 (macOS)
 
-> 맥 디스크를 조용히 채우는 **'쓰고 나서 아무도 치우지 않는 파일'** 을 정해진 주기로 치우는 예약 작업(launchd) 4개입니다. `mac-setup.sh` 전체 설치의 9.5단계에서 등록되고, 이미 세팅한 맥은 `./mac-setup.sh --cleanup-only` 로 이 단계만 실행할 수 있습니다.
+> 맥 디스크를 조용히 채우는 **'쓰고 나서 아무도 치우지 않는 파일'** 을 정해진 주기로 치우는 예약 작업(launchd) 4개와, 여유 공간을 지켜보다 부족하면 알려 주는 작업 1개입니다. `mac-setup.sh` 전체 설치의 9.5단계에서 등록되고, 이미 세팅한 맥은 `./mac-setup.sh --cleanup-only` 로 이 단계만 실행할 수 있습니다.
 
 <br>
 
@@ -9,9 +9,14 @@
 | 작업 (launchd 이름) | 주기 | 대상 | 이럴 때만 지웁니다 |
 |---|---|---|---|
 | `im.cocode.dart-tmp-cleanup` | 15분마다 | 임시 폴더의 `dart_test.kernel.*` · `flutter_tools.*` — Flutter·Dart 테스트를 중간에 끊거나 CI 잡이 취소되면 남는 폴더 (개당 수 GB~수십 GB) | 쓰는 프로세스가 없고, 그 안에서 바뀐 파일이 `dart_test.kernel.*` 는 **70분**, `flutter_tools.*` 는 **6시간** 동안 하나도 없을 때. `dart_test.kernel.*` 는 그 폴더를 만든 러너·워크트리에서 `dart test` 가 돌고 있어도 남깁니다 |
-| `im.cocode.runner-cache-cleanup` | 하루마다 | self-hosted 러너가 러너마다 따로 둔 캐시 사본 — `~/.gradle-*` · `~/.pub-cache-*` · `~/actions/_cache*/pub-*` · `~/Library/Developer/Xcode/DerivedData-<러너>` · `Archives-<러너>.xcarchive` — 와 러너 작업 폴더 `~/actions/<러너>/_work/<저장소>` | 쓰는 프로세스가 없고, 그 안에서 바뀐 파일이 캐시 사본은 **72시간**, 작업 폴더는 **14일** 동안 하나도 없을 때. 이름이 `*-shared` 인 공용 캐시와 `_tool` · `_temp` 처럼 `_` 로 시작하는 러너 내부 폴더는 지우지 않습니다. **러너가 없는 맥은 할 일이 없습니다** |
-| `im.cocode.docker-disk-cleanup` | 하루마다 | Colima(맥에서 Docker 를 돌리는 VM)의 빌드 캐시 · 주인 없는 익명 볼륨, 그리고 VM 안에서 지운 공간을 맥으로 돌려주는 `fstrim` | 빌드 캐시는 **72시간** 동안 쓰지 않은 것. 볼륨은 어떤 컨테이너(멈춘 것 포함)에도 붙어 있지 않고, 이름이 자동으로 붙은 64자리 해시이며, 만든 지 **72시간**이 넘은 것. **Colima 가 꺼져 있으면 쉽니다** |
+| `im.cocode.runner-cache-cleanup` | 매일 04:10 | self-hosted 러너가 러너마다 따로 둔 캐시 사본 — `~/.gradle-*` · `~/.pub-cache-*` · `~/actions/_cache*/pub-*` · `~/Library/Developer/Xcode/DerivedData-<러너>` · `Archives-<러너>.xcarchive` — 와 러너 작업 폴더 `~/actions/<러너>/_work/<저장소>` | 쓰는 프로세스가 없고, 그 안에서 바뀐 파일이 캐시 사본은 **72시간**, 작업 폴더는 **14일** 동안 하나도 없을 때. 이름이 `*-shared` 인 공용 캐시와 `_tool` · `_temp` 처럼 `_` 로 시작하는 러너 내부 폴더는 지우지 않습니다. **러너가 없는 맥은 할 일이 없습니다** |
+| 〃 | 〃 | 안 쓰는 Flutter SDK — `~/actions/<러너>/_work/_tool/flutter*/<채널>-<버전>-<아키텍처>` | 이 맥에 있는 어느 작업 폴더의 `.fvmrc` · `.github` 에도 그 버전이 없고, **7일** 동안 바뀐 파일이 없고, 그 러너가 쉬고 있을 때. 남길 버전을 하나도 찾지 못하면 지우지 않습니다 |
+| 〃 | 〃 | 너무 커진 러너별 캐시 — Gradle **15GB** · pub **5GB** · DerivedData **10GB** 초과 | 그 러너가 쉬고 있고 **1시간** 동안 바뀐 파일이 없을 때 통째로 비웁니다. 다음 CI 한 번은 다시 받느라 느립니다 |
+| `im.cocode.docker-disk-cleanup` | 매일 04:40 | Colima(맥에서 Docker 를 돌리는 VM)의 빌드 캐시 · 주인 없는 익명 볼륨, 그리고 VM 안에서 지운 공간을 맥으로 돌려주는 `fstrim` | 빌드 캐시는 **72시간** 동안 쓰지 않은 것. 볼륨은 어떤 컨테이너(멈춘 것 포함)에도 붙어 있지 않고, 이름이 자동으로 붙은 64자리 해시이며, 만든 지 **72시간**이 넘은 것. **Colima 가 꺼져 있으면 쉽니다** |
 | `im.cocode.runner-cache-dedupe` | 하루마다 | self-hosted 러너가 러너마다 따로 받은 **같은 파일** — Flutter SDK(`_work/_tool/flutter` · `_tool/flutter-<러너>`) · pub 캐시 · Gradle 홈 · `_work/_tool` 의 dart·node·JDK 등 — 을 **지우지 않고** 복제본(APFS clone)으로 바꿔 디스크 블록을 한 벌로 합치기 | 파일이 **쉬고 있는 러너**의 것이고, 공용 캐시(`*-shared` 등)가 아니고, 최근 **10분** 안에 바뀌지 않았고, 다른 러너의 파일과 내용(SHA-256)이 완전히 같을 때만 바꿉니다. 잡을 돌리는 러너와 공용 캐시는 읽기만 합니다. **러너가 둘 미만인 맥은 할 일이 없습니다** |
+| `im.cocode.disk-space-watch` | 1시간마다 | 없음 — 여유 공간과 24시간 변화를 기록하고, 여유가 전체의 **20%** 아래면 macOS 알림을 띄웁니다 | 지우지 않습니다. 같은 알림은 24시간에 한 번만 띄웁니다 |
+
+매일 도는 작업은 그 시각에 맥이 잠들어 있으면 깨어난 뒤 돌고, 꺼져 있었으면 다음 날 돕니다.
 
 러너 이름은 `~/actions/<이름>/.runner` 파일이 있는 폴더로 판별합니다. 개인 Xcode 캐시(`~/Library/Developer/Xcode/DerivedData`)처럼 러너 이름이 붙지 않은 것은 대상이 아닙니다.
 
@@ -21,28 +26,29 @@
 
 - **실행 중이거나 최근에 바뀐 것** — 위 조건을 모두 만족해야 지웁니다. 하나라도 걸리면 남깁니다.
 - **Docker 이미지 · 컨테이너 · 네트워크 · 이름 붙은 볼륨** — 직접 빌드해 다시 만드는 데 오래 걸리는 이미지나, 일부러 남겨 둔 데이터일 수 있습니다. Colima 를 켜거나 끄지도 않습니다.
-- **러너의 Flutter SDK** (`_work/_tool/flutter`) — unibook 레포의 `prune-stale-flutter-sdk.yml` 이 러너를 함께 쓰는 모든 저장소의 버전을 모아 무엇을 남길지 정합니다. 두 곳이 같은 폴더를 지우면 그 보존 목록이 무의미해집니다. 사본 합치기(`runner-cache-dedupe`)는 이 폴더를 지우지 않고 파일을 같은 내용의 복제본으로 바꾸기만 하므로 그 보존 목록과 부딪히지 않습니다.
+- **쓰고 있는 버전의 Flutter SDK** — 러너를 함께 쓰는 저장소 중 하나라도 쓰는 버전이면 모든 러너에서 남깁니다. 사본 합치기(`runner-cache-dedupe`)는 SDK 를 지우지 않고 파일을 같은 내용의 복제본으로 바꾸기만 합니다.
 
 <br>
 
 ## 확인하기
 
 ```bash
-launchctl list | grep im.cocode                      # 네 작업이 보이면 등록된 것
+launchctl list | grep im.cocode                      # 다섯 작업이 보이면 등록된 것
 tail ~/Library/Logs/dart-tmp-cleanup.log ~/Library/Logs/runner-cache-cleanup.log ~/Library/Logs/docker-disk-cleanup.log ~/Library/Logs/runner-cache-dedupe.log
+tail -24 ~/Library/Logs/disk-space-watch.log        # 여유 공간이 얼마나 빨리 줄고 있는지
 DRY_RUN=1 sh ~/.local/bin/cleanup-runner-cache.sh    # 지우지 않고 대상만 보기
 DRY_RUN=1 sh ~/.local/bin/cleanup-docker-disk.sh     # (Colima 가 켜져 있을 때)
 DRY_RUN=1 sh ~/.local/bin/dedupe-runner-cache.sh     # 바꾸지 않고 합칠 수만 보기 (러너가 둘 이상일 때)
 ```
 
-기록은 무언가를 지웠을 때 한 줄씩 남습니다(Docker 작업은 하루 한 줄, 사본 합치기는 무언가 바꿨거나 문제가 있을 때만). 400줄이 넘으면 뒤쪽 200줄만 남깁니다. `mac-setup.sh` 의 설치 검증에도 `디스크 자동 정리: ✓ 4종 등록됨` 한 줄이 나옵니다.
+기록은 무언가를 지웠을 때 한 줄씩 남습니다(Docker 작업은 하루 한 줄, 사본 합치기는 무언가 바꿨거나 문제가 있을 때만, 여유 공간은 한 시간에 한 줄). 정리 기록은 400줄이 넘으면 뒤쪽 200줄만, 여유 공간 기록은 약 90일치를 남깁니다. `mac-setup.sh` 의 설치 검증에도 `디스크 자동 정리: ✓ 5종 등록됨` 한 줄이 나옵니다.
 
 <br>
 
 ## 끄기 · 다시 켜기
 
 ```bash
-for job in dart-tmp-cleanup runner-cache-cleanup docker-disk-cleanup runner-cache-dedupe; do
+for job in dart-tmp-cleanup runner-cache-cleanup docker-disk-cleanup runner-cache-dedupe disk-space-watch; do
   launchctl bootout "gui/$(id -u)/im.cocode.$job"
   rm -f ~/Library/LaunchAgents/im.cocode.$job.plist
 done
@@ -58,7 +64,13 @@ done
 
 **맨 위 폴더가 아니라 안의 파일을 봅니다.** 폴더의 수정 시각은 바로 아래 항목이 생기거나 지워질 때만 바뀝니다. 매일 쓰는 pub 캐시도 맨 위 폴더만 보면 '75시간 전'으로 보였고(2026-10-19 실측 — 안쪽은 72시간 안에 바뀜), 그 기준으로 지우면 다음 CI 가 같은 캐시를 다시 받습니다.
 
-**작업 폴더만 14일입니다.** unibook 의 `prune-stale-flutter-sdk.yml` 은 러너에 남은 작업 폴더의 `.fvmrc` 로 남길 Flutter SDK 를 정합니다. 작업 폴더를 지우면 그 저장소의 SDK 도 다음 날 지워질 수 있어, 다음 CI 가 클론과 SDK 다운로드(5~25분)를 둘 다 처음부터 합니다. 며칠에 한 번 도는 저장소가 매번 그 값을 치르지 않도록, 이 맥에서 손을 뗀 저장소만 지웁니다.
+**하루 한 번은 정해진 시각에 돕니다.** '24시간마다'로 등록하면 재부팅하거나 다시 로그인할 때 처음부터 다시 세어, 자주 껐다 켜는 맥에서는 며칠씩 돌지 않을 수 있습니다.
+
+**Flutter SDK 를 여기서 지웁니다.** 전에는 CI 워크플로에 맡겼는데, 워크플로는 러너를 배정받지 못하면 대기하다 취소되어 며칠씩 돌지 않았습니다. 그 워크플로가 함께 돌아도 무해합니다.
+
+**크기 상한을 둡니다.** 매일 쓰는 캐시는 '72시간 동안 안 쓴 것' 조건에 영영 걸리지 않아 계속 자랍니다. 상한은 `GRADLE_MAX_GB` · `PUB_MAX_GB` · `XCODE_MAX_GB` 로 바꿔 미리 볼 수 있습니다.
+
+**작업 폴더만 14일입니다.** 남길 Flutter SDK 를 러너에 남은 작업 폴더에서 정합니다. 작업 폴더를 지우면 그 저장소의 SDK 도 지워질 수 있어, 다음 CI 가 클론과 SDK 다운로드(5~25분)를 둘 다 처음부터 합니다. 며칠에 한 번 도는 저장소가 매번 그 값을 치르지 않도록, 이 맥에서 손을 뗀 저장소만 지웁니다.
 
 **날짜 문자열을 만들지 않습니다.** `find -newermt "2026-10-19T08:04:57"` 처럼 날짜와 시각 사이에 `T` 를 넣으면 macOS `find` 가 다른 시각으로 읽습니다. 실측(2026-10-19): 70분 기준은 5분 전에 바뀐 폴더도 '오래됨'으로 판정했고, 6시간 기준은 약 4시간으로 줄어 있었습니다. 그래서 `find -mmin` 으로 분 단위를 직접 셉니다.
 
@@ -74,7 +86,7 @@ done
 
 **새로 생기는 사본까지 막지는 못합니다.** 러너를 새로 등록하거나 SDK 를 새로 받으면 그 사본은 다시 따로 저장됩니다. 하루마다 도는 이 작업이 그것을 합치고, 새 러너는 co-package 의 `register-runner.sh` 가 같은 맥의 다른 러너 도구 폴더를 복제해서 시작하게 하면 처음부터 거의 디스크를 쓰지 않습니다([co_arc 안내](https://github.com/coco-de/co-package/tree/main/packages/co_arc)).
 
-**러너 맥에서는 unibook 워크플로와 나눠 맡습니다.** unibook 의 `reclaim-docker-disk.yml` 이 매일 러너 맥의 이미지·빌드 캐시 정리와 `fstrim` 을 합니다. 이 작업은 그와 겹쳐 돌아도 무해하고(이미 지운 것은 다시 지울 게 없습니다), 그 워크플로가 일부러 손대지 않는 볼륨 쪽을 위 조건(주인 없음 · 익명 · 72시간)으로 맡습니다. 그 워크플로가 금지하는 `docker system prune --volumes` 는 이 조건 없이 지우므로 여기서도 쓰지 않습니다.
+**CI 워크플로가 같은 Docker 정리를 해도 됩니다.** 겹쳐 돌아도 무해합니다(이미 지운 것은 다시 지울 게 없습니다). `docker system prune --volumes` 는 위 조건(주인 없음 · 익명 · 72시간) 없이 지우므로 쓰지 않습니다.
 
 <br>
 
@@ -84,7 +96,7 @@ done
 
 | 확인할 곳 | 메모 |
 |---|---|
-| `~/.local/share/opencode/opencode.db` | OpenCode 대화 기록 DB. 대화를 지워도 파일이 줄지 않아 45GB 까지 커진 적이 있습니다(그중 92%가 빈 공간). OpenCode 를 모두 끈 뒤 `sqlite3 ~/.local/share/opencode/opencode.db 'VACUUM'` 으로 줄이거나, 기록이 필요 없다면 `opencode.db*` 를 지워도 됩니다 — 로그인 정보는 같은 폴더의 `auth.json` 에 따로 있습니다 |
+| `~/.local/share/opencode/opencode.db` | OpenCode(더 이상 설치하지 않음)를 쓰던 맥에 남은 대화 기록 DB. 대화를 지워도 파일이 줄지 않아 45GB 까지 커진 적이 있습니다(그중 92%가 빈 공간). OpenCode 를 모두 끈 뒤 `sqlite3 ~/.local/share/opencode/opencode.db 'VACUUM'` 으로 줄이거나, 기록이 필요 없다면 `opencode.db*` 를 지워도 됩니다 — 로그인 정보는 같은 폴더의 `auth.json` 에 따로 있습니다 |
 | 프로젝트의 `build/` · `.dart_tool/` | Flutter 빌드 결과물입니다. 오래 안 연 프로젝트는 `flutter clean` 으로 지워도 다음 빌드 때 다시 만들어집니다 |
 | `~/Library/Developer/Xcode/iOS DeviceSupport` | 연결했던 아이폰·아이패드 버전마다 수 GB. 더 이상 쓰지 않는 버전은 지워도 다음 연결 때 다시 받습니다 |
 | `docker image ls` | 쓰지 않는 이미지는 직접 고른 뒤 `docker image rm <이름>` |

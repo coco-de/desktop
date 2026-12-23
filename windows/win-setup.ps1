@@ -109,7 +109,7 @@ function Show-Usage {
 
   (옵션 없음)   co:code 팀 표준 개발환경 전체 설치 (0~10단계)
                 winget·Scoop이 없으면 0단계에서 자동으로 설치합니다.
-                OpenCode·Claude Code에 기본 MCP 10개를 함께 등록합니다(6.6단계).
+                Claude Code에 기본 MCP 11개를 등록합니다(6.6단계).
   -EnvOnly      1Password(op)에서 팀 공용 토큰(ZENHUB_API_TOKEN·JIRA_API_TOKEN·
                 SLANG_GPT_API_KEY·DCM_EMAIL·DCM_CI_KEY·SLACK_TEAM_ID·
                 SLACK_BOT_TOKEN·TYPESAFE_API_KEY·OPENAI_API_KEY·COCODE_ASC_*·
@@ -119,7 +119,7 @@ function Show-Usage {
                 (토큰이 바뀌었거나, 설치 때 토큰 주입을 건너뛴 경우에 사용)
   -DartOnly     Dart 글로벌 패키지(coverage·melos·mason_cli·flutter_gen·
                 jaspr_cli·serverpod_cli·flutterfire_cli·marionette_mcp·
-                mcp_server_dart·cob)만 다시 설치/업데이트합니다.
+                mcp_server_dart·coarc·cob)만 다시 설치/업데이트합니다.
                 (팀 패키지 목록이 바뀌었거나, 패키지만 최신으로 올리고 싶을 때 사용
                  — Flutter/Dart(fvm)는 이미 설치돼 있어야 합니다)
   -SystemOnly   윈도우 시스템 설정만 다시 점검합니다 — 개발자 모드(심볼릭 링크 허용),
@@ -521,13 +521,34 @@ $TeamOpAccount = 'team-cocodeinc.1password.com'   # 팀 1Password 계정 (비밀
 function Test-OpAccount {
     if (-not (Test-Cmd 'op')) { return $false }
     try {
-        $out = (& op account list 2>&1 | Out-String)
-        if ($LASTEXITCODE -ne 0) { return $false }
-        $trimmed = $out.Trim()
-        if ([string]::IsNullOrWhiteSpace($trimmed)) { return $false }
-        if ($trimmed -eq '[]') { return $false }
+        $out = @(& op account list 2>&1)
+        $code = $LASTEXITCODE
+        $text = (($out | ForEach-Object { "$_" }) -join ' ').Trim()
+        if ($code -ne 0) { $script:LastOpError = "op account list 실패 (종료 코드 $code): $text"; return $false }
+        if ([string]::IsNullOrWhiteSpace($text) -or $text -eq '[]') {
+            $script:LastOpError = "op account list 가 빈 목록을 돌려줬습니다 (1Password 앱 잠금 해제와 CLI 통합을 확인하세요)"
+            return $false
+        }
         return $true
-    } catch { return $false }
+    } catch { $script:LastOpError = "op 실행 실패: $($_.Exception.Message)"; return $false }
+}
+
+# winget 이 설치한 op.exe 의 폴더를 PATH 에 넣는다. 바로가기(심링크)가 안 만들어지면 새 창에서
+#   op 를 못 찾는 일이 있다(ARM64 윈도우에서 확인). 이미 들어 있으면 아무것도 바꾸지 않는다.
+function Repair-OpPath {
+    $packages = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
+    if (-not (Test-Path -LiteralPath $packages)) { return }
+    $exe = Get-ChildItem -Path $packages -Recurse -Filter 'op.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($exe) { Add-UserPath $exe.DirectoryName }
+}
+Repair-OpPath   # -EnvOnly 처럼 설치 단계를 건너뛰는 실행에서도 op 를 찾을 수 있게 먼저 부른다
+
+# 마지막 op 확인이 실패한 이유를 화면에 보여 준다. op 의 오류 문구만 보관하며 읽은 값은 출력하지 않는다.
+function Show-OpFailure {
+    if (-not (Test-Cmd 'op')) { Write-Info "원인: op 명령을 찾지 못합니다 (설치 확인: winget list AgileBits.1Password.CLI)"; return }
+    if (-not $script:LastOpError) { return }
+    Write-Info "원인: $script:LastOpError"
+    if ($script:LastOpError -match 'authorization') { Write-Info "1Password 승인 창이 뜨면 바로 승인해 주세요 (창이 안 보이면 작업 표시줄을 확인하세요)" }
 }
 
 # op read 래퍼. 값을 못 읽으면 $null 을 돌려준다 (절대 멈추지 않는다).
@@ -536,24 +557,31 @@ function Get-OpSecret {
     if ([string]::IsNullOrWhiteSpace($Ref)) { return $null }
     if (-not (Test-OpAccount)) { return $null }
     try {
-        $val = (& op read --account $TeamOpAccount $Ref 2>$null | Out-String)
-        if ($LASTEXITCODE -ne 0) { return $null }
-        $val = $val.Trim()
-        if ([string]::IsNullOrWhiteSpace($val)) { return $null }
+        $out = @(& op read --account $TeamOpAccount $Ref 2>&1)
+        $code = $LASTEXITCODE
+        if ($code -ne 0) {
+            $err = @($out | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" }) -join ' '
+            $script:LastOpError = "op read 실패 (종료 코드 $code): $err"
+            return $null
+        }
+        $val = (($out | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }) -join "`n").Trim()
+        if ([string]::IsNullOrWhiteSpace($val)) { $script:LastOpError = "op read 결과가 비어 있습니다: $Ref"; return $null }
+        $script:LastOpError = $null
         return $val
-    } catch { return $null }
+    } catch { $script:LastOpError = "op 실행 실패: $($_.Exception.Message)"; return $null }
 }
 
 # ------------------------------------------------------------
-# 팀 표준 Flutter 버전
+# 설치할 Flutter 버전
 #
-#   4-a단계가 fvm 으로 이 버전을 설치하고 기본(global) 버전으로 고정한다.
-#   'stable' 채널을 따라가면 PC마다 설치한 날의 최신판이 깔려 팀원끼리 버전이 어긋나므로
-#   숫자로 못 박는다. 4-a보다 먼저 실행되는 -DartOnly 안내와 10단계 설치 검증도 이 값을
-#   쓰므로 여기 둔다.
-#   버전을 올릴 때는 맥·리눅스 스크립트의 같은 값과 세 README 의 Flutter 버전 표기를 함께 바꾼다.
+#   4-a단계가 '실행하는 시점의 최신 안정판' 번호(예: 3.50.4)를 조회해 이 값을 바꾼다.
+#   여기 적힌 stable(안정판 채널)은 조회에 실패했을 때와, 4-a보다 먼저 실행되는 -DartOnly
+#   안내에서 쓰는 기본값이다.
+#   설치한 날에 따라 팀원끼리 버전이 다를 수 있다 — 프로젝트별 버전은 각 레포의 .fvmrc 로 맞춘다.
+#   맥·리눅스 스크립트도 같은 방식이므로 바꿀 때는 셋을 함께 바꾼다.
 # ------------------------------------------------------------
-$TeamFlutterVersion = '3.47.6'
+$TeamFlutterVersion = 'stable'
+$FlutterReleasesUrl = 'https://storage.googleapis.com/flutter_infra_release/releases/releases_windows.json'
 
 # ------------------------------------------------------------
 # CPU 종류 판정 — 이 PC가 ARM64(Snapdragon X 등)인가
@@ -591,7 +619,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #        Tailscale, Orca, Lumide, Zed, Rive, TrafficMonitor) + op + Pretendard 폰트
 #   1.5. 윈도우 시스템 설정 — 맥의 1.5 Xcode / 1.6 확장 / 3.3 번역 / 9 앱 권한 자리를 한데 모았다.
 #        개발자 모드와 긴 경로는 4단계 Flutter보다 **반드시 먼저** 와야 한다.
-#        1.5.1 브라우저 확장(ZenHub — Chrome·Edge)   1.5.2 브라우저 번역 언어(한국어)
+#        1.5.1 브라우저 확장(1Password Nightly — Chrome·Edge)   1.5.2 브라우저 번역 언어(한국어)
 #        1.5.3 개발자 모드(심볼릭 링크 허용)          1.5.4 긴 경로 허용
 #        1.5.5 빌드를 방해할 수 있는 보안 기능 안내 (-DefenderExclusions 를 붙였을 때만
 #              Defender 검사 제외 폴더를 실제로 등록한다)
@@ -602,9 +630,10 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   3.   CLI 도구 (git, go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop,
 #        direnv, lefthook, JDK 17)
 #   3.2. Git 사용자 이메일 (git config --global user.email)
-#   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login)
+#   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login, 안 되면 브라우저 로그인)
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh — Git Bash로 실행)
-#   4-a. FVM + 팀 표준 Flutter($TeamFlutterVersion)  (+ 4-a-7 Windows 데스크톱 빌드 도구 — Visual Studio Build Tools)
+#   3.6. AWS CLI 로그인 (aws login 브라우저 로그인 · Enter, s로 건너뜀)
+#   4-a. FVM + 최신 안정판 Flutter  (+ 4-a-7 Windows 데스크톱 빌드 도구 — Visual Studio Build Tools)
 #   4-b. Dart 글로벌 패키지
 #   4-c. Google Cloud CLI
 #   4-d. DCM
@@ -612,7 +641,9 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   5.   Python 최신 3.x (pyenv-win)
 #   6.   Node.js LTS (nvm-windows)
 #   6.5. Claude Code 상태줄
-#   6.6. OpenCode CLI + 두 도구의 기본 MCP 10개 직접 등록 (기존 설정 병합)
+#   6.6. Claude Code 기본 MCP 11개 직접 등록 (기존 설정 병합)
+#   6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI 설치 + 사용 통계 끄기
+#        (npm, 6단계 Node 이후 · 레포 연결 `trail init` 은 사람이 레포별로 선택해 실행)
 #   7.   PowerShell 프로필 + PSReadLine (맥의 oh-my-zsh 자리)
 #   7.3. Oh My Posh 프롬프트 테마 (맥의 powerlevel10k 자리)
 #   7.5. MesloLGS NF 폰트  (+ 7.5-a Windows Terminal 폰트 자동 적용)
@@ -970,7 +1001,7 @@ if (Test-Cmd 'scoop') {
 #   [맥과 다른 점 — 미리 알고 있으면 덜 당황한다]
 #   · 일부 앱은 "이 앱이 장치를 변경하도록 허용할까요?"(UAC) 창이 반드시 뜬다. 예를 눌러 주면 된다.
 #     (Android Studio · Chrome · 1Password · Tailscale · Orca · Zed)
-#   · Dia 브라우저와 Stats는 윈도우판이 없어 설치하지 않는다 (아래 안내 참고).
+#   · Stats는 윈도우판이 없어 설치하지 않는다 (아래 안내 참고).
 #   · 방금 깐 명령(op 등)은 지금 열려 있는 창의 PATH에는 안 잡힐 수 있어, 스크립트가 직접 보정한다.
 # ============================================================
 Write-Step "1. GUI 앱 설치 (Android Studio, Slack, Figma, Claude Desktop, Chrome, 1Password, Tailscale, Orca, Lumide, Zed, Rive, TrafficMonitor) + 1Password CLI(op) + Pretendard 폰트"
@@ -1004,7 +1035,7 @@ $GuiApps = @(
   @{ Id = 'AgileBits.1Password';              Name = '1Password';                           Scope = '';     X64Only = $false; Elevate = $true  },
   @{ Id = 'AgileBits.1Password.CLI';          Name = '1Password CLI (op)';                  Scope = '';     X64Only = $false; Elevate = $false; Probe = 'op' },
   @{ Id = 'Tailscale.Tailscale';              Name = 'Tailscale';                           Scope = '';     X64Only = $false; Elevate = $true  },
-  @{ Id = 'StablyAI.Orca';                    Name = 'Orca';                                Scope = '';     X64Only = $true;  Elevate = $true  },
+  @{ Id = 'StablyAI.Orca';                    Name = 'Orca';                                Scope = '';     X64Only = $false; Elevate = $true  },
   @{ Id = 'ZedIndustries.Zed';                Name = 'Zed';                                 Scope = '';     X64Only = $false; Elevate = $true  },
   @{ Id = 'zhongyang219.TrafficMonitor.Full'; Name = 'TrafficMonitor (작업표시줄 시스템 모니터)'; Scope = '';     X64Only = $false; Elevate = $false }
 )
@@ -1028,10 +1059,8 @@ if (-not $WingetReady) {
   }
 }
 
-# 맥에서 설치하던 Dia 브라우저는 윈도우 정식 빌드가 아직 없다 (2026년 8월 기준 비공개 베타).
+# 맥 메뉴막대 앱 Stats는 윈도우판이 없어, 가장 비슷한 TrafficMonitor를 위에서 대신 설치했다.
 # 목록에서 조용히 사라지면 "빠뜨린 건가?" 하고 헷갈리므로, 왜 없는지 화면에 남긴다.
-Write-Info "Dia 브라우저는 윈도우 정식 빌드가 없어 건너뜁니다 → 함께 설치되는 Google Chrome을 사용해 주세요"
-# 맥 메뉴막대 앱 Stats도 윈도우판이 없어, 가장 비슷한 TrafficMonitor를 위에서 대신 설치했다.
 Write-Info "맥의 Stats(메뉴막대 시스템 모니터)는 윈도우판이 없어, 같은 역할의 TrafficMonitor를 대신 설치했습니다"
 
 # ------------------------------------------------------------
@@ -1042,24 +1071,11 @@ Write-Info "맥의 Stats(메뉴막대 시스템 모니터)는 윈도우판이 �
 #   (뒤 단계에서 팀 공용 토큰을 1Password에서 읽어 오므로 op는 반드시 살아 있어야 한다)
 # ------------------------------------------------------------
 Add-UserPath (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links')
+Repair-OpPath
 if (Test-Cmd 'op') {
   Write-Ok "1Password CLI(op) 명령 확인 완료"
 } else {
-  $OpExe = $null
-  $OpPackagesDir = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
-  if (Test-Path $OpPackagesDir) {
-    $OpExe = Get-ChildItem -Path $OpPackagesDir -Recurse -Filter 'op.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-  }
-  if ($OpExe) {
-    Add-UserPath $OpExe.DirectoryName
-    if (Test-Cmd 'op') {
-      Write-Ok "1Password CLI(op) 경로를 직접 PATH에 추가해 되살렸습니다"
-    } else {
-      Write-Warn "1Password CLI(op)를 명령으로 부를 수 없습니다 → 건너뜀 (수동 설치: 설정 > 시스템 > 개발자용 (또는 실행창에 start ms-settings:developers) 에서 '개발자 모드'를 켠 뒤 winget install --id AgileBits.1Password.CLI -e 재실행)"
-    }
-  } else {
-    Write-Warn "1Password CLI(op)가 설치되지 않았습니다 → 건너뜀 (수동 설치: winget install --id AgileBits.1Password.CLI -e --source winget --accept-package-agreements --accept-source-agreements)"
-  }
+  Write-Warn "1Password CLI(op)를 명령으로 부를 수 없습니다 → 건너뜀 (수동 설치: winget install --id AgileBits.1Password.CLI -e --source winget --accept-package-agreements --accept-source-agreements)"
 }
 
 # ------------------------------------------------------------
@@ -1167,6 +1183,18 @@ if (Test-Path $FontDir) {
 }
 if ($PretendardCount -ge 9) {
   Write-Ok "Pretendard 폰트 9종 이미 설치됨"
+  # 파일만 있고 등록이 빠지면 앱에서 글꼴이 보이지 않으므로, 등록은 다시 맞춰 둔다.
+  try {
+    $FontRegKey = 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'
+    if (-not (Test-Path $FontRegKey)) { New-Item -Path $FontRegKey -Force -ErrorAction Stop | Out-Null }
+    foreach ($FontFile in @(Get-ChildItem -Path $FontDir -Filter 'Pretendard-*' | Where-Object { $_.Extension -eq '.ttf' -or $_.Extension -eq '.otf' })) {
+      $FontSuffix = ' (TrueType)'
+      if ($FontFile.Extension -eq '.otf') { $FontSuffix = ' (OpenType)' }
+      New-ItemProperty -Path $FontRegKey -Name ($FontFile.BaseName + $FontSuffix) -Value $FontFile.FullName -PropertyType String -Force -ErrorAction Stop | Out-Null
+    }
+  } catch {
+    Write-Warn "Pretendard 폰트 등록 실패 → 건너뜀 (수동: 폰트 파일 선택 후 우클릭 > 설치)"
+  }
 } elseif ($OsBuild -gt 0 -and $OsBuild -lt 17763) {
   Write-Warn "이 윈도우 버전에서는 계정별 폰트 설치가 지원되지 않습니다 → 건너뜀 (수동 설치: https://github.com/orioncactus/pretendard/releases 에서 zip을 받아 ttf 파일을 모두 선택 후 우클릭 > '모든 사용자용으로 설치')"
 } else {
@@ -1275,9 +1303,8 @@ if ($RunInstall -or $SystemOnly -or $DefenderExclusions) {
 #     · 개발자 모드    — 꺼져 있으면 Flutter 앱 빌드가 아예 실패한다 (심볼릭 링크 필요)
 #     · 긴 경로 허용   — Flutter/Gradle 캐시 경로가 260자를 넘어 나는 빌드 실패를 줄인다
 #     · 보안 팝업 안내 — 방화벽·랜섬웨어 방지 때문에 생기는 '원인 모를 실패'를 미리 알려준다
-#   여기에 맥의 1.6단계(ZenHub 확장 자동 등록)와 3.3단계(번역 언어 한국어 설정)를
-#   Windows 방식으로 옮겨 함께 처리한다. Windows에는 Dia 브라우저가 아직 없으므로
-#   (2026-08 기준 비공개 베타) Chrome과 Edge 두 개만 다룬다.
+#   여기에 맥의 1.6단계(1Password Nightly 확장 자동 등록)와 3.3단계(번역 언어 한국어 설정)를
+#   Windows 방식으로 옮겨 함께 처리한다. 대상은 Chrome과 Edge 두 개다.
 #
 #   [왜 중간에 관리자 권한을 묻나]
 #   확장 등록 · 개발자 모드 · 긴 경로는 전부 '컴퓨터 전체 설정(HKLM 레지스트리)'이라
@@ -1317,7 +1344,7 @@ if ([Environment]::Is64BitOperatingSystem) {
 }
 
 # ------------------------------------------------------------
-# 1.5.1. 브라우저 확장 프로그램 자동 등록 (ZenHub for GitHub) — macOS 1.6단계 이식
+# 1.5.1. 브라우저 확장 프로그램 자동 등록 (1Password Nightly) — macOS 1.6단계 이식
 #   맥에서는 /Library/Application Support/<브라우저>/External Extensions/<ID>.json 파일을
 #   심어두는 '드롭인' 방식을 썼다. Windows는 같은 기능이 파일이 아니라 레지스트리로
 #   제공된다(구글 공식 문서 "External Extensions"). 확장 ID 이름의 키를 만들고
@@ -1332,17 +1359,38 @@ if ([Environment]::Is64BitOperatingSystem) {
 #   팀 세팅의 성격에 맞지 않아 일부러 쓰지 않는다.
 #
 #   [Edge는 한 가지가 더 필요하다]
-#   ZenHub는 Edge 애드온 스토어에 없고 크롬 웹스토어에만 있다. 그래서 Edge에도 크롬
+#   여기서 쓰는 Nightly 확장(ID)은 크롬 웹스토어의 것이다. 그래서 Edge에도 크롬
 #   웹스토어 주소(clients2.google.com)를 update_url로 넣어야 하고, Edge의
 #   '다른 스토어의 확장 허용' 토글이 켜져 있어야 실제로 설치된다. 그 토글의 기본값을
 #   미리 켜주는 '권장(Recommended) 정책'을 함께 넣는다 — 권장 정책이라 사용자가
 #   언제든 끌 수 있고 강제성이 없다.
+#
+#   [예전에 등록한 ZenHub 확장은 뺀다]
+#   예전 스크립트가 넣은 ZenHub 확장 키를 지우면 다음 브라우저 실행 때 확장도 빠진다.
+#   ZenHub MCP와 토큰은 그대로 쓴다.
 # ------------------------------------------------------------
-Write-Step "1.5.1. 브라우저 확장 프로그램 자동 등록 (ZenHub for GitHub — Chrome·Edge)"
+Write-Step "1.5.1. 브라우저 확장 프로그램 자동 등록 (1Password Nightly — Chrome·Edge)"
 
-$ZenHubExtId    = 'ogcgkffhplmphkaahpmffcafajaocjbd'                        # ZenHub for GitHub (크롬 웹스토어 ID)
+$OpExtId        = 'gejiddohjgogedgjnonbofjigllpkmbf'                        # 1Password Nightly (크롬 웹스토어 ID)
+$OldZenHubExtId = 'ogcgkffhplmphkaahpmffcafajaocjbd'                        # 예전에 등록하던 ZenHub for GitHub
 $ChromeStoreCrx = 'https://clients2.google.com/service/update2/crx'          # 크롬 웹스토어 배포 주소 (Edge도 이 주소를 써야 한다)
-$ZenHubStoreUrl = "https://chromewebstore.google.com/detail/zenhub-for-github/$ZenHubExtId"
+$OpExtStoreUrl  = "https://chromewebstore.google.com/detail/$OpExtId"
+
+# 예전 스크립트가 넣은 ZenHub 확장 등록을 지운다. 멱등: 없으면 아무것도 안 한다.
+foreach ($oldExtRoot in @($ChromeExtRoot, $EdgeExtRoot)) {
+  $oldExtKey = Join-Path $oldExtRoot $OldZenHubExtId
+  if (-not (Test-Path -LiteralPath $oldExtKey)) { continue }
+  if (-not $IsAdminNow) {
+    Write-Warn "예전 ZenHub 확장 등록을 지우려면 관리자 권한이 필요합니다 → 건너뜀 (수동: 관리자 PowerShell에서 Remove-Item '$oldExtKey')"
+    continue
+  }
+  try {
+    Remove-Item -LiteralPath $oldExtKey -Recurse -Force -ErrorAction Stop
+    Write-Ok "예전 ZenHub 확장 등록 해제 (브라우저를 다시 실행하면 확장이 제거됩니다)"
+  } catch {
+    Write-Warn "예전 ZenHub 확장 등록 해제 실패 ($($_.Exception.Message)) → 건너뜀 (수동: 관리자 PowerShell에서 Remove-Item '$oldExtKey')"
+  }
+}
 
 # 브라우저가 깔려 있는지 확인한다 (실행 파일이 있는 대표 위치 몇 군데만 본다).
 function Test-CocodeBrowserInstalled {
@@ -1376,7 +1424,7 @@ function Register-CocodeExternalExtension {
   try {
     $cur = (Get-ItemProperty -Path $key -Name 'update_url' -ErrorAction SilentlyContinue).update_url
     if ($cur -eq $UpdateUrl) {
-      Write-Ok "$BrowserName : ZenHub for GitHub 확장 이미 등록됨"
+      Write-Ok "$BrowserName : 1Password Nightly 확장 이미 등록됨"
       return
     }
   } catch {
@@ -1385,18 +1433,18 @@ function Register-CocodeExternalExtension {
   }
 
   if (-not $IsAdminNow) {
-    Write-Warn "$BrowserName : 확장 등록에 관리자 권한이 필요합니다 → 건너뜀 (수동 설치: $ZenHubStoreUrl 에서 '$($BrowserName)에 추가')"
+    Write-Warn "$BrowserName : 확장 등록에 관리자 권한이 필요합니다 → 건너뜀 (수동 설치: $OpExtStoreUrl 에서 '$($BrowserName)에 추가')"
     return
   }
 
   try {
     New-Item -Path $key -Force -ErrorAction Stop | Out-Null
     New-ItemProperty -Path $key -Name 'update_url' -Value $UpdateUrl -PropertyType String -Force -ErrorAction Stop | Out-Null
-    Write-Ok "$BrowserName : ZenHub for GitHub 확장 등록 완료"
+    Write-Ok "$BrowserName : 1Password Nightly 확장 등록 완료"
     Write-Info "  다음 $BrowserName 실행 때 자동으로 내려받습니다. 처음에는 '사용 안 함' 상태라"
     Write-Info "  브라우저 오른쪽 위 퍼즐/점 3개 메뉴에 뜨는 확인 창에서 '확장 사용'을 한 번 눌러 주세요"
   } catch {
-    Write-Warn "$BrowserName : 확장 등록 실패 ($($_.Exception.Message)) → 건너뜀 (수동 설치: $ZenHubStoreUrl)"
+    Write-Warn "$BrowserName : 확장 등록 실패 ($($_.Exception.Message)) → 건너뜀 (수동 설치: $OpExtStoreUrl)"
   }
 }
 
@@ -1414,8 +1462,8 @@ if ($env:ProgramFiles)          { $EdgeExePaths += (Join-Path $env:ProgramFiles 
 $ChromePresent = Test-CocodeBrowserInstalled -Paths $ChromeExePaths
 $EdgePresent   = Test-CocodeBrowserInstalled -Paths $EdgeExePaths
 
-Register-CocodeExternalExtension -BrowserName 'Chrome' -ExtRoot $ChromeExtRoot -ExtId $ZenHubExtId -UpdateUrl $ChromeStoreCrx -BrowserPresent $ChromePresent
-Register-CocodeExternalExtension -BrowserName 'Edge'   -ExtRoot $EdgeExtRoot   -ExtId $ZenHubExtId -UpdateUrl $ChromeStoreCrx -BrowserPresent $EdgePresent
+Register-CocodeExternalExtension -BrowserName 'Chrome' -ExtRoot $ChromeExtRoot -ExtId $OpExtId-UpdateUrl $ChromeStoreCrx -BrowserPresent $ChromePresent
+Register-CocodeExternalExtension -BrowserName 'Edge'   -ExtRoot $EdgeExtRoot   -ExtId $OpExtId-UpdateUrl $ChromeStoreCrx -BrowserPresent $EdgePresent
 
 # Edge 전용 — '다른 스토어의 확장 허용' 토글 기본값을 미리 켜 둔다.
 #   ⚠ 경로 끝의 \Recommended 가 핵심이다. 이 정책은 '권장' 전용이라 일반(강제) 경로에
@@ -1432,7 +1480,7 @@ if ($EdgePresent) {
     try {
       New-Item -Path $edgeRecommendedKey -Force -ErrorAction Stop | Out-Null
       New-ItemProperty -Path $edgeRecommendedKey -Name $edgeOtherStoresName -Value 1 -PropertyType DWord -Force -ErrorAction Stop | Out-Null
-      Write-Ok "Edge : '다른 스토어의 확장 허용' 기본값 켜짐 (ZenHub는 크롬 웹스토어에만 있어서 필요합니다)"
+      Write-Ok "Edge : '다른 스토어의 확장 허용' 기본값 켜짐 (1Password Nightly를 크롬 웹스토어에서 받기 때문에 필요합니다)"
       Write-Info "  권장 설정이라 언제든 edge://extensions 에서 다시 끌 수 있습니다"
     } catch {
       Write-Warn "Edge : '다른 스토어의 확장 허용' 설정 실패 ($($_.Exception.Message)) → 건너뜀 (수동: edge://extensions 에서 토글 켜기)"
@@ -1993,7 +2041,7 @@ Write-Info "네이티브 윈도우 Claude Code는 샌드박스 기능을 지원�
 
 # ============================================================
 # 2.5. Claude Code Figma 보조 플러그인
-#   디자인 작업용 스킬을 설치합니다. 기본 MCP 10개는 6.6단계에서 두 도구에 직접
+#   디자인 작업용 스킬을 설치합니다. 기본 MCP 11개는 6.6단계에서 두 도구에 직접
 #   등록하므로 사설 플러그인 설치 여부에 의존하지 않습니다.
 #   git이 아직 없으면 3.5단계에서 플러그인 설치를 다시 시도합니다.
 # ============================================================
@@ -2721,6 +2769,19 @@ if (-not (Test-Cmd 'git')) {
 # ============================================================
 Write-Step "3.4. GitHub 인증 자동화 (1Password → gh auth login)"
 
+# GitHub(3.4)·AWS(3.6) 로그인은 1Password 를 쓰므로, 1Password CLI 연결을 먼저 마칩니다.
+#   비대화형 실행에서는 기다리지 않고 넘어갑니다.
+if ((Test-Cmd 'op') -and (Test-Interactive)) {
+  while (-not (Test-OpAccount)) {
+    Write-Info "1Password 앱에 팀 계정으로 로그인하고, 설정 > 개발자 > '1Password CLI와 통합' 을 켜 주세요"
+    Write-Info "그 전에 윈도우 PIN(Windows Hello)이 필요합니다 — 설정 > 계정 > 로그인 옵션 (계정 암호가 없으면 암호부터 추가)"
+    Write-Info "Chrome·Edge 의 1Password 확장에도 로그인해 두면 브라우저 로그인이 편합니다"
+    $opAnswer = Read-Host '  ⏸  설정을 마쳤으면 Enter(재확인) · 나중에 하려면 s 입력 후 Enter'
+    if ("$opAnswer".Trim() -eq 's') { break }
+    Show-OpFailure
+  }
+}
+
 # gh 인증 상태 확인용 지역 헬퍼 (3.5단계에서도 같은 판정을 쓴다)
 function Test-CoGhAuth {
   if (-not (Test-Cmd 'gh')) { return $false }
@@ -2769,6 +2830,27 @@ if (-not (Test-Cmd 'gh')) {
       $ghToken = $null
       Remove-Variable ghToken -ErrorAction SilentlyContinue   # 토큰 값을 메모리에 남기지 않는다
     }
+  }
+}
+
+# 1Password 자동 로그인이 안 됐을 때의 대안 — 사람이 보고 있는 창이면 브라우저 로그인을 바로 이어서 한다.
+#   s 를 입력하면 건너뛰고, 비대화형 실행이면 묻지 않는다. 실패해도 경고 후 계속 진행한다.
+if ((Test-Cmd 'gh') -and (Test-Interactive) -and -not (Test-CoGhAuth)) {
+  try {
+    $ghAnswer = Read-Host '  ⏸  브라우저로 GitHub에 로그인하려면 Enter · 건너뛰려면 s 입력 후 Enter'
+    if ("$ghAnswer".Trim() -eq 's') {
+      Write-Warn "GitHub 로그인 건너뜀 (수동: gh auth login → gh auth setup-git)"
+    } else {
+      & gh auth login --hostname github.com --git-protocol https --web
+      if (Test-CoGhAuth) {
+        & gh auth setup-git
+        Write-Ok "gh 브라우저 로그인 완료 (git도 이 인증을 그대로 사용)"
+      } else {
+        Write-Warn "gh 브라우저 로그인 실패 → 건너뜀 (수동: gh auth login → gh auth setup-git)"
+      }
+    }
+  } catch {
+    Write-Warn "gh 브라우저 로그인 중 오류 → 건너뜀 (수동: gh auth login → gh auth setup-git)"
   }
 }
 
@@ -2888,6 +2970,77 @@ if (-not (Test-CoGhAuth)) {
 }
 
 # ============================================================
+# 3.6. AWS CLI 로그인 (aws login — 브라우저 로그인)
+#
+# 왜 이걸 하나요?
+#   awscli는 설치만으로는 쓸 수 없고 내 AWS 계정으로 로그인해야 합니다. `aws login` 은
+#   브라우저에서 평소 AWS 콘솔에 들어가듯 로그인하면 잠깐만 유효한 임시 자격 증명을 받아 옵니다.
+#   오래 쓰는 비밀 키(Access Key)를 만들거나 파일에 적어 둘 필요가 없습니다.
+#   · 사람마다 계정이 달라 GitHub처럼 1Password 공용 토큰으로 대신하지 않습니다.
+#   · 기본 리전이 없으면 aws 가 직접 물어봅니다 (예: 서울은 ap-northeast-2).
+#   · AWS CLI 2.32.0 이상이 필요하고, IAM 사용자라면 로그인 권한(SignInLocalDevelopmentAccess)이 있어야 합니다.
+#
+# 멱등성: 이미 쓸 수 있는 자격 증명(aws login·SSO·키)이 있으면 건너뜁니다.
+# 건너뛰기: s 를 입력하거나 비대화형 실행이면 건너뜁니다. AWS를 안 쓰는 팀원은 s 를 누르면 됩니다.
+# ============================================================
+Write-Step "3.6. AWS CLI 로그인 (aws login)"
+
+# 방금 설치한 직후에는 이 창의 PATH에 aws 가 없을 수 있어 기본 설치 위치도 함께 본다.
+function Get-CoAwsPath {
+  if (Test-Cmd 'aws') { return 'aws' }
+  if ($env:ProgramFiles) {
+    $awsExe = Join-Path $env:ProgramFiles 'Amazon\AWSCLIV2\aws.exe'
+    if (Test-Path -LiteralPath $awsExe) { return $awsExe }
+  }
+  return $null
+}
+
+# 지금 자격 증명으로 AWS를 실제로 호출할 수 있는지 확인한다 (10단계 검증에서도 쓴다).
+#   네트워크가 막혀도 오래 멈추지 않도록 시간 제한을 두고, EC2 서버용 자격 증명 탐색은 끈다.
+function Test-CoAwsAuth {
+  $awsCmd = Get-CoAwsPath
+  if (-not $awsCmd) { return $false }
+  $prevMetadata = $env:AWS_EC2_METADATA_DISABLED
+  $prevAttempts = $env:AWS_MAX_ATTEMPTS
+  try {
+    $env:AWS_EC2_METADATA_DISABLED = 'true'
+    $env:AWS_MAX_ATTEMPTS = '1'
+    & $awsCmd sts get-caller-identity --no-cli-pager --cli-connect-timeout 5 --cli-read-timeout 10 2>&1 | Out-Null
+    return ($LASTEXITCODE -eq 0)
+  } catch {
+    return $false
+  } finally {
+    $env:AWS_EC2_METADATA_DISABLED = $prevMetadata
+    $env:AWS_MAX_ATTEMPTS = $prevAttempts
+  }
+}
+
+$coAws = Get-CoAwsPath
+if (-not $coAws) {
+  Write-Warn "awscli 미설치 → AWS 로그인 건너뜀 (수동: winget install -e --id Amazon.AWSCLI 로 설치한 뒤 새 창에서 aws login)"
+} elseif (Test-CoAwsAuth) {
+  Write-Ok "AWS 이미 로그인됨 (건너뜀)"
+} elseif (-not (Test-Interactive)) {
+  Write-Warn "비대화형 실행 → AWS 로그인 건너뜀 (수동: aws login)"
+} else {
+  try {
+    $awsAnswer = Read-Host '  ⏸  브라우저로 AWS에 로그인하려면 Enter · AWS를 쓰지 않으면 s 입력 후 Enter'
+    if ("$awsAnswer".Trim() -eq 's') {
+      Write-Warn "AWS 로그인 건너뜀 (나중에 직접: aws login)"
+    } else {
+      & $coAws login
+      if ($LASTEXITCODE -eq 0) {
+        Write-Ok "AWS 로그인 완료 (만료되면 다시: aws login)"
+      } else {
+        Write-Warn "AWS 로그인 실패 → 건너뜀 (수동: aws login · 'login' 명령이 없다고 나오면 먼저 winget upgrade -e --id Amazon.AWSCLI)"
+      }
+    }
+  } catch {
+    Write-Warn "AWS 로그인 중 오류 → 건너뜀 (수동: aws login)"
+  }
+}
+
+# ============================================================
 # 4. Flutter/Dart 및 클라우드 도구
 #    4-a FVM+Flutter · 4-b Dart 글로벌 패키지 · 4-c gcloud · 4-d DCM
 #
@@ -2918,9 +3071,9 @@ if (-not (Test-CoGhAuth)) {
 # ============================================================
 
 # ------------------------------------------------------------
-# 4-a. FVM 설치 + 팀 표준 Flutter($TeamFlutterVersion) 글로벌 설정 (+ Windows 선행 조건)
+# 4-a. FVM 설치 + 최신 안정판 Flutter 글로벌 설정 (+ Windows 선행 조건)
 # ------------------------------------------------------------
-Write-Step "4-a. FVM 설치 및 Flutter $TeamFlutterVersion 글로벌 설정 (Windows 선행 조건 포함)"
+Write-Step "4-a. FVM 설치 및 Flutter 최신 안정판 글로벌 설정 (Windows 선행 조건 포함)"
 
 # --- 4-a-1. Windows 선행 조건 ① 개발자 모드 (심볼릭 링크 허용) ---
 #   fvm 은 'fvm global <버전>' 을 할 때 바로가기(심볼릭 링크)를 만들고, Flutter 본체도
@@ -3051,11 +3204,27 @@ if (Test-Cmd 'fvm') {
   }
 }
 
-# --- 4-a-5. 팀 표준 Flutter($TeamFlutterVersion) 설치 + 기본 버전으로 지정 ---
+# --- 4-a-5. 최신 안정판 Flutter 설치 + 기본 버전으로 지정 ---
+#   Flutter 공식 배포 목록에서 지금의 안정판 번호를 읽는다. 채널 이름(stable)이 아니라 번호로
+#   설치하는 이유: fvm 은 이미 받아 둔 stable 을 다시 받지 않아, 재실행해도 예전 버전에 머문다.
+try {
+  $flutterReleases = Invoke-RestMethod -UseBasicParsing -Uri $FlutterReleasesUrl -TimeoutSec 30
+  $flutterHash = $flutterReleases.current_release.stable
+  $flutterLatest = ($flutterReleases.releases | Where-Object { $_.hash -eq $flutterHash -and $_.channel -eq 'stable' } | Select-Object -First 1).version
+  if ($flutterLatest -match '^\d+\.\d+\.\d+$') {
+    $TeamFlutterVersion = $flutterLatest
+    Write-Info "현재 최신 안정판: Flutter $TeamFlutterVersion"
+  } else {
+    Write-Warn "Flutter 최신 버전 번호를 찾지 못했습니다 → 안정판 채널(stable)로 설치합니다"
+  }
+} catch {
+  Write-Warn "Flutter 최신 버전 번호 조회 실패 → 안정판 채널(stable)로 설치합니다"
+}
+
 #   맥의 'yes | fvm install <버전>' 에 해당한다. Windows 에는 yes 명령이 없어서, fvm 이
 #   'CI 환경에서는 물어보지 않는다'는 성질을 이용해 $env:CI 를 잠깐 켜 두고 실행한다.
 #   (이 값을 켜면 fvm 의 내려받기 캐시 최적화도 같이 꺼지므로, 이 단계에서만 켰다 되돌린다)
-#   예전에 stable 로 세팅한 PC도 재실행하면 이 버전이 설치되고 기본 버전도 이 버전으로 바뀐다.
+#   재실행하면 그 시점의 최신 안정판이 설치되고 기본 버전도 그 버전으로 바뀐다(예전 버전은 fvm 에 그대로 남는다).
 if (Test-Cmd 'fvm') {
   $prevCI = $env:CI
   try {
@@ -3241,9 +3410,9 @@ if ($RunInstall -or $DartOnly) {
 #   까는 게 아니라 PC 에 한 번 깔아 두고 모든 프로젝트에서 함께 쓰는 도구들이다.
 #     기본 패키지  : coverage · melos · mason_cli · flutter_gen · jaspr_cli ·
 #                    serverpod_cli · flutterfire_cli  (팀 Makefile 의 목록과 같다)
-#     co:code 추가 : marionette_mcp · mcp_server_dart · cob(co-bricks)
+#     co:code 추가 : marionette_mcp · mcp_server_dart · coarc(co_arc) · cob(co-bricks)
 # ------------------------------------------------------------
-Write-Step "4-b. Dart 글로벌 패키지 설치 (coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli + marionette_mcp, mcp_server_dart, cob)"
+Write-Step "4-b. Dart 글로벌 패키지 설치 (coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli + marionette_mcp, mcp_server_dart, coarc, cob)"
 
 # 이 섹션 안에서만 쓰는 작은 도우미 — 패키지 하나를 깔고 결과를 한 줄로 알려 준다.
 #   'dart pub global activate' 는 이미 깔려 있어도 최신으로 다시 활성화만 하므로
@@ -3311,6 +3480,20 @@ if (-not (Test-Cmd 'dart')) {
   # 여기부터는 co:code 추가분
   Invoke-DartGlobalActivate -Package 'marionette_mcp'
   Invoke-DartGlobalActivate -Package 'mcp_server_dart'
+
+  # coarc(co_arc): GitHub Actions 셀프 호스티드 러너 관리 도구. pub.dev 판은 레포보다 늦게 올라와
+  #   공개 레포(coco-de/co-package)에서 바로 설치한다 — 공개라 GitHub 로그인 없이도 설치된다.
+  #   (러너 등록·서비스 제어는 맥 기준이라, 윈도우에서는 주로 러너 목록 조회에 쓴다)
+  try {
+    & dart pub global activate --source git https://github.com/coco-de/co-package.git --git-path packages/co_arc
+    if ($LASTEXITCODE -eq 0) {
+      Write-Ok "coarc(co_arc) 설치 완료"
+    } else {
+      Write-Warn "coarc(co_arc) 설치 실패 → 건너뜀 (수동 설치: dart pub global activate --source git https://github.com/coco-de/co-package.git --git-path packages/co_arc)"
+    }
+  } catch {
+    Write-Warn "coarc(co_arc) 설치 중 오류 → 건너뜀 (수동 설치: dart pub global activate --source git https://github.com/coco-de/co-package.git --git-path packages/co_arc)"
+  }
 
   # cob(co-bricks)는 사내 비공개 저장소라 GitHub 로그인이 되어 있어야 한다.
   #   로그인이 안 된 상태로 그냥 시도하면 git 이 아이디/비밀번호를 물어보며 멈춘 것처럼
@@ -4246,26 +4429,16 @@ else {
 }
 
 # ============================================================
-# 6.6. OpenCode CLI + OpenCode·Claude Code 기본 MCP
-#   기본 10개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
-#              chrome-devtools, playwright
+# 6.6. Claude Code 기본 MCP
+#   기본 11개: cob, dart, figma, marionette, atlassian, mobbin, slack, zenhub,
+#              law-mcp, chrome-devtools, playwright
 #   로컬 실행 파일은 4단계(Dart)·6단계(Node)에서 준비합니다. Figma·Mobbin은 OAuth,
 #   Atlassian·Slack·ZenHub는 8.5단계의 팀 공용 토큰으로 인증합니다.
-#   npx와 dart는 Windows 배치 파일이므로 cmd /c로 감싸 두 클라이언트에 등록합니다.
+#   law-mcp(법제처 법령 조회)는 인증이 없는 읽기 전용 서버라 준비할 것이 없습니다.
+#   npx와 dart는 Windows 배치 파일이므로 cmd /c로 감싸 등록합니다.
 #   실제 토큰 대신 환경변수 참조를 저장하고, 기존 설정은 백업 후 병합합니다.
 # ============================================================
-Write-Step "6.6. OpenCode CLI 설치 + 기본 MCP 10개 등록 (OpenCode·Claude Code)"
-if (Test-Cmd 'opencode') {
-    Write-Ok "opencode 이미 설치됨"
-} elseif (Test-Cmd 'npm') {
-    try {
-        & npm install -g opencode-ai
-        if ($LASTEXITCODE -ne 0) { Write-Warn "OpenCode 설치 실패 → 건너뜀 (수동: npm install -g opencode-ai)" }
-        Add-UserPath (Join-Path $env:APPDATA 'npm')
-    } catch { Write-Warn "OpenCode 설치 실패 → 건너뜀 (수동: npm install -g opencode-ai)" }
-} else {
-    Write-Warn "npm 없음 → OpenCode 설치 건너뜀 (6단계 확인 후 재실행)"
-}
+Write-Step "6.6. Claude Code 기본 MCP 11개 등록"
 
 # 작은따옴표 here-string: ${VAR}를 지금 확장하지 않고 글자 그대로 저장합니다.
 $McpDefaults = @'
@@ -4278,82 +4451,91 @@ $McpDefaults = @'
   "mobbin": {"type":"http","url":"https://api.mobbin.com/mcp"},
   "slack": {"type":"stdio","command":"cmd","args":["/c","npx","-y","@modelcontextprotocol/server-slack"],"env":{"SLACK_TEAM_ID":"${SLACK_TEAM_ID}","SLACK_BOT_TOKEN":"${SLACK_BOT_TOKEN}"}},
   "zenhub": {"type":"http","url":"https://api.zenhub.com/mcp","headers":{"Authorization":"${ZENHUB_API_TOKEN}","X-zh-workspace":"69ae742925c359000f5acf14"}},
+  "law-mcp": {"type":"http","url":"https://www.law.go.kr/lawmcp"},
   "chrome-devtools": {"type":"stdio","command":"cmd","args":["/c","npx","-y","chrome-devtools-mcp@latest"]},
   "playwright": {"type":"stdio","command":"cmd","args":["/c","npx","-y","@playwright/mcp@latest","--browser","chrome"]}
 }
 '@ | ConvertFrom-Json
-$OpenCodeConfigRoot = Join-Path $env:USERPROFILE '.config'
-if ($env:XDG_CONFIG_HOME) { $OpenCodeConfigRoot = $env:XDG_CONFIG_HOME }
-$OpenCodeConfigPath = Join-Path $OpenCodeConfigRoot 'opencode\opencode.json'
-foreach ($mcpClient in @('claude', 'opencode')) {
-    $mcpTmp = $null
-    try {
-        $mcpKey = 'mcpServers'
-        $mcpConfig = Join-Path $env:USERPROFILE '.claude.json'
-        if ($mcpClient -eq 'opencode') { $mcpKey = 'mcp'; $mcpConfig = $OpenCodeConfigPath }
-        $cfg = New-Object PSObject
-        if (Test-Path -LiteralPath $mcpConfig) {
-            $cfg = [IO.File]::ReadAllText($mcpConfig) | ConvertFrom-Json -ErrorAction Stop
-            if ($cfg -isnot [PSCustomObject] -or ($null -ne $cfg.$mcpKey -and $cfg.$mcpKey -isnot [PSCustomObject])) {
-                Write-Warn "$mcpConfig 형식 확인 필요 → 원본을 유지합니다"
-                continue
-            }
-            if (-not (Test-Path -LiteralPath "$mcpConfig.bak")) {
-                Copy-Item -LiteralPath $mcpConfig -Destination "$mcpConfig.bak" -ErrorAction Stop
-            }
+$mcpConfig = Join-Path $env:USERPROFILE '.claude.json'
+$mcpTmp = $null
+try {
+    $cfg = New-Object PSObject
+    $mcpValid = $true
+    if (Test-Path -LiteralPath $mcpConfig) {
+        $cfg = [IO.File]::ReadAllText($mcpConfig) | ConvertFrom-Json -ErrorAction Stop
+        if ($cfg -isnot [PSCustomObject] -or ($null -ne $cfg.mcpServers -and $cfg.mcpServers -isnot [PSCustomObject])) {
+            Write-Warn "$mcpConfig 형식 확인 필요 → 원본을 유지합니다"
+            $mcpValid = $false
+        } elseif (-not (Test-Path -LiteralPath "$mcpConfig.bak")) {
+            Copy-Item -LiteralPath $mcpConfig -Destination "$mcpConfig.bak" -ErrorAction Stop
         }
-        if ($null -eq $cfg.$mcpKey) {
-            $cfg | Add-Member -NotePropertyName $mcpKey -NotePropertyValue (New-Object PSObject) -Force
+    }
+    if ($mcpValid) {
+        if ($null -eq $cfg.mcpServers) {
+            $cfg | Add-Member -NotePropertyName 'mcpServers' -NotePropertyValue (New-Object PSObject) -Force
         }
         foreach ($server in $McpDefaults.PSObject.Properties) {
-            $entry = $server.Value
-            if ($mcpClient -eq 'opencode') {
-                if ($entry.type -eq 'http') {
-                    $converted = [ordered]@{ type = 'remote'; url = $entry.url; enabled = $true }
-                    if ($entry.headers) {
-                        $headers = @{}
-                        foreach ($prop in $entry.headers.PSObject.Properties) {
-                            $headers[$prop.Name] = ([string]$prop.Value) -replace '\$\{([A-Z_]+)\}', '{env:$1}'
-                        }
-                        $converted['oauth'] = $false
-                        $converted['headers'] = $headers
-                    }
-                } else {
-                    $converted = [ordered]@{ type = 'local'; command = @($entry.command) + @($entry.args); enabled = $true; timeout = 30000 }
-                    if ($entry.env) {
-                        $environment = @{}
-                        foreach ($prop in $entry.env.PSObject.Properties) {
-                            $environment[$prop.Name] = ([string]$prop.Value) -replace '\$\{([A-Z_]+)\}', '{env:$1}'
-                        }
-                        $converted['environment'] = $environment
-                    }
-                }
-                $entry = [PSCustomObject]$converted
-            }
-            $cfg.$mcpKey | Add-Member -NotePropertyName $server.Name -NotePropertyValue $entry -Force
+            $cfg.mcpServers | Add-Member -NotePropertyName $server.Name -NotePropertyValue $server.Value -Force
         }
         # 예전 팀 Docker 등록명만 atlassian으로 통합합니다. 다른 사용자 MCP는 유지합니다.
-        $legacy = $cfg.$mcpKey.'mcp-atlassian'
+        $legacy = $cfg.mcpServers.'mcp-atlassian'
         if ($legacy.command -eq 'docker' -and $legacy.args -contains 'ghcr.io/sooperset/mcp-atlassian:latest') {
-            $cfg.$mcpKey.PSObject.Properties.Remove('mcp-atlassian')
+            $cfg.mcpServers.PSObject.Properties.Remove('mcp-atlassian')
         }
-        if ($mcpClient -eq 'opencode') {
-            $cfg | Add-Member -NotePropertyName '$schema' -NotePropertyValue 'https://opencode.ai/config.json' -Force
-        }
-        New-Item -ItemType Directory -Path (Split-Path -Parent $mcpConfig) -Force -ErrorAction Stop | Out-Null
         $mcpTmp = "$mcpConfig.tmp.$([Guid]::NewGuid().ToString('N'))"
         [IO.File]::WriteAllText($mcpTmp, ($cfg | ConvertTo-Json -Depth 100), (New-Object Text.UTF8Encoding($false)))
         Move-Item -LiteralPath $mcpTmp -Destination $mcpConfig -Force -ErrorAction Stop
-        Write-Ok "$mcpClient 기본 MCP 10개 등록/갱신 (기존 설정 병합)"
-    } catch {
-        if ($mcpTmp -and (Test-Path -LiteralPath $mcpTmp)) { Remove-Item -LiteralPath $mcpTmp -Force -ErrorAction SilentlyContinue }
-        Write-Warn "$mcpClient MCP 설정 저장 실패 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
+        Write-Ok "claude 기본 MCP 11개 등록/갱신 (기존 설정 병합)"
     }
+} catch {
+    if ($mcpTmp -and (Test-Path -LiteralPath $mcpTmp)) { Remove-Item -LiteralPath $mcpTmp -Force -ErrorAction SilentlyContinue }
+    Write-Warn "claude MCP 설정 저장 실패 → 원본을 유지합니다 (JSON 주석·문법 확인 후 재실행)"
 }
-if (Test-Path -LiteralPath ($OpenCodeConfigPath + 'c')) {
-    Write-Info "기존 opencode.jsonc의 같은 이름 설정이 우선 적용됩니다 — opencode mcp list 로 확인하세요"
+Write-Info "새 PowerShell 창에서 Claude Code를 재시작한 뒤 /mcp 로 확인하세요"
+# ============================================================
+# 6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI (옛 이름 graft)
+#   레포의 코드를 읽어 '어디에 뭐가 있고 누가 누구를 부르는지' 지도를 만들어 두고,
+#   Claude Code·Codex 같은 에이전트가 파일을 덜 뒤지고 바로 찾게 해 줍니다
+#   (https://github.com/trailhq/Trail-Code · npm 패키지 @trailhq/trail-code).
+#   이 단계는 'CLI 설치 + 사용 통계 끄기'까지만 합니다. 레포에 연결하는 `trail init` 은
+#   스크립트가 대신 돌리지 않습니다 — 사용자 설정 파일(.claude 등)을 고치고, 내 Claude 메모·
+#   과거 대화를 읽어 팀 공유용 학습(.trail/learnings/)으로 저장할 수 있어서, 쓸지 말지는
+#   레포마다 사람이 정합니다(아래 '다음 단계' 참고).
+#   - Node 22.3 이상(또는 20.16 이상) 필요 → 6단계 nvm-windows LTS가 만족합니다. npm 설치 뒤의
+#     postinstall 스크립트는 npm 버전에 따라 보류될 수 있어, 성공 여부는 trail 명령이
+#     있는지로만 판단합니다.
+#   - 새 패키지는 trail 명령만 제공합니다(옛 graft 명령은 없습니다).
+#   - 설치 순간에 '설치됨' 이벤트가 나갈 수 있어 이 단계 동안만 DO_NOT_TRACK=1 을 붙여 설치하고
+#     (끝나면 원래 값으로 되돌립니다), 이어서 trail telemetry disable 로 사용 통계를 끕니다
+#     (이 기기에 저장돼 이후에도 유지). 하루 한 번 새 버전이 있는지 npm에 묻는 확인은 남습니다.
+#   - PowerShell 은 '@' 로 시작하는 낱말을 특별하게 읽을 수 있어 패키지 이름을 따옴표로 감쌉니다.
+#   ※ 이 단계는 맥(Apple Silicon, Node 24)에서만 직접 확인했습니다. 패키지에는 OS 제한이
+#     없지만 윈도우(PowerShell 7 · nvm-windows)에서의 설치·실행은 아직 직접 확인되지 않았습니다 —
+#     실패해도 경고만 남기고 건너뜁니다.
+# ============================================================
+Write-Step "6.7. Trail-code(trail) 설치 + 사용 통계 끄기 (AI 에이전트용 코드베이스 지도)"
+$trailPrevDnt = $env:DO_NOT_TRACK
+$env:DO_NOT_TRACK = '1'
+try {
+    if (Test-Cmd 'trail') {
+        Write-Ok "trail 이미 설치됨"
+    } elseif (Test-Cmd 'npm') {
+        & npm install -g '@trailhq/trail-code'
+        if ($LASTEXITCODE -ne 0) { Write-Warn "Trail-code 설치 실패 → 건너뜀 (수동: npm install -g '@trailhq/trail-code')" }
+        Add-UserPath (Join-Path $env:APPDATA 'npm')
+    } else {
+        Write-Warn "npm 없음 → Trail-code 설치 건너뜀 (6단계 확인 후 재실행)"
+    }
+    if (Test-Cmd 'trail') {
+        & trail telemetry disable *> $null
+        if ($LASTEXITCODE -eq 0) { Write-Ok "trail 사용 통계 꺼짐 (확인: trail telemetry status)" }
+        else { Write-Warn "trail 사용 통계 끄기 실패 → 건너뜀 (수동: trail telemetry disable)" }
+    }
+} catch {
+    Write-Warn "Trail-code 설치 단계에서 문제가 생겨 건너뜁니다 (수동: npm install -g '@trailhq/trail-code' 후 trail telemetry disable)"
+} finally {
+    $env:DO_NOT_TRACK = $trailPrevDnt
 }
-Write-Info "새 PowerShell 창에서 두 도구를 재시작하세요. Claude Code: /mcp · OpenCode: opencode mcp auth figma · opencode mcp auth mobbin"
 
 # ============================================================
 # 7. PowerShell 프로필 · PSReadLine
@@ -4972,10 +5154,15 @@ function Show-CocodeOpGuide {
     Write-Host "     아래 설정은 op에게 '1Password 앱에 이미 로그인된 상태를 그대로 써도 된다'고 허락해 주는 과정입니다."
     Write-Host "     (토큰 값은 1Password에만 저장되고, 이 저장소(git)에는 절대 들어가지 않습니다.)"
     Write-Host ""
+    Write-Host "     [먼저 — 윈도우에 PIN(Windows Hello)이 있어야 합니다]"
+    Write-Host "       윈도우 설정 > 계정 > 로그인 옵션 (바로 열기: start ms-settings:signinoptions)"
+    Write-Host "       'PIN'이 '사용할 수 없음'이면 계정에 암호가 없는 것입니다: '암호 > 추가' 후 PIN을 만드세요"
+    Write-Host "       그다음 1Password 를 완전히 종료했다 다시 열고, 설정 > 보안 > 'Windows Hello를 사용해 잠금 해제'를 켜세요"
+    Write-Host ""
     Write-Host "     [설정 방법 — 1Password 앱에서]"
     Write-Host "       1) 1Password 앱을 열고 팀 계정($opAccountLabel)으로 로그인"
     Write-Host "       2) 앱 메뉴 > 설정(Ctrl+,) > '개발자' 탭 > '1Password CLI와 통합' 체크"
-    Write-Host "          · '개발자' 탭이 안 보이면: 설정 > 보안 > 'Windows Hello로 잠금 해제'를 먼저 켜세요"
+    Write-Host "          · Enter 를 누른 뒤 1Password 승인 창이 뜨면 바로 승인하세요 (늦으면 authorization timeout)"
     Write-Host "          · 터미널을 이미 열어둔 상태였다면 체크 후 이 창에서 Enter만 누르면 됩니다"
     Write-Host ""
     Write-Host "     [잘 됐는지 확인하려면 — 새 터미널 창에서]"
@@ -5020,6 +5207,7 @@ elseif (Test-Interactive) {
             break
         }
         Write-Info "아직 토큰을 읽지 못했습니다 — 위 2번('1Password CLI와 통합' 체크)이 켜졌는지, 팀 'API Token' 금고 접근 권한이 있는지 확인한 뒤 다시 Enter를 누르세요"
+        Show-OpFailure
     }
 }
 else {
@@ -5130,7 +5318,9 @@ Write-Host "  실행 정책  : $(Get-ExecutionPolicy -Scope CurrentUser) $(if (@
 Write-Host "  프로필     : $(if ($CocodeProfilePath -and (Test-Path -LiteralPath $CocodeProfilePath) -and (Select-String -LiteralPath $CocodeProfilePath -Pattern 'co:code 공용 설정 시작' -Quiet)) { '✓ ' + $CocodeProfilePath } else { '❌ 미설정 (.\win-setup.ps1 재실행)' })"
 Write-Host "  프롬프트(oh-my-posh): $(if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) { '✓ 설치됨 (테마: ' + $CocodeOmpTheme + ' — 새 터미널부터 보입니다)' } else { '❌ (수동 설치: winget install --id JanDeDobbeleer.OhMyPosh -e --source winget)' })"
 Write-Host "  자동 제안(PSReadLine): $(if ((Get-Module PSReadLine -ListAvailable) -and ((Get-Module PSReadLine -ListAvailable | Sort-Object Version -Descending | Select-Object -First 1).Version -ge [version]'2.2.0')) { '✓ 지원 버전 (예전 명령을 회색으로 미리 보여 줍니다)' } else { '❌ (수동 설치: Install-Module PSReadLine -Scope CurrentUser -Force -AllowClobber)' })"
-Write-Host "  폰트(MesloLGS NF): $(if (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts\MesloLGS NF Regular.ttf')) { '✓ 설치됨' } else { '❌ (수동 설치: https://github.com/romkatv/powerlevel10k/blob/master/font.md)' })"
+# 파일이 있어도 등록이 빠지면 터미널이 글꼴을 못 찾으므로, 파일과 등록을 함께 확인합니다.
+$mesloOk = (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts\MesloLGS NF Regular.ttf')) -and [bool](Get-ItemProperty -Path 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' -Name 'MesloLGS NF Regular (TrueType)' -ErrorAction SilentlyContinue)
+Write-Host "  폰트(MesloLGS NF): $(if ($mesloOk) { '✓ 설치·등록됨' } else { '❌ (.\win-setup.ps1 재실행 · 수동 설치: https://github.com/romkatv/powerlevel10k/blob/master/font.md)' })"
 Write-Host "  Windows Terminal 폰트: $(if ($wtSettings -and (Select-String -LiteralPath $wtSettings -Pattern 'MesloLGS NF' -Quiet -ErrorAction SilentlyContinue)) { '✓ MesloLGS NF 적용됨 (터미널을 껐다 켜야 보입니다)' } else { '❌ 미적용 (설정 > 기본값 > 모양 > 글꼴에서 MesloLGS NF 선택)' })"
 
 Write-Host ''
@@ -5179,8 +5369,8 @@ Write-Host ("  dart    : " + $(if (Test-Cmd 'dart') { (((& dart --version 2>$nul
 Write-Host ("  Flutter PATH: " + $(if ($env:Path -like '*fvm*default*bin*') { '✓ 등록됨' } else { "❌ 미등록 (새 터미널에서 확인 — 그래도 없으면 fvm global $TeamFlutterVersion --force 재실행)" }))
 Write-Host ("  Windows 빌드도구: " + $(if ($vsFound) { '✓ 설치됨 (C++ 빌드 도구 확인됨 · 자세한 확인: flutter doctor -v)' } else { '❌ 미설치 — Windows 데스크톱 앱 빌드에 필요 (수동 설치: winget install --id Microsoft.VisualStudio.2022.BuildTools -e --source winget · 설치 화면에서 ''C++를 사용한 데스크톱 개발'' 선택 · 자세한 확인: flutter doctor -v)' }))
 $dartList = $(if (Test-Cmd 'dart') { ((& dart pub global list 2>$null) | Out-String) } else { '' })
-$dartMissing = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart') | Where-Object { $dartList -notmatch ('(?m)^' + [regex]::Escape($_) + ' ') }
-Write-Host ("  dart 글로벌 패키지: " + $(if ($dartMissing) { '❌ 누락: ' + ($dartMissing -join ', ') + ' (네트워크 확인 후 스크립트 재실행)' } else { '✓ coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli, marionette_mcp, mcp_server_dart' }))
+$dartMissing = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart','co_arc') | Where-Object { $dartList -notmatch ('(?m)^' + [regex]::Escape($_) + ' ') }
+Write-Host ("  dart 글로벌 패키지: " + $(if ($dartMissing) { '❌ 누락: ' + ($dartMissing -join ', ') + ' (네트워크 확인 후 스크립트 재실행)' } else { '✓ coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli, marionette_mcp, mcp_server_dart, co_arc(coarc)' }))
 Write-Host ("  cob(co-bricks): " + $(if ($dartList -match '(?m)^(cob|co_bricks) ') { '✓' } else { '❌ (GitHub 인증 후 재실행 — gh auth login → gh auth setup-git)' }))
 Write-Host ("  gcloud  : " + $(if (Test-Cmd 'gcloud') { ((& gcloud --version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: https://cloud.google.com/sdk/docs/install)' }))
 Write-Host ("  dcm     : " + $(if (Test-Cmd 'dcm') { ((& dcm --version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: https://dcm.dev/docs/getting-started/for-developers/installation/)' }))
@@ -5196,24 +5386,24 @@ Write-Host "  에뮬가속: $AndroidAccelMsg"
 Write-Host ''
 Write-Host '── AI 코딩 도구 · MCP ────────────────────────' -ForegroundColor DarkCyan
 Write-Host ("  claude  : " + $(if (Test-Cmd 'claude') { $v = (& claude --version 2>$null | Select-Object -First 1); if ($v) { $v } else { "✓ 설치됨" } } else { "❌ (수동 설치: irm https://claude.ai/install.ps1 | iex)" }))
-Write-Host ("  opencode: " + $(if (Test-Cmd 'opencode') { & opencode --version 2>$null } else { "❌ (수동 설치: npm install -g opencode-ai)" }))
+Write-Host ("  trail   : " + $(if (Test-Cmd 'trail') { $v = (& trail --version 2>$null | Select-Object -First 1); if ($v) { $v } else { "✓ 설치됨" } } else { "❌ (수동 설치: npm install -g '@trailhq/trail-code' 후 trail telemetry disable)" }))
+if (Test-Cmd 'trail') { $v = (& trail telemetry status 2>$null | Select-Object -First 1); if ($v) { Write-Host ("  trail 통계: " + ($v -replace '^telemetry: ', '')) } }
 Write-Host ("  codex   : " + $(if (Test-Cmd 'codex') { $v = (& codex --version 2>$null | Select-Object -First 1); if ($v) { $v } else { "✓ 설치됨" } } else { "❌ (수동 설치: irm https://chatgpt.com/codex/install.ps1 | iex)" }))
 Write-Host ("  agy(antigravity): " + $(if (Test-Cmd 'agy') { "✓ 설치됨 (최초 실행 시 agy 로 Google 로그인)" } else { "❌ (수동 설치: irm https://antigravity.google/cli/install.ps1 | iex)" }))
 Write-Host ("  slack   : " + $(if (Test-Cmd 'slack') { $v = (& slack version 2>$null | Select-Object -First 1); if ($v) { $v } else { "✓ 설치됨" } } else { "❌ (수동 설치: PowerShell 7에서 irm https://downloads.slack-edge.com/slack-cli/install-windows.ps1 | iex)" }))
 Write-Host ("  Claude Bash 경로: " + $(if ($env:CLAUDE_CODE_GIT_BASH_PATH -and (Test-Path $env:CLAUDE_CODE_GIT_BASH_PATH)) { "✓ " + $env:CLAUDE_CODE_GIT_BASH_PATH } else { "❌ (Git for Windows 확인 — 없으면 Claude Code가 Bash 대신 PowerShell을 씁니다)" }))
 $ghOk = $false; if (Test-Cmd 'gh') { & gh auth status 2>&1 | Out-Null; $ghOk = ($LASTEXITCODE -eq 0) }; Write-Host ("  GitHub 인증(gh): " + $(if ($ghOk) { "✓ 인증됨" } else { "❌ (1Password 'API Token' 볼트의 'GitHub API Token' 확인 · 수동: gh auth login)" }))
+# AWS 로그인: 3.6단계 결과 — 로그인은 시간이 지나면 만료되므로 실제 호출로 확인합니다.
+Write-Host ("  AWS 로그인: " + $(if ((Test-Cmd 'Test-CoAwsAuth') -and (Test-CoAwsAuth)) { "✓ 로그인됨" } else { "❌ (AWS를 쓴다면: aws login)" }))
 # 연결을 시도하지 않고 설정 파일의 등록 여부만 확인합니다. 인증은 새 세션에서 확인합니다.
-foreach ($mcpClient in @('claude', 'opencode')) {
-    $cfg = $null; $mcpKey = 'mcpServers'; $mcpConfig = Join-Path $env:USERPROFILE '.claude.json'
-    if ($mcpClient -eq 'opencode') { $mcpKey = 'mcp'; $mcpConfig = $OpenCodeConfigPath }
-    try { $cfg = [IO.File]::ReadAllText($mcpConfig) | ConvertFrom-Json -ErrorAction Stop } catch { }
-    foreach ($name in @('cob','dart','figma','marionette','atlassian','mobbin','slack','zenhub','chrome-devtools','playwright')) {
-        $state = '❌ 미등록 (.\win-setup.ps1 재실행 · 6.6단계 확인)'
-        if ($null -ne $cfg -and $null -ne $cfg.$mcpKey -and $null -ne $cfg.$mcpKey.$name) {
-            $state = '✓ 등록됨 (연결·인증은 새 세션에서 확인)'
-        }
-        Write-Host "  mcp:${mcpClient}:${name}: $state"
+$cfg = $null
+try { $cfg = [IO.File]::ReadAllText((Join-Path $env:USERPROFILE '.claude.json')) | ConvertFrom-Json -ErrorAction Stop } catch { }
+foreach ($name in @('cob','dart','figma','marionette','atlassian','mobbin','slack','zenhub','law-mcp','chrome-devtools','playwright')) {
+    $state = '❌ 미등록 (.\win-setup.ps1 재실행 · 6.6단계 확인)'
+    if ($null -ne $cfg -and $null -ne $cfg.mcpServers -and $null -ne $cfg.mcpServers.$name) {
+        $state = '✓ 등록됨 (연결·인증은 새 세션에서 확인)'
     }
+    Write-Host "  mcp:claude:${name}: $state"
 }
 # 3.5단계와 같은 기준으로 본다 — 버전 스탬프 파일 또는 마켓플레이스 plugins 폴더 중 하나만 있으면 설치된 것.
 $csStamp = Join-Path $env:USERPROFILE '.claude\skills\.cocode-skills-version'
@@ -5231,8 +5421,8 @@ Write-Host "  npm       : $(if (Get-Command npm -ErrorAction SilentlyContinue) {
 
 Write-Host ''
 Write-Host '── 윈도우 시스템 설정 · 브라우저 ─────────────' -ForegroundColor DarkCyan
-Write-Host "  ZenHub 확장(Chrome): $(if ((Test-Path 'HKLM:\SOFTWARE\Wow6432Node\Google\Chrome\Extensions\ogcgkffhplmphkaahpmffcafajaocjbd') -or (Test-Path 'HKLM:\SOFTWARE\Google\Chrome\Extensions\ogcgkffhplmphkaahpmffcafajaocjbd')) { '✓ 등록됨 (Chrome 실행 후 확인 창에서 확장 사용 클릭 필요)' } else { '❌ (수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/ogcgkffhplmphkaahpmffcafajaocjbd)' })"
-Write-Host "  ZenHub 확장(Edge)  : $(if ((Test-Path 'HKLM:\SOFTWARE\Wow6432Node\Microsoft\Edge\Extensions\ogcgkffhplmphkaahpmffcafajaocjbd') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Edge\Extensions\ogcgkffhplmphkaahpmffcafajaocjbd')) { '✓ 등록됨 (Edge 실행 후 확인 창에서 확장 사용 클릭 필요)' } else { '❌ (수동 설치: https://chromewebstore.google.com/detail/zenhub-for-github/ogcgkffhplmphkaahpmffcafajaocjbd)' })"
+Write-Host "  1Password Nightly 확장(Chrome): $(if ((Test-Path 'HKLM:\SOFTWARE\Wow6432Node\Google\Chrome\Extensions\gejiddohjgogedgjnonbofjigllpkmbf') -or (Test-Path 'HKLM:\SOFTWARE\Google\Chrome\Extensions\gejiddohjgogedgjnonbofjigllpkmbf')) { '✓ 등록됨 (Chrome 실행 후 확인 창에서 확장 사용 클릭 필요)' } else { '❌ (수동 설치: https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf)' })"
+Write-Host "  1Password Nightly 확장(Edge)  : $(if ((Test-Path 'HKLM:\SOFTWARE\Wow6432Node\Microsoft\Edge\Extensions\gejiddohjgogedgjnonbofjigllpkmbf') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Edge\Extensions\gejiddohjgogedgjnonbofjigllpkmbf')) { '✓ 등록됨 (Edge 실행 후 확인 창에서 확장 사용 클릭 필요)' } else { '❌ (수동 설치: https://chromewebstore.google.com/detail/gejiddohjgogedgjnonbofjigllpkmbf)' })"
 Write-Host "  Edge 다른 스토어 확장 허용: $(if ((Get-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\Recommended' -Name ControlDefaultStateOfAllowExtensionFromOtherStoresSettingEnabled -ErrorAction SilentlyContinue).ControlDefaultStateOfAllowExtensionFromOtherStoresSettingEnabled -eq 1) { '✓ 켜짐' } else { '❌ (edge://extensions 에서 다른 스토어의 확장 허용 토글을 직접 켜기)' })"
 Write-Host "  브라우저 번역(Chrome): $(if ((Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Preferences')) -and ((Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Preferences') -Raw -Encoding UTF8 | ConvertFrom-Json).translate_recent_target -eq 'ko')) { '✓ 한국어로 번역 설정됨' } else { '❌ (chrome://settings/languages 에서 직접 설정 · Chrome 완전 종료 후 스크립트 재실행)' })"
 Write-Host "  브라우저 번역(Edge)  : $(if ((Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data\Default\Preferences')) -and ((Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data\Default\Preferences') -Raw -Encoding UTF8 | ConvertFrom-Json).translate_recent_target -eq 'ko')) { '✓ 한국어로 번역 설정됨' } else { '❌ (edge://settings/languages 에서 직접 설정 · Edge 완전 종료 후 스크립트 재실행)' })"
@@ -5268,8 +5458,7 @@ Write-Host '     ↳ SDK·NDK·AVD는 이미 자동으로 설치·구성했습�
 Write-Host '  4. AI 코딩 CLI 최초 1회 로그인'
 Write-Host '     ↳ claude (Anthropic 계정) · codex (ChatGPT 계정) · agy (Google 계정) · slack login (Slack 워크스페이스)'
 Write-Host '  5. Claude Code에서 /mcp 실행 → figma·mobbin OAuth 로그인 (최초 1회, Mobbin 유료 플랜 필요)'
-Write-Host '     ↳ OpenCode도 재시작한 뒤 /connect로 모델 계정 연결, opencode mcp auth figma · opencode mcp auth mobbin 실행'
-Write-Host '     ↳ claude mcp list · opencode mcp list 로 기본 MCP 10개의 실제 연결을 확인하세요'
+Write-Host '     ↳ claude mcp list 로 기본 MCP 11개의 실제 연결을 확인하세요'
 Write-Host '     ↳ zenhub·jira·slack은 OAuth 로그인이 필요 없습니다 — 아래 6번의 1Password 팀 공용 토큰으로 인증합니다'
 Write-Host '     ↳ atlassian(Jira) MCP는 Docker로 뜹니다. Docker Desktop을 먼저 실행해 두세요'
 Write-Host '  6. 토큰이 ❌ 미주입으로 나왔다면 1Password CLI 통합을 켜고 다시 주입하세요'
@@ -5279,12 +5468,20 @@ Write-Host '       확인: op account list 에 팀 계정이 보이면 성공 �
 Write-Host '  7. GitHub 인증(gh)이 ❌ 이면 cocode-skills·cob(co-bricks) 둘 다 설치되지 않습니다'
 Write-Host '     ↳ 자동 로그인은 팀 "API Token" 볼트 > "GitHub API Token" > credential 필드에서 읽어 처리됩니다'
 Write-Host '     ↳ 안 되면 수동으로: gh auth login → 그 뒤  .\win-setup.ps1 -DartOnly (cob만 다시 깔면 되는 경우)'
+Write-Host '     ↳ AWS를 쓴다면 — 로그인을 건너뛰었거나 만료됐을 때: aws login (브라우저 로그인)'
 Write-Host '  8. lefthook(Git 훅)은 레포마다 한 번씩 켜야 합니다 — lefthook.yml 이 있는 프로젝트 폴더에서: lefthook install'
 Write-Host '  9. Tailscale·Slack·Figma·Claude Desktop은 각각 처음 실행할 때 팀 계정으로 로그인해 주세요'
 Write-Host ' 10. 프롬프트 아이콘이 □ 로 보이면 터미널 폰트가 아직 안 바뀐 것입니다'
 Write-Host "     ↳ Windows Terminal 설정 > 기본값 > 모양 > 글꼴에서 '$CocodeFontFace' 선택 (이 스크립트가 자동 적용을 시도하지만, 터미널이 실행 중이면 덮어써질 수 있습니다)"
 Write-Host ' 11. TrafficMonitor(작업표시줄 시스템 모니터)는 최초 1회 직접 실행해야 화면에 나타납니다 — 시작 메뉴에서 TrafficMonitor 실행'
 Write-Host '     ↳ 실행한 뒤 트레이 아이콘을 마우스 오른쪽 클릭 > 설정에서 "부팅 시 자동 시작"을 켜 두면 다음부터는 자동으로 떠 있습니다'
+Write-Host ' 12. Trail-code(trail)를 레포에서 쓰려면(선택) — AGENTS.md가 trail 안내를 담은 프로젝트 폴더에서: trail init --dry-run'
+Write-Host '     ↳ 먼저 --dry-run 으로 어떤 파일이 생기고 바뀌는지 확인한 뒤, 괜찮을 때만 trail init 을 실행하세요 (필수가 아닙니다)'
+Write-Host '     ↳ trail init 으로 생기는 .claude/settings.json·.trail/ 을 커밋할지는 레포 성격에 따라 팀이 정합니다 — 이 스크립트는 권하지 않습니다'
+Write-Host '     ↳ trail init 은 내 Claude 메모·과거 대화를 읽어 .trail/learnings/ 에 저장할 수 있습니다 — 커밋하기 전에 그 폴더의 내용을 꼭 확인하세요'
+Write-Host '     ↳ 내 PC 전체 설정(사용자 폴더의 .claude 등)을 건드리고 싶지 않다면 trail init --no-global (그래도 그 레포 안의 .claude/settings.local.json 에는 훅이 들어갑니다)'
+Write-Host '     ↳ 새로 만든 작업 폴더(git worktree)에는 지도가 자동으로 생기지 않으니 trail build 를 한 번 실행하세요 (이후에는 질의할 때 바뀐 부분만 자동 갱신)'
+Write-Host '     ↳ 사용 통계는 꺼 두었습니다(하루 한 번 새 버전 확인은 남습니다). 상태 확인: trail telemetry status'
 Write-Host ''
 Write-Host '   레포를 둘 곳: 경로가 길면 Gradle·Flutter 빌드가 깨질 수 있습니다 — C:\src 처럼 짧은 폴더를 권장합니다' -ForegroundColor DarkGray
 
@@ -5349,7 +5546,7 @@ if ($DartOnly) {
     Write-Host ''
     # 맥(--dart-only)과 같이 패키지별로 다시 확인한다 — 하나라도 빠졌으면 초록색 '완료'를 찍지 않는다.
     $doList = $(if (Test-Cmd 'dart') { ((& dart pub global list 2>$null) | Out-String) } else { '' })
-    $doNames = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart')
+    $doNames = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart','co_arc')
     $doMissing = @($doNames | Where-Object { $doList -notmatch ('(?m)^' + [regex]::Escape($_) + ' ') })
     $doCob = ($doList -match '(?m)^(cob|co_bricks) ')
     Write-Host ("  dart 글로벌 패키지: " + $(if ($doMissing.Count -eq 0) { '✓ ' + ($doNames -join ', ') } else { '❌ 누락: ' + ($doMissing -join ', ') }))
