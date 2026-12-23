@@ -756,7 +756,12 @@ Android Studio는 x64 전용 설치본만 배포돼 스크립트가 건너뜁니
 
 <br>
 
-안내 위의 `원인:` 줄에 `op`의 종료 코드와 오류 문구가 나옵니다. `authorization timeout`이면 승인 창을 제때 승인하지 않은 것입니다. 새 PowerShell 창에서 `op`를 찾을 수 없다고 나오면 설치 폴더가 PATH에 빠진 것입니다. 설치 창에서 `s`로 넘어간 뒤 **새 창**에서 `.\win-setup.ps1 -EnvOnly`를 실행하면 PATH를 맞추고 토큰을 다시 넣습니다.
+긴 안내는 처음 한 번만 나오고, 그 뒤로는 `원인:` 줄(`op`의 종료 코드와 오류 문구)과 `할 일:` 줄이 나옵니다. 앱이 꺼졌거나 잠겨서 실패하면 설치 창이 1Password 앱을 앞에 띄워 줍니다. 잠금을 풀고 설치 창으로 돌아와 Enter를 누르세요.
+
+- `cannot connect to 1Password app`: 잠금을 풀고 다시 시도합니다. 계속되면 작업 표시줄의 1Password 아이콘을 우클릭해 **종료**한 뒤 다시 열고, CLI 통합을 껐다 켭니다.
+- `authorization timeout` 또는 `authorization prompt dismissed`: 승인 창을 제때 승인하지 않은 것입니다.
+
+새 PowerShell 창에서 `op`를 찾을 수 없다고 나오면 설치 폴더가 PATH에 빠진 것입니다. 설치 창에서 `s`로 넘어간 뒤 **새 창**에서 `.\win-setup.ps1 -EnvOnly`를 실행하면 PATH를 맞추고 토큰을 다시 넣습니다.
 
 </details>
 

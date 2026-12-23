@@ -548,7 +548,19 @@ function Show-OpFailure {
     if (-not (Test-Cmd 'op')) { Write-Info "원인: op 명령을 찾지 못합니다 (설치 확인: winget list AgileBits.1Password.CLI)"; return }
     if (-not $script:LastOpError) { return }
     Write-Info "원인: $script:LastOpError"
-    if ($script:LastOpError -match 'authorization') { Write-Info "1Password 승인 창이 뜨면 바로 승인해 주세요 (창이 안 보이면 작업 표시줄을 확인하세요)" }
+    if ($script:LastOpError -match 'cannot connect') {
+        Write-Info "할 일: 1Password 앱의 잠금을 풀고 다시 Enter 를 누르세요"
+        Write-Info "      같은 문구가 또 나오면 작업 표시줄 오른쪽의 1Password 아이콘 우클릭 > '종료' 후 다시 열고, 설정 > 개발자 > '1Password CLI와 통합' 을 껐다 켜세요"
+    } elseif ($script:LastOpError -match 'authorization') {
+        Write-Info "할 일: 1Password 승인 창이 뜨면 바로 승인해 주세요 (창이 안 보이면 작업 표시줄을 확인하세요)"
+    }
+}
+
+# 앱이 꺼져 있거나 잠겨 있어서 실패했다면 1Password 창을 앞에 띄워, 무엇을 해야 하는지 바로 보이게 한다.
+function Open-OpApp {
+    if ($script:LastOpError -notmatch 'cannot connect|authorization|빈 목록') { return }
+    try { Start-Process 'onepassword:' -ErrorAction Stop }
+    catch { Write-Info "1Password 앱을 자동으로 열지 못했습니다 — 시작 메뉴에서 직접 열어 주세요" }
 }
 
 # op read 래퍼. 값을 못 읽으면 $null 을 돌려준다 (절대 멈추지 않는다).
@@ -5194,8 +5206,11 @@ elseif (Set-CocodeTeamSecret -Names @('ZENHUB_API_TOKEN') -Refs @($ZenhubTokenOp
 elseif (Test-Interactive) {
     # 대화형이면 1Password 설정을 마칠 때까지 안내하고 Enter로 다시 시도합니다.
     $OpStatus = 'not-ready'
+    # 긴 안내는 한 번만 보여 줍니다. 다시 시도할 때는 실패 이유와 할 일만 남겨 묻히지 않게 합니다.
+    Show-CocodeOpGuide
+    Show-OpFailure
     while ($true) {
-        Show-CocodeOpGuide
+        Open-OpApp
         $opAnswer = Read-Host "     설정을 마쳤으면 Enter(재시도) · 나중에 하려면 s 입력 후 Enter"
         if ($opAnswer -eq 's' -or $opAnswer -eq 'S') {
             Write-Warn "ZENHUB_API_TOKEN 주입 건너뜀 → 1Password 설정을 마친 뒤 .\win-setup.ps1 -EnvOnly 로 토큰만 다시 주입할 수 있습니다"
