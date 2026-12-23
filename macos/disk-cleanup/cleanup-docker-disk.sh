@@ -16,12 +16,11 @@
 #   컨테이너·네트워크 삭제, colima stop/delete — 실행 중인 작업(다른 러너의 CI 포함)을 끊는다
 #   docker system prune --volumes · docker volume prune — 위 2) 의 이름·나이 조건 없이 지운다
 #
-# 러너 호스트에서는 unibook 의 reclaim-docker-disk.yml 이 매일 이미지·빌드 캐시 정리와 fstrim 을 한다.
-# 이 스크립트가 그와 겹쳐 돌아도 무해하다(이미 지운 것은 다시 지울 게 없다). 그 워크플로가 손대지 않는
-# 2) 를 더 맡는다.
+# 저장소의 CI 워크플로가 같은 정리를 하더라도 겹쳐 도는 것은 무해하다(이미 지운 것은 다시 지울 게 없다).
+# 워크플로는 러너를 배정받지 못하면 돌지 않으므로, 이 작업은 그와 상관없이 스스로 돈다.
 #
 # 미리 보기(지우지 않고 목록만): DRY_RUN=1 sh ~/.local/bin/cleanup-docker-disk.sh
-# 설치: mac-setup.sh 가 ~/.local/bin 에 두고 launchd(im.cocode.docker-disk-cleanup, 24시간 주기)로 등록한다.
+# 설치: mac-setup.sh 가 ~/.local/bin 에 두고 launchd(im.cocode.docker-disk-cleanup, 매일 04:40)로 등록한다.
 # 기록: ~/Library/Logs/docker-disk-cleanup.log
 # 기준·대상 전체 설명: macos/disk-cleanup/README.md
 

@@ -141,7 +141,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 > ./mac-setup.sh --cleanup-only
 > ```
 >
-> 설치·토큰 주입·권한 단계는 전부 건너뛰고 **정리 작업 3개만** macOS 예약 작업(launchd)으로 등록합니다(9.5단계). 몇 번을 실행해도 안전하고, 내용이 같으면 다시 등록하지 않습니다. 무엇을 언제 지우는지는 아래 [🧹 디스크 자동 정리](#disk-cleanup)를 봐주세요.
+> 설치·토큰 주입·권한 단계는 전부 건너뛰고 **작업 4개(정리 3개 · 여유 공간 알림 1개)만** macOS 예약 작업(launchd)으로 등록합니다(9.5단계). 몇 번을 실행해도 안전하고, 내용이 같으면 다시 등록하지 않습니다. 무엇을 언제 지우는지는 아래 [🧹 디스크 자동 정리](#disk-cleanup)를 봐주세요.
 
 <details>
 <summary>예전에 쓰던 맥이 있다면 (선택 사항)</summary>
@@ -340,7 +340,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 | 🔑 GitHub 인증(gh) | **1Password CLI 연결(3.35단계)을 먼저 마친 뒤**, coco-de 조직의 비공개 레포(`co-bricks`·`skills`) 접근용 GitHub 로그인을 팀 공용 1Password 토큰으로 자동 처리(`gh auth login` + `gh auth setup-git`) — 이미 인증돼 있으면 건너뜀. 토큰을 읽지 못하면 그 자리에서 브라우저 로그인으로 이어집니다(`s`로 건너뜀). 실패해도 계속 진행하며, 아래 cocode-skills·cob(co-bricks)가 각자 인증 상태를 다시 확인해 건너뜀([설정 방법](#after-install)) |
 | 🔑 AWS 로그인 | **3.6단계**에서 `aws login`으로 브라우저 로그인. 브라우저 로그인은 **ego lite와 1Password Nightly 확장이 설치된 뒤 ego lite에서** 열립니다(첫 설정·확장 로그인을 마치고 Enter, `s`면 기본 브라우저) — 비밀 키를 만들지 않고 잠깐만 유효한 임시 자격 증명을 받습니다. 사람마다 계정이 달라 공용 토큰은 쓰지 않습니다. 이미 로그인돼 있으면 건너뛰고, AWS를 안 쓰면 `s`로 건너뛰면 됩니다. AWS CLI 2.32.0 이상이 필요하고, IAM 사용자는 `SignInLocalDevelopmentAccess` 권한이 있어야 합니다 |
 | 🔏 서명 키체인 (선택) | `--keychains-only`로 laputa·fastlane_tmp의 자동 잠금 설정·서명 도구 ACL을 확인하고, **1Password → login 암호화 캐시 → 사용자 로그인 후 자동 해제**를 등록합니다. 전체 설치에서는 자동으로 켜지지 않습니다 ([등록·검증·제거](#signing-keychains)) |
-| 🧹 디스크 자동 정리 | **9.5단계**에서 macOS 예약 작업(launchd) 3개를 등록 — Flutter·Dart 테스트 임시 폴더(15분마다), self-hosted 러너 캐시·작업 폴더(하루마다, 러너가 없는 맥은 할 일 없음), Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim(하루마다). 실행 중이거나 최근에 쓴 것은 건드리지 않습니다 ([무엇을 언제 지우나](#disk-cleanup)) |
+| 🧹 디스크 자동 정리 | **9.5단계**에서 macOS 예약 작업(launchd) 4개를 등록 — Flutter·Dart 테스트 임시 폴더(15분마다), self-hosted 러너 캐시·작업 폴더·안 쓰는 Flutter SDK(매일 04:10, 러너가 없는 맥은 할 일 없음), Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim(매일 04:40), 여유 공간 기록과 부족 알림(1시간마다). 실행 중이거나 최근에 쓴 것은 건드리지 않습니다 ([무엇을 언제 지우나](#disk-cleanup)) |
 | 🧩 cocode-skills 팀 플러그인 | 사설 레포 `coco-de/skills`의 `install.sh`로 cc-* 플러그인 번들(marionette·dart·figma·dev-cycle·coui 등) 자동 동기화 (⚠️ GitHub 인증 필요 — 보통 위 단계에서 1Password로 자동 처리되며, 안 됐다면 `gh auth login` 수동 실행 후 재실행) |
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요) |
 | 🛠 CLI 도구 | go, pyenv, nvm, git, gh, jq, cocoapods, fastlane, awscli, colima, docker, docker-compose, zsh-syntax-highlighting, direnv, openjdk@17, lefthook(Git 훅 관리자 — 레포별로 최초 1회 `lefthook install` 필요), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline(Claude Code 상태줄) → 실패 시 awesome-statusline(size: small)으로 자동 대체, codex, agy(Antigravity CLI), slack(Slack CLI), maestro(모바일 UI 자동화 CLI), op(1Password CLI), mas(App Store CLI — **Xcode.app이 없을 때만** 설치, Xcode 자동 설치용) |
@@ -457,7 +457,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | <img src="assets/icons/cocoapods.svg" width="20" height="20"> | cocoapods | iOS 라이브러리 의존성 관리자 |
 | <img src="assets/icons/fastlane.svg" width="20" height="20"> | fastlane | 앱 빌드·배포 자동화 도구 |
 | <img src="assets/icons/1password.svg" width="20" height="20"> | 서명 키체인 자동 해제 (선택) | 서명된 전용 helper만 읽는 login 키체인 암호화 사본으로 재부팅 후 사용자 로그인 때 laputa·fastlane_tmp를 엽니다. 설치: `--keychains-only install`, 확인: `--keychains-only status` |
-| | 디스크 자동 정리 | 맥 디스크를 조용히 채우는 '아무도 치우지 않는 파일'(테스트 임시 폴더 · 러너 캐시 사본 · Docker가 맥에 돌려주지 않은 공간)을 정해진 주기로 치우는 예약 작업 3개. 다시 등록: `--cleanup-only`, 확인: 설치 검증의 `디스크 자동 정리` 줄 |
+| | 디스크 자동 정리 | 맥 디스크를 조용히 채우는 '아무도 치우지 않는 파일'(테스트 임시 폴더 · 러너 캐시 사본 · Docker가 맥에 돌려주지 않은 공간)을 정해진 주기로 치우는 예약 작업 3개와 여유 공간이 부족하면 알려 주는 작업 1개. 다시 등록: `--cleanup-only`, 확인: 설치 검증의 `디스크 자동 정리` 줄 |
 | | awscli | AWS(아마존 클라우드)를 터미널에서 다루는 도구. 3.6단계에서 `aws login`으로 브라우저 로그인합니다 |
 | | colima | Docker Desktop 없이 가볍게 컨테이너를 실행하는 도구 |
 | <img src="assets/icons/docker.svg" width="20" height="20"> | docker / docker-compose | 컨테이너 실행 및 관리 CLI (colima와 함께 사용) |
@@ -543,18 +543,19 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 
 ## 🧹 디스크 자동 정리
 
-개발하다 보면 맥 디스크가 **'쓰고 나서 아무도 치우지 않는 파일'** 로 조금씩 찹니다. 전체 설치의 9.5단계가 그런 파일을 정해진 주기로 치우는 macOS 예약 작업(launchd) 3개를 등록합니다. 이미 세팅한 맥은 `./mac-setup.sh --cleanup-only`로 이 단계만 실행하면 됩니다.
+개발하다 보면 맥 디스크가 **'쓰고 나서 아무도 치우지 않는 파일'** 로 조금씩 찹니다. 전체 설치의 9.5단계가 그런 파일을 정해진 주기로 치우는 macOS 예약 작업(launchd) 3개와, 여유 공간이 부족하면 알려 주는 작업 1개를 등록합니다. 이미 세팅한 맥은 `./mac-setup.sh --cleanup-only`로 이 단계만 실행하면 됩니다.
 
 | 작업 | 주기 | 치우는 것 |
 |---|---|---|
 | `im.cocode.dart-tmp-cleanup` | 15분마다 | Flutter·Dart 테스트를 중간에 끊으면 임시 폴더에 남는 `dart_test.kernel.*`·`flutter_tools.*` (개당 수 GB~수십 GB) |
-| `im.cocode.runner-cache-cleanup` | 하루마다 | self-hosted 러너가 러너마다 따로 둔 캐시 사본과 오래 쓰지 않은 작업 폴더. 러너가 없는 맥은 할 일이 없습니다 |
-| `im.cocode.docker-disk-cleanup` | 하루마다 | Colima의 오래된 빌드 캐시·주인 없는 익명 볼륨, 그리고 VM 안에서 지운 공간을 맥으로 돌려주기(`fstrim`). Colima가 꺼져 있으면 쉽니다 |
+| `im.cocode.runner-cache-cleanup` | 매일 04:10 | self-hosted 러너가 러너마다 따로 둔 캐시 사본, 오래 쓰지 않은 작업 폴더, 어느 저장소도 쓰지 않는 Flutter SDK, 상한보다 커진 러너별 캐시. 러너가 없는 맥은 할 일이 없습니다 |
+| `im.cocode.docker-disk-cleanup` | 매일 04:40 | Colima의 오래된 빌드 캐시·주인 없는 익명 볼륨, 그리고 VM 안에서 지운 공간을 맥으로 돌려주기(`fstrim`). Colima가 꺼져 있으면 쉽니다 |
+| `im.cocode.disk-space-watch` | 1시간마다 | 치우지 않습니다. 여유 공간을 기록하고 전체의 20% 아래로 떨어지면 macOS 알림을 띄웁니다 |
 
-**실행 중이거나 최근에 쓴 것은 건드리지 않습니다.** 쓰는 프로세스가 없고, 그 안에서 바뀐 파일이 정해진 시간(테스트 임시 폴더 70분~6시간 · 러너 캐시 72시간 · 러너 작업 폴더 14일) 동안 하나도 없을 때만 지웁니다. Docker 이미지·컨테이너·이름 붙은 볼륨은 지우지 않고, Colima를 켜거나 끄지도 않습니다.
+**실행 중이거나 최근에 쓴 것은 건드리지 않습니다.** 쓰는 프로세스가 없고, 그 안에서 바뀐 파일이 정해진 시간(테스트 임시 폴더 70분~6시간 · 러너 캐시 72시간 · 러너 작업 폴더 14일 · 안 쓰는 Flutter SDK 7일) 동안 하나도 없을 때만 지웁니다. 상한보다 커진 러너별 캐시만은 매일 쓰더라도, 그 러너가 쉬고 1시간 동안 바뀐 파일이 없으면 비웁니다. Docker 이미지·컨테이너·이름 붙은 볼륨은 지우지 않고, Colima를 켜거나 끄지도 않습니다.
 
 ```bash
-launchctl list | grep im.cocode                      # 세 작업이 보이면 등록된 것
+launchctl list | grep im.cocode                      # 네 작업이 보이면 등록된 것
 tail ~/Library/Logs/runner-cache-cleanup.log         # 무엇을 얼마나 지웠는지 (작업마다 기록 파일이 따로 있습니다)
 DRY_RUN=1 sh ~/.local/bin/cleanup-runner-cache.sh    # 지우지 않고 대상만 보기
 ```
@@ -602,7 +603,7 @@ Claude Code에서는 `/mcp`에서 `figma`·`mobbin`을 각각 인증합니다. �
 ```
 brew    : ...
 Xcode.app: ...
-디스크 자동 정리: ✓ 3종 등록됨 (기록: ~/Library/Logs/*-cleanup.log)
+디스크 자동 정리: ✓ 4종 등록됨 (기록: ~/Library/Logs/ 의 *-cleanup.log · disk-space-watch.log)
 xcode-select: ...
 1Password Nightly 확장(Chrome·ego lite): ...
 Stats.app: ...
@@ -1031,7 +1032,7 @@ macOS 개인정보 보호(TCC) 창이라 **"항상 허용"이 없고**, 허용�
 
 <br>
 
-먼저 설치 검증의 `디스크 자동 정리` 줄이 `✓ 3종 등록됨`인지 확인하세요. `❌`라면 `./mac-setup.sh --cleanup-only`로 다시 등록합니다. 등록돼 있는데도 줄어든다면, 자동 정리가 다루지 않는 **한 번에 크게 차는 것**일 가능성이 큽니다 — 오래 안 연 프로젝트의 `build/`, 아이폰 기기 심볼(`iOS DeviceSupport`), 쓰지 않는 Docker 이미지 등입니다. 어디를 어떻게 확인하는지는 [disk-cleanup/README.md의 '그래도 디스크가 부족하면'](disk-cleanup/README.md#그래도-디스크가-부족하면)에 있습니다.
+먼저 설치 검증의 `디스크 자동 정리` 줄이 `✓ 4종 등록됨`인지 확인하세요. `❌`라면 `./mac-setup.sh --cleanup-only`로 다시 등록합니다. 등록돼 있는데도 줄어든다면, 자동 정리가 다루지 않는 **한 번에 크게 차는 것**일 가능성이 큽니다 — 오래 안 연 프로젝트의 `build/`, 아이폰 기기 심볼(`iOS DeviceSupport`), 쓰지 않는 Docker 이미지 등입니다. 어디를 어떻게 확인하는지는 [disk-cleanup/README.md의 '그래도 디스크가 부족하면'](disk-cleanup/README.md#그래도-디스크가-부족하면)에 있습니다.
 
 `du -sh ~/*`로는 원인이 잘 안 보입니다 — 숨김 폴더와 임시 폴더(`$TMPDIR`)가 빠지기 때문입니다.
 

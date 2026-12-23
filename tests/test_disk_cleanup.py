@@ -21,8 +21,9 @@ CLEANUP = ROOT / 'macos/disk-cleanup'
 SETUP = ROOT / 'macos/mac-setup.sh'
 JOBS = {
     'dart-tmp-cleanup': ('cleanup-dart-tmp.sh', 900),
-    'runner-cache-cleanup': ('cleanup-runner-cache.sh', 86400),
-    'docker-disk-cleanup': ('cleanup-docker-disk.sh', 86400),
+    'runner-cache-cleanup': ('cleanup-runner-cache.sh', {'Hour': 4, 'Minute': 10}),
+    'docker-disk-cleanup': ('cleanup-docker-disk.sh', {'Hour': 4, 'Minute': 40}),
+    'disk-space-watch': ('watch-disk-space.sh', 3600),
 }
 MINUTE = 60
 HOUR = 3600
@@ -221,6 +222,133 @@ class RunnerCacheCleanupTests(unittest.TestCase):
         self.assertNotIn('회수', result.stdout)
 
 
+class RunnerSdkAndCapTests(unittest.TestCase):
+    """안 쓰는 Flutter SDK 와, 매일 써서 계속 자라는 러너별 캐시의 상한."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.home = Path(self.temp.name) / 'home'
+        self.actions = self.home / 'actions'
+        for name, config in (('runA', '\ufeff{\n  "agentName": "runA-2"\n}'), ('runB', '{}')):
+            (self.actions / name / '_work').mkdir(parents=True)
+            (self.actions / name / '.runner').write_text(config)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def sdk(self, runner, name, age=20 * DAY):
+        path = self.actions / runner / '_work/_tool/flutter' / name
+        make_tree(path, age)
+        return path
+
+    def pin(self):
+        repo = self.actions / 'runB/_work/app/app'
+        (repo / '.github/workflows').mkdir(parents=True)
+        (repo / '.fvmrc').write_text('{\n  "flutter": "3.50.0"\n}\n')
+        (repo / '.github/workflows/ci.yml').write_text('env:\n  FLUTTER_VERSION: "3.50.1"\n')
+
+    def run_script(self, **extra):
+        env = dict(os.environ, HOME=str(self.home), **extra)
+        result = subprocess.run(['sh', str(CLEANUP / 'cleanup-runner-cache.sh')], env=env,
+                                capture_output=True, text=True, timeout=300)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def test_removes_only_sdk_versions_no_checkout_uses(self):
+        self.pin()
+        # 다른 러너의 저장소가 쓰는 버전도 남긴다
+        kept = [self.sdk('runA', 'stable-3.50.0-arm64'), self.sdk('runA', 'stable-3.50.1-arm64'),
+                self.sdk('runA', 'stable-3.44.0-arm64', 2 * DAY), self.sdk('runA', 'custom')]
+        unused = self.sdk('runA', 'stable-3.41.0-arm64')
+
+        self.assertIn('stable-3.41.0-arm64', self.run_script(DRY_RUN='1'))
+        self.assertTrue(unused.exists())
+        self.run_script()
+
+        self.assertFalse(unused.exists())
+        for path in kept:
+            self.assertTrue(path.exists(), f'남겨야 함: {path.name}')
+
+    def test_keeps_every_sdk_when_no_version_is_known(self):
+        path = self.sdk('runA', 'stable-3.41.0-arm64')
+        self.run_script()
+        self.assertTrue(path.exists())
+
+    def test_keeps_sdk_while_that_runner_has_a_job(self):
+        self.pin()
+        path = self.sdk('runA', 'stable-3.41.0-arm64')
+        proc = hold(self.actions / 'runA/bin/Runner.Worker')
+        try:
+            self.run_script()
+        finally:
+            stop(proc)
+        self.assertTrue(path.exists())
+
+    def test_cap_empties_only_large_idle_caches(self):
+        large = self.home / '.gradle-runA-2'                    # 폴더 이름과 다른 등록 이름으로도 찾는다
+        make_tree(large, 2 * HOUR)
+        fresh = self.home / '.pub-cache-runA'                   # 방금 바뀜 → 남김
+        make_tree(fresh, 2 * HOUR)
+        touch_now(fresh / 'sub/b.bin')
+        shared = self.home / '.pub-cache-shared'
+        make_tree(shared, 2 * HOUR)
+
+        self.run_script()                                       # 기본 상한 아래 → 전부 남김
+        self.assertTrue(large.exists())
+        self.run_script(GRADLE_MAX_GB='0', PUB_MAX_GB='0')
+
+        self.assertFalse(large.exists())
+        self.assertTrue(fresh.exists())
+        self.assertTrue(shared.exists())
+        self.assertEqual(list(self.home.glob('.*reaping')), [])
+
+
+class DiskSpaceWatchTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.home = root / 'home'
+        (self.home / 'Library/Logs').mkdir(parents=True)
+        self.log = self.home / 'Library/Logs/disk-space-watch.log'
+        self.calls = root / 'calls.log'
+        self.bin = root / 'bin'
+        self.bin.mkdir()
+        for name, body in (('df', 'echo header; echo "disk 1048576000 0 $((FREE_GB * 1048576)) 0% /"'),
+                           ('osascript', 'echo "$*" >> "$STUB_LOG"')):
+            (self.bin / name).write_text(f'#!/bin/sh\n{body}\n')
+            (self.bin / name).chmod(0o755)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def run_script(self, free_gb):
+        env = {'HOME': str(self.home), 'PATH': f'{self.bin}:/usr/bin:/bin', 'STUB_LOG': str(self.calls),
+               'FREE_GB': str(free_gb)}
+        result = subprocess.run(['sh', str(CLEANUP / 'watch-disk-space.sh')], env=env,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual((result.returncode, result.stderr), (0, ''))
+        return result.stdout
+
+    def alerts(self):
+        return self.calls.read_text().count('디스크가 부족') if self.calls.exists() else 0
+
+    def test_alerts_once_until_space_recovers(self):
+        self.assertIn('여유 500GB (50%)', self.run_script(500))
+        self.assertEqual(self.alerts(), 0)
+        self.run_script(150)
+        self.run_script(140)
+        self.assertEqual(self.alerts(), 1)                      # 24시간 안에는 다시 알리지 않는다
+        self.run_script(500)
+        self.run_script(150)
+        self.assertEqual(self.alerts(), 2)                      # 회복했다가 다시 부족해지면 바로 알린다
+
+    def test_reports_change_from_a_day_ago(self):
+        def line(hours, gb):
+            return time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(time.time() - hours * HOUR)) + f' 여유 {gb}GB (60%)\n'
+        self.log.write_text(line(72, 900) + line(24, 600) + line(1, 510))
+        self.assertIn('24시간 변화 -100GB', self.run_script(500))
+
+
 STUB_DOCKER = r'''#!/bin/sh
 echo "docker $*" >> "$STUB_LOG"
 case "$1 $2" in
@@ -312,14 +440,19 @@ class DockerDiskCleanupTests(unittest.TestCase):
 
 class LaunchdJobTests(unittest.TestCase):
     def test_plists_point_at_installed_scripts(self):
-        for job, (script, interval) in JOBS.items():
+        for job, (script, when) in JOBS.items():
             with self.subTest(job=job):
                 data = plistlib.loads((CLEANUP / f'im.cocode.{job}.plist').read_bytes())
                 self.assertEqual(data['Label'], f'im.cocode.{job}')
                 self.assertEqual(data['ProgramArguments'][:2], ['/bin/sh', '-c'])
                 self.assertEqual(data['ProgramArguments'][2],
                                  f'$HOME/.local/bin/{script} >> $HOME/Library/Logs/{job}.log 2>&1')
-                self.assertEqual(data['StartInterval'], interval)
+                # 하루 주기를 StartInterval 로 두면 재부팅·재로그인마다 처음부터 다시 세어 며칠씩 안 돌 수 있다
+                key, other = 'StartInterval', 'StartCalendarInterval'
+                if isinstance(when, dict):
+                    key, other = other, key
+                self.assertEqual(data[key], when)
+                self.assertNotIn(other, data)
                 self.assertFalse(data['RunAtLoad'])
                 self.assertTrue(os.access(CLEANUP / script, os.X_OK), f'{script} 실행 권한')
 
@@ -396,14 +529,14 @@ curl() {
 
         out, calls = self.run_install(ROOT / 'macos')
         self.assertEqual(self.bootstraps(calls), [])
-        self.assertEqual(out.count('이미 최신으로 등록됨'), 3)
+        self.assertEqual(out.count('이미 최신으로 등록됨'), len(JOBS))
 
         (self.home / '.local/bin/cleanup-docker-disk.sh').write_text('#!/bin/sh\nexit 0\n')
         out, calls = self.run_install(ROOT / 'macos')
         self.assertEqual(self.bootstraps(calls), ['im.cocode.docker-disk-cleanup.plist'])
 
         out, _ = self.run_install(ROOT / 'macos', command='disk_cleanup_status')
-        self.assertIn('✓ 3종 등록됨', out)
+        self.assertIn('✓ 4종 등록됨', out)
 
     def test_one_liner_downloads_and_failed_download_skips_safely(self):
         out, calls = self.run_install('', curl_ok=False)
@@ -412,10 +545,10 @@ curl() {
         self.assertFalse((self.home / '.local/bin/cleanup-dart-tmp.sh').exists())
 
         out, _ = self.run_install('', command='disk_cleanup_status')
-        self.assertIn('0/3', out)
+        self.assertIn('0/4', out)
 
         out, calls = self.run_install('', curl_ok=True)
-        self.assertEqual(len(self.bootstraps(calls)), 3)
+        self.assertEqual(len(self.bootstraps(calls)), len(JOBS))
         self.assertTrue((self.home / '.local/bin/cleanup-dart-tmp.sh').exists())
 
     def test_option_and_docs_are_wired(self):

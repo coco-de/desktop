@@ -10,8 +10,13 @@
 		<string>-c</string>
 		<string>$HOME/.local/bin/cleanup-docker-disk.sh &gt;&gt; $HOME/Library/Logs/docker-disk-cleanup.log 2&gt;&amp;1</string>
 	</array>
-	<key>StartInterval</key>
-	<integer>86400</integer>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>4</integer>
+		<key>Minute</key>
+		<integer>40</integer>
+	</dict>
 	<key>RunAtLoad</key>
 	<false/>
 	<key>LowPriorityIO</key>
