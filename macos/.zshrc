@@ -6,6 +6,17 @@
 # (zsh가 알아서 앞쪽 항목만 남기고 뒤쪽 중복을 지우므로 우선순위는 그대로 유지된다.)
 typeset -U path fpath PATH FPATH
 
+# Homebrew 경로 — brew로 설치한 도구(gh·jq·pyenv 등)를 어느 터미널에서든 찾게 한다.
+#   보통은 Homebrew 설치기가 시스템에 등록해 두지만, 그 등록이 없거나 적용되지 않는
+#   터미널에서는 "command not found"가 뜬다. 이미 잡혀 있으면 아무것도 하지 않는다.
+if ! command -v brew >/dev/null; then
+  if [[ -x /opt/homebrew/bin/brew ]]; then
+    export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+  elif [[ -x /usr/local/bin/brew ]]; then
+    export PATH="/usr/local/bin:/usr/local/sbin:$PATH"
+  fi
+fi
+
 # p10k의 경고 메시지만 숨기고 '즉시 프롬프트' 기능은 그대로 쓴다.
 #   ⚠ 이 설정은 반드시 아래 instant prompt 블록보다 **위**에 있어야 효과가 있다.
 #     (off로 두면 경고와 함께 즉시 프롬프트 자체가 꺼져 첫 화면이 느려진다.)
