@@ -1420,6 +1420,8 @@ fi
 #   브라우저가 실행 중이면 종료할 때 심어둔 값을 덮어쓸 수 있어 건너뛰고
 #   경고만 남긴다. 프로필이 아직 없으면(최초 설치, 한 번도 실행 안 함) Default
 #   프로필 폴더를 새로 만들어 심어둔다 — 최초 실행 때 이 파일을 그대로 읽는다.
+#   macOS 개인정보 보호(TCC)가 터미널의 다른 앱 폴더 접근을 막으면 폴더를 만들거나 쓸 때
+#   'Operation not permitted'로 실패한다. 편의 설정일 뿐이므로 경고만 남기고 계속 진행한다.
 # ------------------------------------------------------------
 log "브라우저 번역 언어 자동 설정 (Chrome →한국어로 자동 번역, 영어는 번역 안 함)"
 
@@ -1437,16 +1439,21 @@ set_translate_ko() {
     return
   fi
 
-  mkdir -p "$profiles_dir/Default"
-  [[ -f "$prefs" ]] || echo '{}' > "$prefs"
+  # 여기서 실패를 처리하지 않으면 set -e 때문에 스크립트 전체가 멈춘다.
+  if ! mkdir -p "$profiles_dir/Default" 2>/dev/null \
+     || ! { [[ -f "$prefs" ]] || echo '{}' > "$prefs"; } 2>/dev/null; then
+    echo "  ⚠ $name 설정 폴더에 쓸 수 없음 → 번역 언어 자동 설정 건너뜀 (나머지 설치는 계속합니다)"
+    echo "    macOS가 터미널의 접근을 막은 경우: 시스템 설정 > 개인정보 보호 및 보안 > 전체 디스크 접근 권한에서"
+    echo "    지금 쓰는 터미널 앱을 켜고 완전히 종료(⌘Q)했다 다시 연 뒤 재실행하거나, chrome://settings/languages 에서 직접 지정하세요"
+    return 0
+  fi
 
   local tmp
-  tmp="$(mktemp)"
+  tmp="$(mktemp)" || { echo "  ⚠ 임시 파일 생성 실패 → $name 번역 언어 자동 설정 건너뜀"; return 0; }
   if jq '.translate.enabled = true
          | .translate_recent_target = "ko"
          | .translate_blocked_languages = (((.translate_blocked_languages // []) + ["en"]) | unique)' \
-       "$prefs" > "$tmp" 2>/dev/null && [[ -s "$tmp" ]]; then
-    mv "$tmp" "$prefs"
+       "$prefs" > "$tmp" 2>/dev/null && [[ -s "$tmp" ]] && mv "$tmp" "$prefs" 2>/dev/null; then
     echo "  ✓ $name 번역 언어 자동 설정 완료 (한국어로 번역, 영어는 번역 안 함)"
   else
     rm -f "$tmp"

@@ -345,7 +345,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요) |
 | 🛠 CLI 도구 | go, pyenv, nvm, git, gh, jq, cocoapods, fastlane, awscli, colima, docker, docker-compose, zsh-syntax-highlighting, direnv, openjdk@17, lefthook(Git 훅 관리자 — 레포별로 최초 1회 `lefthook install` 필요), terraform(HashiCorp 공식 tap — **재실행할 때마다 최신 버전으로 업데이트**), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline(Claude Code 상태줄) → 실패 시 awesome-statusline(size: small)으로 자동 대체, codex, agy(Antigravity CLI), slack(Slack CLI), maestro(모바일 UI 자동화 CLI), op(1Password CLI), mas(App Store CLI — **Xcode.app이 없을 때만** 설치, Xcode 자동 설치용) |
 | ✉️ Git 설정 | 커밋에 사용할 회사 이메일을 실행 중에 입력받아 전역 설정(`git config --global user.email`) — 이미 설정돼 있으면 묻지 않고 건너뜀 |
-| 🌐 브라우저 번역 언어 | Chrome의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정(`chrome://settings/languages`를 매번 손으로 누를 필요 없음) — 브라우저가 실행 중이면 건너뛰고 경고만 표시 |
+| 🌐 브라우저 번역 언어 | Chrome의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정(`chrome://settings/languages`를 매번 손으로 누를 필요 없음) — 브라우저가 실행 중이거나 macOS가 Chrome 설정 폴더 접근을 막으면 건너뛰고 경고만 표시 |
 | 🐦 Flutter · Dart | fvm(버전 관리자)으로 **설치하는 시점의 최신 안정판** Flutter를 설치해 글로벌(기본) 버전으로 지정(Dart는 Flutter에 포함), DCM(Dart 코드 품질 검사 도구 — CI 인증 키 `DCM_EMAIL`·`DCM_CI_KEY`는 1Password에서 자동 주입) |
 | 🎯 Dart 글로벌 패키지 | coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli(pub.dev 최신 베타/RC 버전 자동 조회), flutterfire_cli, marionette_mcp, mcp_server_dart, coarc(co_arc), cob(co-bricks) (⚠️ cob은 비공개 레포라 GitHub 인증 필요 — 보통 위 단계에서 1Password로 자동 처리되며, 안 됐다면 `gh auth login` 수동 실행 후 재실행) · 나중에 이 목록만 다시 깔려면 `./mac-setup.sh --dart-only` |
 | ☁️ 클라우드 | Google Cloud CLI (gcloud) |
@@ -924,7 +924,18 @@ macOS에 기본으로 들어있는 앱입니다. `Cmd + Space`를 눌러 Spotlig
 </details>
 
 <details>
-<summary><code>brew: command not found</code> 라고 떠요</summary>
+<summary>번역 언어 설정에서 <code>mkdir: ... Google/Chrome: Operation not permitted</code> 가 뜨고 멈춰요</summary>
+
+<br>
+
+macOS 개인정보 보호 기능이 터미널의 Chrome 설정 폴더 접근을 막은 것입니다. 예전 스크립트는 여기서 통째로 멈춰 GitHub 로그인·Flutter·`.zshrc` 설정 등 뒤 단계가 실행되지 않았습니다. **최신 스크립트를 다시 받아 실행**하면 경고만 남기고 끝까지 진행합니다 (이미 설치된 항목은 건너뜁니다).
+
+번역 설정까지 자동으로 넣으려면 **시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한**에서 지금 쓰는 터미널 앱을 켜고, 터미널을 완전히 종료(⌘Q)했다가 다시 연 뒤 스크립트를 재실행하세요. 다른 앱의 데이터까지 읽을 수 있는 강한 권한이므로, 설치가 끝나면 다시 꺼도 됩니다. 권한을 켜지 않고 Chrome의 `chrome://settings/languages`에서 직접 설정해도 됩니다.
+
+</details>
+
+<details>
+<summary><code>brew: command not found</code> · <code>gh: command not found</code> 라고 떠요</summary>
 
 <br>
 
