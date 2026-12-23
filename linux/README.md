@@ -124,7 +124,7 @@ chmod +x linux-setup.sh
 
 ### 다시 실행할 때 쓰는 옵션
 
-모든 단계는 **몇 번을 실행해도 안전**합니다(이미 설치된 건 건너뜁니다). 특정 부분만 다시 하고 싶을 때는 아래 옵션을 쓰세요.
+모든 단계는 **몇 번을 실행해도 안전**합니다(이미 설치된 건 건너뛰고, terraform은 최신 버전으로 업데이트합니다). 특정 부분만 다시 하고 싶을 때는 아래 옵션을 쓰세요.
 
 | 옵션 | 하는 일 |
 |---|---|
@@ -213,7 +213,7 @@ chmod +x linux-setup.sh
 </tr>
 <tr>
 <td align="center" width="100"><img src="assets/icons/trail.png" width="36" height="36" alt="Trail-code"><br><sub><b>trail</b><br>(코드 지도)</sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/terraform.svg" width="36" height="36" alt="Terraform"><br><sub><b>terraform</b><br>(최신 버전)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
@@ -308,7 +308,7 @@ chmod +x linux-setup.sh
 | **2.5** | Claude Code Figma 보조 플러그인 |
 | **2.6** | 다른 AI 코딩 CLI — codex(OpenAI) · agy(Google Antigravity) |
 | **2.7** | Slack CLI |
-| **3** | CLI 도구 — go · git · gh · jq · docker · direnv · JDK 17 · awscli · lefthook |
+| **3** | CLI 도구 — go · git · gh · jq · docker · direnv · JDK 17 · awscli · lefthook · terraform(재실행 시 최신 버전으로 업데이트) |
 | **3.2** | Git 사용자 이메일 설정 |
 | **3.3** | Chrome 번역 언어 자동 설정 (한국어) |
 | **3.4** | 1Password CLI 연결 확인(안 돼 있으면 안내 후 대기) → GitHub 인증 자동화 (1Password 팀 토큰 → `gh auth login`, 안 되면 브라우저 로그인) |
@@ -364,6 +364,7 @@ chmod +x linux-setup.sh
 | <img src="assets/icons/docker.svg" width="20"> | **Docker Engine** | 컨테이너 실행 — Jira MCP가 이걸로 뜹니다 (공식 apt 저장소 · **리눅스는 네이티브라 colima가 필요 없습니다**) |
 | | **direnv** | 폴더별 환경변수 자동 적용 (`apt install direnv`) |
 | <img src="assets/icons/lefthook.svg" width="20"> | **lefthook** | 커밋·푸시 직전 포맷/린트/테스트 자동 실행 (레포마다 최초 1회 `lefthook install` 필요) |
+| <img src="assets/icons/terraform.svg" width="20"> | **terraform** | 클라우드 인프라를 코드로 관리하는 도구 (HashiCorp 공식 apt 저장소 `https://apt.releases.hashicorp.com` · `apt install terraform` · ⚠ sudo 필요). 스크립트를 다시 실행하면 **최신 버전으로 업데이트**합니다. `tfenv` 등으로 직접 관리 중이면 건드리지 않습니다 |
 | <img src="assets/icons/openjdk.svg" width="20"> | **JDK 17** | 안드로이드 빌드·`sdkmanager` 구동 (`apt install openjdk-17-jdk`) |
 | | **KVM** | 안드로이드 에뮬레이터 하드웨어 가속 (맥의 HVF, 윈도우의 WHPX에 해당) |
 | <img src="assets/icons/claude.svg" width="20"> | **Claude Code** | AI 코딩 CLI (공식 설치 스크립트) |
@@ -429,6 +430,7 @@ chmod +x linux-setup.sh
 | 맥에서는 | 리눅스에서는 | 이유 |
 |---|---|---|
 | Homebrew | **apt + snap** | 우분투 기본 패키지 관리자를 씁니다. Homebrew on Linux는 500MB 추가 레이어에 소스 빌드가 잦아 쓰지 않습니다 |
+| terraform (`hashicorp/tap`) | **HashiCorp 공식 apt 저장소** | 배포판 기본 저장소에는 없습니다. 우분투 25.10처럼 HashiCorp가 패키지를 올리지 않는 버전에서는 LTS(24.04)용을 씁니다 |
 | Terminal.app 폰트 자동 설정 (`osascript`) | **GNOME Terminal `gsettings`** | 데스크톱 환경이 다릅니다. GNOME이 아니면 수동 설정 안내로 대체합니다 |
 | Stats (메뉴막대 모니터) | **btop** | Stats는 macOS 전용입니다. btop이 같은 정보를 터미널에서 보여줍니다 |
 | `~/Library/Android/sdk` | **`~/Android/Sdk`** | 리눅스 Android Studio의 표준 SDK 경로입니다 |
