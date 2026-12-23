@@ -17,7 +17,7 @@
 #     0.5단계에서 같은 레포에서 따로 내려받는다.
 #   └ 이미 세팅한 맥에서 토큰(환경변수)만 다시 주입하려면: ./mac-setup.sh --env-only
 #   └ Dart 글로벌 패키지만 다시 설치/업데이트하려면:    ./mac-setup.sh --dart-only
-#   └ 디스크 자동 정리(launchd 3종)만 다시 등록하려면:  ./mac-setup.sh --cleanup-only
+#   └ 디스크 자동 정리(launchd 4종)만 다시 등록하려면:  ./mac-setup.sh --cleanup-only
 #   └ 서명 키체인 로그인 자동 해제(선택): ./mac-setup.sh --keychains-only --help
 #
 # 기존 맥의 테마/설정을 그대로 가져오려면, 기존 맥에서
@@ -94,7 +94,7 @@ fi
 #   --env-only   : 1Password(op)에서 팀 공용 토큰·Cocode 조직 키를 ~/.zshrc에 주입 (8.5~8.12단계만)
 #   --perms-only : Orca 전체 디스크 접근 권한 점검·안내만 다시 실행 (9단계만)
 #   --dart-only  : Dart 글로벌 패키지만 다시 설치/업데이트 (4-b단계만)
-#   --cleanup-only: 디스크 자동 정리(launchd 3종)만 등록·갱신 (9.5단계만)
+#   --cleanup-only: 디스크 자동 정리(launchd 4종)만 등록·갱신 (9.5단계만)
 #   --keychains-only: 서명 키체인 설정만 실행 (첫 번째 옵션으로 지정, 위에서 처리)
 #   -h, --help   : 사용법 출력
 #   모르는 옵션은 즉시 에러 종료한다 — 오탈자(예: --env-onyl)가 조용히
@@ -123,8 +123,9 @@ usage() {
                 (팀 패키지 목록이 바뀌었거나, 패키지만 최신으로 올리고 싶을 때 사용
                  — Flutter/Dart(fvm)는 이미 설치돼 있어야 합니다)
   --cleanup-only
-                디스크 자동 정리 작업 3개만 launchd에 등록·갱신합니다
-                (Flutter 테스트 임시 폴더 15분마다 · 러너 캐시 하루마다 · Docker 하루마다).
+                디스크 자동 정리 작업 4개만 launchd에 등록·갱신합니다
+                (Flutter 테스트 임시 폴더 15분마다 · 러너 캐시 매일 04:10 ·
+                Docker 매일 04:40 · 여유 공간 기록·부족 알림 1시간마다).
                 설치·토큰 주입·권한 단계는 전부 건너뜁니다.
                 (이미 세팅한 맥에 정리 작업만 넣거나 최신으로 바꿀 때 사용)
   --keychains-only [install|refresh|status|verify|uninstall] [옵션]
@@ -394,8 +395,8 @@ fi
 #   8.12. COCODE_ASC_*·COCODE_APPLE_TEAM_ID 주입 (Cocode Inc. 조직 Team API 키)
 #   9.   앱 권한 — Orca 전체 디스크 접근(Full Disk Access) 점검·안내
 #        (TTY면 시스템 설정 창을 열어주고 Enter 대기 · 이미 허용돼 있으면 건너뜀)
-#   9.5. 디스크 자동 정리 등록 (launchd 3종 — Flutter 테스트 임시 폴더 15분마다 · 러너 캐시
-#        하루마다 · Docker 하루마다 · 실행 중이거나 최근에 쓴 것은 건드리지 않음 · 내용이 같으면 재등록 안 함)
+#   9.5. 디스크 자동 정리 등록 (launchd 4종 — Flutter 테스트 임시 폴더 15분마다 · 러너 캐시
+#        매일 04:10 · Docker 매일 04:40 · 여유 공간 기록·알림 1시간마다 · 실행 중이거나 최근에 쓴 것은 건드리지 않음 · 내용이 같으면 재등록 안 함)
 #   10.  설치 검증 + 다음 단계 안내
 # 공통 규칙: 모든 단계 멱등(이미 설치 시 스킵) · 실패해도 ⚠ 후 계속 · 시크릿 미커밋
 # 실행 옵션: 옵션 없음=전체 실행 · --env-only=8.5~8.12(토큰·조직 키 주입)만 재실행 ·
@@ -798,17 +799,18 @@ if (( DART_ONLY )); then
 fi
 
 # ============================================================
-# 9.5단계(디스크 자동 정리) 본체 — launchd 정리 작업 3종
+# 9.5단계(디스크 자동 정리) 본체 — launchd 정리 작업 4종
 #
 #   [이 단계가 하는 일 — 비개발자용 설명]
 #   개발하다 보면 맥 디스크가 '쓰고 나서 아무도 치우지 않는 파일'로 조금씩 찹니다. Flutter
 #   테스트를 중간에 끊으면 남는 임시 폴더(개당 수 GB~수십 GB), CI 러너가 러너마다 따로 받아 둔
 #   캐시, Docker(Colima)가 쓰고 맥에 돌려주지 않은 공간이 그렇습니다. 러너 9개가 도는 팀 맥은
 #   여유가 1.5GB 까지 떨어진 적이 있습니다(2026-10-19). 이 단계는 그것들을 정해진 주기로 치우는
-#   작업 3개를 macOS 예약 작업(launchd)으로 등록합니다.
+#   작업 3개와 여유 공간을 지켜보는 작업 1개를 macOS 예약 작업(launchd)으로 등록합니다.
 #     im.cocode.dart-tmp-cleanup      15분마다  Flutter·Dart 테스트 임시 폴더
-#     im.cocode.runner-cache-cleanup  하루마다  self-hosted 러너 캐시·작업 폴더 (러너가 없는 맥은 할 일 없음)
-#     im.cocode.docker-disk-cleanup   하루마다  Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim (꺼져 있으면 쉼)
+#     im.cocode.runner-cache-cleanup  매일 04:10  self-hosted 러너 캐시·작업 폴더·안 쓰는 Flutter SDK (러너가 없는 맥은 할 일 없음)
+#     im.cocode.docker-disk-cleanup   매일 04:40  Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim (꺼져 있으면 쉼)
+#     im.cocode.disk-space-watch      1시간마다  여유 공간 기록, 20% 아래면 알림 (아무것도 지우지 않음)
 #   실행 중이거나 최근에 쓴 것은 건드리지 않습니다. 무엇을 언제 지우는지는 disk-cleanup/README.md 에 있습니다.
 #
 #   [같은 이름으로 등록하는 이유]
@@ -819,7 +821,7 @@ fi
 #   --cleanup-only 는 설치 단계를 전부 건너뛰고 이 단계만 실행하므로, 설치 블록보다 앞에서
 #   정의돼 있어야 한다. 실제 호출은 (전체 실행 시) 아래 9.5단계 위치에서 한다.
 # ============================================================
-DISK_CLEANUP_JOBS="dart-tmp-cleanup:cleanup-dart-tmp.sh runner-cache-cleanup:cleanup-runner-cache.sh docker-disk-cleanup:cleanup-docker-disk.sh"
+DISK_CLEANUP_JOBS="dart-tmp-cleanup:cleanup-dart-tmp.sh runner-cache-cleanup:cleanup-runner-cache.sh docker-disk-cleanup:cleanup-docker-disk.sh disk-space-watch:watch-disk-space.sh"
 
 install_disk_cleanup() {
   log "디스크 자동 정리 등록 (Flutter 테스트 임시 폴더 · 러너 캐시 · Docker)"
@@ -879,15 +881,16 @@ install_disk_cleanup() {
        || { sleep 1; launchctl bootstrap "gui/$uid" "$plist" 2>/dev/null; }; then
       case "$job" in
         dart-tmp-cleanup)     echo "  ✓ $label 등록 (15분마다 · Flutter·Dart 테스트 임시 폴더)" ;;
-        runner-cache-cleanup) echo "  ✓ $label 등록 (하루마다 · self-hosted 러너 캐시·작업 폴더)" ;;
-        *)                    echo "  ✓ $label 등록 (하루마다 · Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim)" ;;
+        runner-cache-cleanup) echo "  ✓ $label 등록 (매일 04:10 · self-hosted 러너 캐시·작업 폴더·안 쓰는 Flutter SDK)" ;;
+        disk-space-watch)     echo "  ✓ $label 등록 (1시간마다 · 여유 공간 기록 · 20% 아래면 알림)" ;;
+        *)                    echo "  ✓ $label 등록 (매일 04:40 · Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim)" ;;
       esac
     else
       echo "  ⚠ $label 등록 실패 → 수동 등록: launchctl bootstrap gui/$uid $plist"
     fi
   done
   [[ -z "$tmp" ]] || rm -rf "$tmp"
-  echo "  · 정리 기록: ~/Library/Logs/dart-tmp-cleanup.log · runner-cache-cleanup.log · docker-disk-cleanup.log"
+  echo "  · 정리 기록: ~/Library/Logs/dart-tmp-cleanup.log · runner-cache-cleanup.log · docker-disk-cleanup.log · disk-space-watch.log"
 }
 
 # 10단계 검증과 --cleanup-only 요약이 함께 쓰는 등록 상태 한 줄
@@ -901,7 +904,7 @@ disk_cleanup_status() {
     fi
   done
   if (( loaded == total )); then
-    echo "✓ ${total}종 등록됨 (기록: ~/Library/Logs/*-cleanup.log)"
+    echo "✓ ${total}종 등록됨 (기록: ~/Library/Logs/ 의 *-cleanup.log · disk-space-watch.log)"
   else
     echo "❌ ${loaded}/${total} 등록 (다시 등록: ./mac-setup.sh --cleanup-only)"
   fi
@@ -2801,7 +2804,7 @@ fi
 run_orca_permission_step
 
 # ------------------------------------------------------------
-# 9.5. 디스크 자동 정리 (launchd 3종)
+# 9.5. 디스크 자동 정리 (launchd 4종)
 #   본체(install_disk_cleanup)는 파일 앞부분에 정의돼 있다 — --cleanup-only 가
 #   설치 단계를 건너뛰고 이 단계만 실행할 수 있어야 하기 때문이다.
 # ------------------------------------------------------------
