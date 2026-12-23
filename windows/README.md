@@ -514,7 +514,7 @@ JWT·API 호출 방법과 필드 표는 [맥의 Cocode 조직 API 키 설명](..
 | **에뮬레이터 가속(WHPX) 자동 활성화** | 관리자 권한 + 재부팅이 필요합니다. 이걸 위해 세팅 스크립트 전체를 관리자로 돌리게 하면 winget·fvm·pub 설치물이 관리자 프로필 경로에 깔려 평소 터미널에서 안 보이는 2차 사고가 납니다. 기본은 진단+안내이고, 원하면 관리자 PowerShell에서 `.\win-setup.ps1 -EnableHyperV` (전체 설치 없이 가속만 켬) |
 | **방화벽 인바운드 규칙 사전 등록** | 미리 규칙을 심으면 보안 표면이 넓어집니다. "이런 팝업이 뜨면 개인 네트워크만 체크하고 허용하세요"라는 안내로 대체했습니다 |
 | **`coarc`로 러너 등록·서비스 제어** | `coarc` 설치는 세 OS가 같지만, 등록·상시 실행은 맥의 예약 실행(launchd) 기준으로 만들어져 윈도우에서는 확인되지 않았습니다. 목록 조회(`coarc list`)만 쓰고, 러너 등록은 맥에서 하세요 |
-| **디스크 자동 정리** (맥의 `--cleanup-only`) | 맥의 [예약 작업](../macos/disk-cleanup/)이 치우는 대상 대부분(self-hosted 러너 캐시·Xcode 빌드 캐시·Colima VM 디스크)이 윈도우에는 없어 예약 작업을 두지 않았습니다. 남는 하나는 Flutter 테스트를 중간에 끊으면 `%TEMP%`에 남는 `dart_test.kernel.*`·`flutter_tools.*` 폴더입니다 — 디스크가 부족하면 PowerShell에서 `Get-ChildItem $env:TEMP -Directory -Filter 'dart_test.kernel.*'`로 확인하고, 테스트를 모두 끝낸 뒤 지우세요 |
+| **디스크 자동 정리** (맥의 `--cleanup-only`) | 맥의 [예약 작업](../macos/disk-cleanup/)이 치우는 대상 대부분(self-hosted 러너 캐시·Xcode 빌드 캐시·Colima VM 디스크)이 윈도우에는 없어 예약 작업을 두지 않았습니다. 러너가 따로 받은 같은 SDK·패키지 캐시를 복제로 한 벌 크기로 합치는 작업도 맥(APFS)의 복제 기능에 기대는 것이라 두지 않았습니다. 남는 하나는 Flutter 테스트를 중간에 끊으면 `%TEMP%`에 남는 `dart_test.kernel.*`·`flutter_tools.*` 폴더입니다 — 디스크가 부족하면 PowerShell에서 `Get-ChildItem $env:TEMP -Directory -Filter 'dart_test.kernel.*'`로 확인하고, 테스트를 모두 끝낸 뒤 지우세요 |
 
 <br>
 
