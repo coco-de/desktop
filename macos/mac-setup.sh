@@ -197,9 +197,43 @@ op_has_account() {
   [[ -n "$accounts" && "$accounts" != "[]" ]]
 }
 
+# macOS 개인정보 보호(TCC)가 1Password 설정 파일 읽기를 막고 있는지 확인. 막혔으면 0, 아니면 1.
+#   ⚠ 이때 op는 오류 없이 '앱이 없는 것'으로 보고 빈 목록만 돌려준다. 앱에서 CLI 통합을 켜도
+#     계속 비어 있으므로, --debug 출력에만 나오는 'operation not permitted'로 구분한다.
+op_blocked_by_macos() {
+  local out
+  out="$(op account list --debug 2>&1 </dev/null)" || true
+  [[ "$out" == *"1Password"*"operation not permitted"* ]]
+}
+
+# 위 상황 전용 안내. macOS 허용 창에서 '허용'을 누르면 바로 풀리고, 창이 없으면 전체 디스크 접근 권한을 켠다.
+print_op_blocked_guide() {
+  local app="지금 쓰는 터미널 앱"
+  if running_inside_orca; then app="Orca"; fi
+  echo ""
+  echo "  ⏸  macOS가 1Password 연결을 막고 있습니다 — 접근을 허용해 주세요."
+  echo ""
+  echo "     1Password CLI(op)가 1Password 앱의 설정을 읽어야 하는데, macOS 개인정보 보호 기능이 막았습니다."
+  echo "     이 상태에서는 1Password 앱에서 '1Password CLI와 통합'을 켜도 연결되지 않습니다."
+  echo ""
+  echo "     [방법 1 — 허용 창이 떠 있다면]"
+  echo "       '다른 앱의 데이터에 접근하려고 합니다' 창에서 '허용'을 누르고, 여기서 Enter를 누르세요"
+  echo "       (창이 다른 창 뒤에 가려져 있을 수 있습니다)"
+  echo ""
+  echo "     [방법 2 — 창이 없거나 허용해도 그대로라면]"
+  echo "       1) 시스템 설정 > 개인정보 보호 및 보안 > 전체 디스크 접근 권한 목록에서 켜기: $app"
+  echo "          (목록에 없으면 '+' 로 추가 · 다른 앱의 데이터까지 읽을 수 있는 강한 권한입니다)"
+  echo "       2) 여기서 Enter를 눌러 다시 확인합니다"
+  echo "       3) 그래도 같은 안내가 나오면 s 를 입력해 나머지 설치를 끝낸 뒤, 위 앱을 완전히 종료(⌘Q)했다가"
+  echo "          다시 열고 이 스크립트를 다시 실행하세요 (이미 설치된 항목은 건너뜁니다)"
+  echo ""
+}
+
 # 1Password CLI 설정 방법을 화면에 그대로 안내한다 (3.35단계와 8.5단계가 함께 쓴다).
 #   이 문구는 '왜 필요한지 → 무엇을 누르면 되는지 → 어떻게 확인하는지' 순서로 읽히도록 유지한다.
 print_1password_cli_guide() {
+  # macOS가 막은 경우에는 아래 일반 안내를 따라 해도 풀리지 않으므로 전용 안내만 보여준다.
+  if op_blocked_by_macos; then print_op_blocked_guide; return 0; fi
   echo ""
   echo "  ⏸  GitHub 로그인과 팀 토큰을 가져오려면 1Password CLI 설정이 필요합니다."
   echo ""
@@ -2510,6 +2544,8 @@ elif [[ -t 0 ]]; then
       echo "  ✗ 계정은 등록됐지만 토큰을 읽지 못했습니다."
       echo "     → 팀 계정($TEAM_OP_ACCOUNT)으로 로그인된 상태인지, 'API Token' 금고에"
       echo "       접근 권한이 있는지 확인한 뒤 다시 Enter를 누르세요."
+    elif op_blocked_by_macos; then
+      echo "  ✗ macOS가 아직 1Password 설정 읽기를 막고 있습니다 → 아래 안내를 다시 확인해 주세요."
     else
       echo "  ✗ 아직 op에 등록된 1Password 계정이 없습니다."
       echo "     → 위 [설정 방법]의 2번('1Password CLI와 통합' 체크)이 켜졌는지 확인한 뒤 다시 Enter를 누르세요."
