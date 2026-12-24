@@ -779,6 +779,7 @@ Orca 전체 디스크 접근: ...
 > | 증상 | 원인과 해결 |
 > |---|---|
 > | `op account list`가 비어 있거나 "계정을 추가할까요?"라고 물음 | 앱의 "1Password CLI와 통합"이 꺼져 있습니다 → 질문에는 `n`으로 답하고, 위 2번을 켠 뒤 다시 시도 |
+> | "1Password CLI와 통합"을 켰는데도 목록이 계속 비어 있고, Enter를 눌러도 같은 안내만 반복됨 | macOS가 터미널의 1Password 설정 읽기를 막은 상태일 수 있습니다 (`op account list --debug`에 `operation not permitted`가 보이면 확실) → "다른 앱의 데이터에 접근하려고 합니다" 창이 떠 있으면 **허용**을 누르고 Enter. 창이 없으면 **시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한**에서 지금 쓰는 터미널 앱(Orca 등)을 켜고 Enter. 그래도 같으면 `s`로 넘어간 뒤 앱을 완전히 종료(⌘Q)했다가 다시 열어 스크립트를 재실행 |
 > | 계정은 보이는데 토큰 주입이 계속 실패 | 팀 **"API Token" 금고** 접근 권한이 없는 경우입니다 → 팀 관리자에게 금고 공유를 요청해 주세요 |
 > | `op: command not found` | CLI가 설치되지 않았습니다 → `brew install --cask 1password-cli` 후 `./mac-setup.sh --env-only` 실행 |
 > | 설치 검증에 `op(1Password CLI): ⚠ 설치됨 (설정 미완료 …)` | 토큰을 읽지 못한 상태입니다 → ① 위 2번(앱 CLI 통합)이 켜져 있는지 확인 후 `./mac-setup.sh --env-only` 실행, ② 이미 켜져 있다면 "API Token" 금고 권한 문제이니 관리자에게 공유 요청 |
