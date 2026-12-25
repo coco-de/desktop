@@ -214,7 +214,7 @@ chmod +x linux-setup.sh
 <tr>
 <td align="center" width="100"><img src="assets/icons/trail.png" width="36" height="36" alt="Trail-code"><br><sub><b>trail</b><br>(코드 지도)</sub></td>
 <td align="center" width="100"><img src="assets/icons/terraform.svg" width="36" height="36" alt="Terraform"><br><sub><b>terraform</b><br>(최신 버전)</sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/cloudflare.svg" width="36" height="36" alt="cloudflared"><br><sub><b>cloudflared</b><br>(Cloudflare 터널)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
@@ -271,7 +271,7 @@ chmod +x linux-setup.sh
 <td align="center" width="100"><img src="assets/icons/python.svg" width="36" height="36" alt="Python"><br><sub><b>Python 3.x</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/nodejs.svg" width="36" height="36" alt="Node.js"><br><sub><b>Node.js LTS</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/npm.svg" width="36" height="36" alt="npm"><br><sub><b>npm</b></sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/firebase.svg" width="36" height="36" alt="Firebase CLI"><br><sub><b>firebase</b><br>(Firebase CLI)</sub></td>
 </tr>
 </table>
 
@@ -308,16 +308,16 @@ chmod +x linux-setup.sh
 | **2.5** | Claude Code Figma 보조 플러그인 |
 | **2.6** | 다른 AI 코딩 CLI — codex(OpenAI) · agy(Google Antigravity) |
 | **2.7** | Slack CLI |
-| **3** | CLI 도구 — go · git · gh · jq · docker · direnv · JDK 17 · awscli · lefthook · terraform(재실행 시 최신 버전으로 업데이트) |
+| **3** | CLI 도구 — go · git · gh · jq · docker · direnv · JDK 17 · awscli · lefthook · terraform(재실행 시 최신 버전으로 업데이트) · cloudflared(Cloudflare 터널) |
 | **3.2** | Git 사용자 이메일 설정 |
 | **3.3** | Chrome 번역 언어 자동 설정 (한국어) |
 | **3.4** | 1Password CLI 연결 확인(안 돼 있으면 안내 후 대기) → GitHub 인증 자동화 (1Password 팀 토큰 → `gh auth login`, 안 되면 브라우저 로그인) |
 | **3.5** | cocode-skills 팀 플러그인 |
 | **3.6** | AWS CLI 로그인 (`aws login` 브라우저 로그인 · AWS를 안 쓰면 `s`로 건너뜀) |
-| **4** | Flutter/Dart(fvm) · Dart 글로벌 패키지 · gcloud · DCM · Android SDK/AVD |
+| **4** | Flutter/Dart(fvm) · Dart 글로벌 패키지 · gcloud · Firebase CLI · DCM · Android SDK/AVD |
 | **5** | Python (pyenv로 최신 3.x) |
 | **6** | Node.js (nvm으로 LTS) |
-| **6.1** | codex 재설치 시도 — 2.6단계는 Node.js보다 앞이라 그때 건너뛰었기 때문 |
+| **6.1** | codex 재설치 시도 — 2.6단계는 Node.js보다 앞이라 그때 건너뛰었기 때문. Firebase CLI도 4단계에서 못 깐 경우(ARM64 등) 여기서 npm으로 설치 |
 | **6.5** | Claude Code 상태줄 (ccstatusline) |
 | **6.6** | Claude Code에 `cob` · `dart` · `figma` · `marionette` · `atlassian` · `mobbin` · `slack` · `zenhub` · `law-mcp` · `chrome-devtools` · `playwright` 직접 등록 ([인증·실행 조건](#default-mcp)) |
 | **6.7** | Trail-code(`trail`, AI 에이전트용 코드베이스 지도 CLI) — `DO_NOT_TRACK=1 npm install -g @trailhq/trail-code` 후 `trail telemetry disable`로 사용 통계 끄기 |
@@ -365,6 +365,7 @@ chmod +x linux-setup.sh
 | | **direnv** | 폴더별 환경변수 자동 적용 (`apt install direnv`) |
 | <img src="assets/icons/lefthook.svg" width="20"> | **lefthook** | 커밋·푸시 직전 포맷/린트/테스트 자동 실행 (레포마다 최초 1회 `lefthook install` 필요) |
 | <img src="assets/icons/terraform.svg" width="20"> | **terraform** | 클라우드 인프라를 코드로 관리하는 도구 (HashiCorp 공식 apt 저장소 `https://apt.releases.hashicorp.com` · `apt install terraform` · ⚠ sudo 필요). 스크립트를 다시 실행하면 **최신 버전으로 업데이트**합니다. `tfenv` 등으로 직접 관리 중이면 건드리지 않습니다 |
+| <img src="assets/icons/cloudflare.svg" width="20"> | **cloudflared** | 내 컴퓨터에서 돌아가는 개발 서버를 Cloudflare 터널로 외부에서 접속할 수 있는 주소에 연결해 주는 도구 (Cloudflare 공식 apt 저장소 `https://pkg.cloudflare.com/cloudflared` · `apt install cloudflared` · ⚠ sudo 필요). 예: `cloudflared tunnel --url http://localhost:8080`. ⚠ 터널을 켜 둔 동안에는 주소를 아는 누구나 접속할 수 있으니, 다 쓰면 `Ctrl+C`로 꺼 주세요 |
 | <img src="assets/icons/openjdk.svg" width="20"> | **JDK 17** | 안드로이드 빌드·`sdkmanager` 구동 (`apt install openjdk-17-jdk`) |
 | | **KVM** | 안드로이드 에뮬레이터 하드웨어 가속 (맥의 HVF, 윈도우의 WHPX에 해당) |
 | <img src="assets/icons/claude.svg" width="20"> | **Claude Code** | AI 코딩 CLI (공식 설치 스크립트) |
@@ -399,6 +400,7 @@ chmod +x linux-setup.sh
 | | 도구 | 용도 |
 |---|---|---|
 | <img src="assets/icons/gcloud.svg" width="20"> | **gcloud** | Google Cloud CLI (공식 apt 저장소) |
+| <img src="assets/icons/firebase.svg" width="20"> | **firebase** | Firebase CLI — 배포·에뮬레이터·프로젝트 설정(`flutterfire configure`에도 필요). 구글 공식 스크립트 `curl -sL https://firebase.tools \| bash`로 `/usr/local/bin`에 설치 (약 300MB · ⚠ sudo 필요 · ⚠ 공식 실행 파일이 amd64용뿐이라 ARM64에서는 `npm install -g firebase-tools`로 대체). 최초 1회 `firebase login` 필요 |
 | <img src="assets/icons/python.svg" width="20"> | **Python 3.x** | pyenv로 최신 3.x |
 | <img src="assets/icons/nodejs.svg" width="20"> | **Node.js LTS** | nvm으로 LTS (npm 포함) |
 | <img src="assets/icons/zsh.svg" width="20"> | **zsh** + **oh-my-zsh** | 팀 표준 셸 (스크립트가 기본 셸로 바꿔줍니다) |
@@ -431,6 +433,7 @@ chmod +x linux-setup.sh
 |---|---|---|
 | Homebrew | **apt + snap** | 우분투 기본 패키지 관리자를 씁니다. Homebrew on Linux는 500MB 추가 레이어에 소스 빌드가 잦아 쓰지 않습니다 |
 | terraform (`hashicorp/tap`) | **HashiCorp 공식 apt 저장소** | 배포판 기본 저장소에는 없습니다. 우분투 25.10처럼 HashiCorp가 패키지를 올리지 않는 버전에서는 LTS(24.04)용을 씁니다 |
+| cloudflared (Homebrew 기본 저장소) | **Cloudflare 공식 apt 저장소** | 배포판 기본 저장소에는 없습니다 |
 | Terminal.app 폰트 자동 설정 (`osascript`) | **GNOME Terminal `gsettings`** | 데스크톱 환경이 다릅니다. GNOME이 아니면 수동 설정 안내로 대체합니다 |
 | Stats (메뉴막대 모니터) | **btop** | Stats는 macOS 전용입니다. btop이 같은 정보를 터미널에서 보여줍니다 |
 | `~/Library/Android/sdk` | **`~/Android/Sdk`** | 리눅스 Android Studio의 표준 SDK 경로입니다 |

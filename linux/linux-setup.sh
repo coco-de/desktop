@@ -44,14 +44,14 @@
 #   2.5. Claude Figma 보조 플러그인 (MCP 직접 등록은 6.6단계)
 #   2.6. 다른 AI 코딩 CLI (codex=OpenAI · agy=Google Antigravity)
 #   2.7. Slack CLI
-#   3.   CLI 도구 (go·gh·jq·docker·direnv·openjdk-17·lefthook·terraform 등)
+#   3.   CLI 도구 (go·gh·jq·docker·direnv·openjdk-17·lefthook·terraform·cloudflared 등)
 #   3.2. Git 사용자 이메일 (git config --global user.email, TTY면 입력·s로 건너뜀)
 #   3.3. 브라우저 번역 언어 자동 설정 (Chrome → 한국어로 자동 번역)
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login + gh auth setup-git)
 #        안 되면 TTY에서 브라우저 로그인
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh, gh 인증 필요)
 #   3.6. AWS CLI 로그인 (aws login 브라우저 로그인 · TTY면 Enter, s로 건너뜀)
-#   4.   Flutter/Dart(FVM) · Dart 글로벌 · gcloud · DCM · Android SDK/AVD
+#   4.   Flutter/Dart(FVM) · Dart 글로벌 · gcloud · Firebase CLI · DCM · Android SDK/AVD
 #   5.   Python (pyenv)
 #   6.   Node.js (nvm)
 #   6.1. codex 재시도 (2.6단계는 Node.js 이전이라 그때 건너뛴 경우)
@@ -657,7 +657,7 @@ fi
 
 # ============================================================
 # 4. Flutter/Dart 및 SDK 일괄
-#    4-a FVM+Flutter · 4-b Dart 글로벌 패키지 · 4-c gcloud · 4-d DCM · 4-e Android SDK/AVD
+#    4-a FVM+Flutter · 4-b Dart 글로벌 패키지 · 4-c gcloud·Firebase CLI · 4-d DCM · 4-e Android SDK/AVD
 # ============================================================
 
 # ============================================================
@@ -1553,13 +1553,13 @@ fi
 # ============================================================
 
 # ------------------------------------------------------------
-# 3. CLI 도구 (go, git, gh, jq, docker, direnv, openjdk-17, lefthook, terraform 등)
+# 3. CLI 도구 (go, git, gh, jq, docker, direnv, openjdk-17, lefthook, terraform, cloudflared 등)
 #   맥(brew)에서 한 줄로 깔던 도구들을, 리눅스에서는 성격에 따라 세 가지 방법으로 나눠 깐다.
 #     1) 배포판 apt 저장소   — 버전이 충분히 최신인 기본 도구들
-#     2) 공식 apt 저장소     — gh·docker·terraform 처럼 배포판 판이 낡았거나 없어 공식 저장소가 필요한 도구
+#     2) 공식 apt 저장소     — gh·docker·terraform·cloudflared 처럼 배포판 판이 낡았거나 없어 공식 저장소가 필요한 도구
 #     3) 공식 설치 스크립트  — awscli·lefthook 처럼 apt 에 아예 없는 도구
 # ------------------------------------------------------------
-log "3. CLI 도구 설치 (go, git, gh, jq, docker, direnv, openjdk-17, lefthook, terraform 등)"
+log "3. CLI 도구 설치 (go, git, gh, jq, docker, direnv, openjdk-17, lefthook, terraform, cloudflared 등)"
 
 # zsh-syntax-highlighting · direnv · openjdk-17: 팀 .zshrc 가 참조하는 도구들.
 # unzip: 아래 awscli 공식 설치본(zip)과 Android SDK 압축 해제에 쓴다.
@@ -1709,6 +1709,19 @@ else
     warn "terraform 업데이트 실패 → 지금 버전 유지 (수동: sudo apt update 후 sudo apt install --only-upgrade terraform)"
   fi
   unset tf_codename
+fi
+
+# cloudflared — 내 컴퓨터의 개발 서버를 외부에서 접속할 수 있는 주소로 연결해 주는 Cloudflare 터널 도구.
+#   배포판 apt 저장소에는 없어서 제작사(Cloudflare) 공식 저장소를 등록해 설치한다.
+#   저장소가 배포판 버전을 구분하지 않으므로(any) 우분투·데비안 모두 같은 주소를 쓴다.
+if have cloudflared; then
+  ok "cloudflared 이미 설치됨"
+else
+  add_apt_repo cloudflared \
+    https://pkg.cloudflare.com/cloudflare-main.gpg \
+    "https://pkg.cloudflare.com/cloudflared any main" \
+    || warn "Cloudflare 저장소 등록 실패 → cloudflared 설치가 안 될 수 있습니다"
+  apt_install cloudflared || warn "cloudflared 설치 실패 → 건너뜀 (수동 설치: https://pkg.cloudflare.com)"
 fi
 
 # ------------------------------------------------------------
@@ -2035,6 +2048,28 @@ else
 fi
 
 # ------------------------------------------------------------
+# 4-c-2. Firebase CLI (firebase)
+#   Firebase 배포·에뮬레이터·프로젝트 설정 도구. flutterfire configure 도 이걸 쓴다.
+#   구글 공식 설치 스크립트로 /usr/local/bin 에 설치한다(sudo 필요).
+#   공식 실행 파일은 amd64용뿐이라, ARM64 PC 이거나 관리자 권한이 없으면
+#   여기서는 건너뛰고 6.1단계에서 npm 으로 설치한다.
+# ------------------------------------------------------------
+log "4-c-2. Firebase CLI 설치"
+if have firebase; then
+  ok "firebase 이미 설치됨"
+elif [[ "$ARCH" != "amd64" ]]; then
+  info "공식 실행 파일이 amd64용뿐입니다 → Node.js 설치 뒤 6.1단계에서 npm 으로 설치합니다"
+elif ! need_sudo; then
+  info "관리자 권한이 없습니다 → Node.js 설치 뒤 6.1단계에서 npm 으로 설치합니다"
+else
+  curl -fsSL https://firebase.tools | bash || true
+  hash -r 2>/dev/null || true
+  # 공식 스크립트는 일부 실패에서도 성공으로 끝나므로, 명령이 실제로 있는지로 판단한다.
+  have firebase && ok "firebase 설치 완료 (최초 1회 firebase login 필요)" \
+    || warn "firebase 설치 실패 → 6.1단계에서 npm 으로 다시 시도합니다"
+fi
+
+# ------------------------------------------------------------
 # 4-d. DCM (Dart Code Metrics)
 #   여기서는 dcm CLI 자체만 설치한다. CI/자동화 인증용 이메일+키(DCM_EMAIL·DCM_CI_KEY)는
 #   ZenHub·Jira·Slang GPT 토큰처럼 1Password 팀 공용 항목에서 읽어 아래 8.8단계에서 주입한다.
@@ -2348,6 +2383,18 @@ elif have npm; then
   npm install -g @openai/codex >/dev/null 2>&1 \
     && ok "codex 설치 완료 (최초 실행 시 codex 로 ChatGPT 로그인)" \
     || warn "codex 설치 실패 → 건너뜀 (수동 설치: npm install -g @openai/codex)"
+fi
+
+# Firebase CLI 도 4-c-2단계에서 공식 스크립트로 못 깐 경우(ARM64 등)에만 여기서 npm 으로 설치한다.
+if ! have firebase; then
+  log "6.1. Firebase CLI 설치 (4-c-2단계에서 설치하지 못한 항목)"
+  if have npm; then
+    npm install -g firebase-tools >/dev/null 2>&1 \
+      && ok "firebase 설치 완료 (최초 1회 firebase login 필요)" \
+      || warn "firebase 설치 실패 → 건너뜀 (수동 설치: npm install -g firebase-tools)"
+  else
+    warn "npm 없음 → firebase 설치 건너뜀 (6단계 확인 후 재실행)"
+  fi
 fi
 
 # ------------------------------------------------------------
@@ -3680,6 +3727,7 @@ echo "  direnv  : $(ver direnv '(수동 설치: sudo apt install direnv)' --vers
 echo "  java    : $(ver java '(수동 설치: sudo apt install openjdk-17-jdk)' -version)"
 echo "  lefthook: $(ver lefthook '(수동 설치: 3단계 참고)' version)"
 echo "  terraform: $(ver terraform '(수동 설치: https://developer.hashicorp.com/terraform/install)' version)"
+echo "  cloudflared: $(ver cloudflared '(수동 설치: https://pkg.cloudflare.com)' --version)"
 echo "  trail   : $(ver trail '(수동 설치: DO_NOT_TRACK=1 npm install -g @trailhq/trail-code)' --version)"
 # trail 사용 통계: 6.7단계에서 껐는지 확인한다(trail 이 없으면 줄을 건너뛴다).
 have trail && echo "  trail 통계: $(trail telemetry status 2>/dev/null </dev/null | head -1 | sed 's/^telemetry: //')"
@@ -3687,6 +3735,7 @@ echo "  fvm     : $(ver fvm '(수동 설치: curl -fsSL https://fvm.app/install.
 echo "  flutter : $(ver flutter "(fvm install $TEAM_FLUTTER_VERSION && fvm global $TEAM_FLUTTER_VERSION)" --version)"
 echo "  dart    : $(ver dart "(fvm global $TEAM_FLUTTER_VERSION 후 새 터미널에서 확인)" --version)"
 echo "  gcloud  : $(ver gcloud '(수동 설치: 4-c단계 참고)' --version)"
+echo "  firebase: $(ver firebase '(수동 설치: curl -sL https://firebase.tools | bash 또는 npm install -g firebase-tools)' --version)"
 echo "  dcm     : $(ver dcm '(수동 설치: https://dcm.dev/docs/getting-started/)' --version)"
 echo "  node    : $(ver node '(수동 설치: nvm install --lts)' --version)"
 echo "  npm     : $(ver npm '(nvm 으로 Node 를 깔면 함께 들어옵니다)' --version)"

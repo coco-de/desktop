@@ -640,7 +640,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   2.6. 다른 AI 코딩 CLI (codex · agy)
 #   2.7. Slack CLI
 #   3.   CLI 도구 (git, go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop,
-#        direnv, lefthook, JDK 17, terraform)
+#        direnv, lefthook, cloudflared, JDK 17, terraform)
 #   3.2. Git 사용자 이메일 (git config --global user.email)
 #   3.4. GitHub 인증 자동화 (1Password 팀 공용 토큰 → gh auth login, 안 되면 브라우저 로그인)
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh — Git Bash로 실행)
@@ -652,6 +652,7 @@ if ([string]::IsNullOrWhiteSpace($CpuArch)) {
 #   4-e. Android SDK 구성요소 + AVD
 #   5.   Python 최신 3.x (pyenv-win)
 #   6.   Node.js LTS (nvm-windows)
+#   6.1. Firebase CLI (npm)
 #   6.5. Claude Code 상태줄
 #   6.6. Claude Code 기본 MCP 11개 직접 등록 (기존 설정 병합)
 #   6.7. Trail-code(trail) — AI 에이전트용 코드베이스 지도 CLI 설치 + 사용 통계 끄기
@@ -2212,7 +2213,7 @@ if (Test-Cmd 'slack') {
 
 # ============================================================
 # 3. CLI 도구 (git · go · pyenv · nvm · gh · jq · awscli · Docker Desktop ·
-#              direnv · lefthook · JDK 17 · terraform)
+#              direnv · lefthook · cloudflared · JDK 17 · terraform)
 # ------------------------------------------------------------
 # 왜 이걸 하나요?
 #   맥 세팅 스크립트(mac-setup.sh)의 3단계 "brew install ..." 목록을 윈도우로 옮긴 부분입니다.
@@ -2232,7 +2233,7 @@ if (Test-Cmd 'slack') {
 #      colima → Docker Desktop, zsh-syntax-highlighting → PowerShell 내장 PSReadLine,
 #      docker-compose → 별도 설치 없이 Docker Desktop 내장("docker compose", 하이픈 없음).
 # ============================================================
-Write-Step "3. CLI 도구 설치 (git, go, pyenv, nvm, gh, jq, awscli, Docker Desktop, direnv, lefthook, JDK 17, terraform)"
+Write-Step "3. CLI 도구 설치 (git, go, pyenv, nvm, gh, jq, awscli, Docker Desktop, direnv, lefthook, cloudflared, JDK 17, terraform)"
 
 # 지역 헬퍼: winget으로 방금 깐 도구는 '이 창'의 PATH에 아직 없다.
 #   시스템/사용자 PATH를 다시 읽어 현재 세션 PATH에 없는 항목만 덧붙인다(중복·유실 없음).
@@ -2288,6 +2289,8 @@ $cliTools = @(
   @{ Name = 'awscli';  Id = 'Amazon.AWSCLI';        Probe = 'aws';     Elevate = $true },
   @{ Name = 'direnv';  Id = 'direnv.direnv';        Probe = 'direnv' },
   @{ Name = 'lefthook'; Id = 'evilmartians.lefthook'; Probe = 'lefthook' },
+  # 내 컴퓨터의 개발 서버를 외부에서 접속할 수 있는 주소로 연결해 주는 Cloudflare 터널 도구
+  @{ Name = 'cloudflared'; Id = 'Cloudflare.cloudflared'; Probe = 'cloudflared'; Elevate = $true },
   # ⚠ Microsoft.OpenJDK.17 은 무인 설치 시 JAVA_HOME 을 잡아 주지 않는 알려진 문제가 있어 Temurin 을 쓴다
   #   (4-e 안드로이드 단계도 같은 패키지를 찾으므로, 여기서 깔아 두면 그 단계가 다시 깔지 않는다)
   @{ Name = 'JDK 17 (Temurin)'; Id = 'EclipseAdoptium.Temurin.17.JDK'; Probe = 'java'; Elevate = $true }
@@ -3509,7 +3512,7 @@ if (-not (Test-Cmd 'dart')) {
   }
 
   # flutterfire_cli: 공개 패키지라 GitHub 인증 없이 바로 깔린다
-  #   (실제 'flutterfire configure' 를 쓰려면 Firebase CLI 도 따로 필요하다)
+  #   (실제 'flutterfire configure' 를 쓰려면 Firebase CLI 도 따로 필요하다 — 6.1단계에서 설치한다)
   Invoke-DartGlobalActivate -Package 'flutterfire_cli'
 
   # 여기부터는 co:code 추가분
@@ -4411,6 +4414,26 @@ else {
             Write-Warn "Node.js 설치 단계에서 문제가 생겨 건너뜁니다 (수동 설치: 관리자 터미널에서 nvm install lts; nvm use lts)"
         }
     }
+}
+
+# ── 6.1 Firebase CLI (firebase) ─────────────────────────────────
+#   Firebase 배포·에뮬레이터·프로젝트 설정 도구입니다. flutterfire configure 도 이걸 씁니다.
+#   맥·리눅스가 쓰는 공식 설치 스크립트(firebase.tools)는 윈도우를 지원하지 않고,
+#   winget 등록본은 버전이 크게 뒤처져 있어 구글이 함께 안내하는 npm 방식으로 설치합니다.
+Write-Step "6.1. Firebase CLI 설치 (npm)"
+try {
+    if (Test-Cmd 'firebase') {
+        Write-Ok "firebase 이미 설치됨"
+    } elseif (Test-Cmd 'npm') {
+        & npm install -g firebase-tools
+        Add-UserPath (Join-Path $env:APPDATA 'npm')
+        if (Test-Cmd 'firebase') { Write-Ok "firebase 설치 완료 (최초 1회 firebase login 필요)" }
+        else { Write-Warn "firebase 설치를 확인하지 못했습니다 → 건너뜀 (수동 설치: npm install -g firebase-tools)" }
+    } else {
+        Write-Warn "npm 없음 → firebase 설치 건너뜀 (6단계 확인 후 재실행)"
+    }
+} catch {
+    Write-Warn "firebase 설치 중 오류 → 건너뜀 (수동 설치: npm install -g firebase-tools)"
 }
 
 # ── 6.5 Claude Code 상태줄(statusline) ──────────────────────────
@@ -5395,6 +5418,7 @@ Write-Host ("  docker   : " + $(if (Test-Cmd 'docker') { ((& docker --version 2>
 Write-Host ("  docker compose: " + $(if (Test-Cmd 'docker') { ((& docker compose version 2>&1) | Select-Object -First 1) } else { '❌ (Docker Desktop 설치 필요 — compose는 별도 설치하지 않고 docker compose 로 사용)' }))
 Write-Host ("  direnv   : " + $(if (Test-Cmd 'direnv') { ((& direnv --version 2>$null) + ' (셸 연결: ' + $(if ((Test-Path $PROFILE.CurrentUserAllHosts) -and ((Get-Content $PROFILE.CurrentUserAllHosts -Raw -ErrorAction SilentlyContinue) -like '*direnv hook pwsh*')) { '✓ 등록됨' } else { '❌ 미등록' }) + ')') } else { '❌ (수동 설치: winget install -e --id direnv.direnv)' }))
 Write-Host ("  terraform: " + $(if (Test-Cmd 'terraform') { ((& terraform version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: winget install -e --id Hashicorp.Terraform · 방금 설치했다면 새 터미널에서 확인)' }))
+Write-Host ("  cloudflared: " + $(if (Test-Cmd 'cloudflared') { ((& cloudflared --version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: winget install -e --id Cloudflare.cloudflared · 방금 설치했다면 새 터미널에서 확인)' }))
 Write-Host ("  lefthook : " + $(if (Test-Cmd 'lefthook') { ((& lefthook version 2>$null) + ' (레포마다 lefthook install 1회 필요)') } else { '❌ (수동 설치: winget install -e --id evilmartians.lefthook)' }))
 
 Write-Host ''
@@ -5411,6 +5435,7 @@ $dartList = $(if (Test-Cmd 'dart') { ((& dart pub global list 2>$null) | Out-Str
 $dartMissing = @('coverage','melos','mason_cli','flutter_gen','jaspr_cli','serverpod_cli','flutterfire_cli','marionette_mcp','mcp_server_dart','co_arc') | Where-Object { $dartList -notmatch ('(?m)^' + [regex]::Escape($_) + ' ') }
 Write-Host ("  dart 글로벌 패키지: " + $(if ($dartMissing) { '❌ 누락: ' + ($dartMissing -join ', ') + ' (네트워크 확인 후 스크립트 재실행)' } else { '✓ coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli, flutterfire_cli, marionette_mcp, mcp_server_dart, co_arc(coarc)' }))
 Write-Host ("  cob(co-bricks): " + $(if ($dartList -match '(?m)^(cob|co_bricks) ') { '✓' } else { '❌ (GitHub 인증 후 재실행 — gh auth login → gh auth setup-git)' }))
+Write-Host ("  firebase: " + $(if (Test-Cmd 'firebase') { ((& firebase --version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: npm install -g firebase-tools)' }))
 Write-Host ("  gcloud  : " + $(if (Test-Cmd 'gcloud') { ((& gcloud --version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: https://cloud.google.com/sdk/docs/install)' }))
 Write-Host ("  dcm     : " + $(if (Test-Cmd 'dcm') { ((& dcm --version 2>$null) | Select-Object -First 1) } else { '❌ (수동 설치: https://dcm.dev/docs/getting-started/for-developers/installation/)' }))
 

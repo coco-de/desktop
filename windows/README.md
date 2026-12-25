@@ -223,7 +223,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 <tr>
 <td align="center" width="100"><img src="assets/icons/trail.png" width="36" height="36" alt="Trail-code"><br><sub><b>trail</b><br>(코드 지도)</sub></td>
 <td align="center" width="100"><img src="assets/icons/terraform.svg" width="36" height="36" alt="Terraform"><br><sub><b>terraform</b><br>(최신 버전)</sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/cloudflare.svg" width="36" height="36" alt="cloudflared"><br><sub><b>cloudflared</b><br>(Cloudflare 터널)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
@@ -277,6 +277,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 <table>
 <tr>
 <td align="center" width="100"><img src="assets/icons/gcloud.svg" width="36" height="36" alt="Google Cloud CLI"><br><sub><b>gcloud</b></sub></td>
+<td align="center" width="100"><img src="assets/icons/firebase.svg" width="36" height="36" alt="Firebase CLI"><br><sub><b>firebase</b><br>(Firebase CLI)</sub></td>
 <td align="center" width="100"><img src="assets/icons/python.svg" width="36" height="36" alt="Python"><br><sub><b>Python</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/nodejs.svg" width="36" height="36" alt="Node.js"><br><sub><b>Node.js</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/npm.svg" width="36" height="36" alt="npm"><br><sub><b>npm</b></sub></td>
@@ -296,7 +297,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 
 <br>
 
-<sub>※ Slack · Orca · Lumide · codex(OpenAI) · agy(Antigravity) · trail(Trail-code, 제작사 Trail의 로고)는 Simple Icons에 없어, 실제 브랜드 아이콘(파비콘)을 받아 사용했습니다. PowerShell 아이콘은 [PowerShell 공식 저장소](https://github.com/PowerShell/PowerShell)의 배포 자산이고, Oh My Posh는 [ohmyposh.dev](https://ohmyposh.dev)의 파비콘입니다. winget · Visual Studio Build Tools는 마이크로소프트 제품이라 마이크로소프트 로고로 표기했습니다. Scoop, awscli, pyenv-win, direnv, jq, PSReadLine, TrafficMonitor, MesloLGS NF, Pretendard는 공식 브랜드 아이콘이 없어 텍스트로만 표기했습니다. DCM · coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · marionette_mcp · mcp_server_dart · cob(co-bricks)는 Dart 생태계 도구라 Dart 아이콘으로 대신 표기했습니다. op(1Password CLI)는 1Password의 커맨드라인 버전이라 1Password 아이콘을 함께 사용했습니다. ccstatusline은 Claude Code 상태줄 도구라 Claude 아이콘으로 대신 표기했습니다.</sub>
+<sub>※ Slack · Orca · Lumide · codex(OpenAI) · agy(Antigravity) · trail(Trail-code, 제작사 Trail의 로고)는 Simple Icons에 없어, 실제 브랜드 아이콘(파비콘)을 받아 사용했습니다. PowerShell 아이콘은 [PowerShell 공식 저장소](https://github.com/PowerShell/PowerShell)의 배포 자산이고, Oh My Posh는 [ohmyposh.dev](https://ohmyposh.dev)의 파비콘입니다. winget · Visual Studio Build Tools는 마이크로소프트 제품이라 마이크로소프트 로고로 표기했습니다. Scoop, awscli, pyenv-win, direnv, jq, PSReadLine, TrafficMonitor, MesloLGS NF, Pretendard는 공식 브랜드 아이콘이 없어 텍스트로만 표기했습니다. DCM · coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · marionette_mcp · mcp_server_dart · cob(co-bricks)는 Dart 생태계 도구라 Dart 아이콘으로 대신 표기했습니다. op(1Password CLI)는 1Password의 커맨드라인 버전이라 1Password 아이콘을 함께 사용했습니다. cloudflared는 Cloudflare 로고([Simple Icons](https://simpleicons.org))를 사용했습니다. ccstatusline은 Claude Code 상태줄 도구라 Claude 아이콘으로 대신 표기했습니다.</sub>
 
 <br>
 
@@ -317,11 +318,11 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 | 🔑 AWS 로그인 | **3.6단계**에서 `aws login`으로 브라우저 로그인 — 비밀 키를 만들지 않고 잠깐만 유효한 임시 자격 증명을 받습니다. 사람마다 계정이 달라 공용 토큰은 쓰지 않습니다. 이미 로그인돼 있으면 건너뛰고, AWS를 안 쓰면 `s`로 건너뛰면 됩니다. AWS CLI 2.32.0 이상이 필요하고, IAM 사용자는 `SignInLocalDevelopmentAccess` 권한이 있어야 합니다 |
 | 🧩 cocode-skills 팀 플러그인 | 사설 레포 `coco-de/skills` 설치 스크립트로 cc-\* 플러그인 번들 동기화 (⚠️ **현재 윈도우에서는 자동 설치가 되지 않습니다** — 아래 [알려진 제약](#known-gap) 참고) |
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요). NDK는 최신이 아니라 **설치된 Flutter가 요구하는 버전으로 고정** 설치 |
-| 🛠 CLI 도구 | git(Git for Windows — Flutter가 요구하는 심볼릭 링크·줄바꿈 옵션까지 지정), go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop, direnv, lefthook(레포별로 최초 1회 `lefthook install` 필요), JDK 17(Temurin), terraform(**재실행할 때마다 최신 버전으로 업데이트**), Visual Studio 2022 Build Tools(C++ 워크로드 — 윈도우 데스크톱 앱 빌드용), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline → 실패 시 Awesome CC Statusline(small), codex, agy(Antigravity CLI), slack(Slack CLI), op(1Password CLI) |
+| 🛠 CLI 도구 | git(Git for Windows — Flutter가 요구하는 심볼릭 링크·줄바꿈 옵션까지 지정), go, pyenv-win, nvm-windows, gh, jq, awscli, Docker Desktop, direnv, lefthook(레포별로 최초 1회 `lefthook install` 필요), cloudflared(Cloudflare 터널), JDK 17(Temurin), terraform(**재실행할 때마다 최신 버전으로 업데이트**), Visual Studio 2022 Build Tools(C++ 워크로드 — 윈도우 데스크톱 앱 빌드용), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline → 실패 시 Awesome CC Statusline(small), codex, agy(Antigravity CLI), slack(Slack CLI), op(1Password CLI) |
 | ✉️ Git 설정 | 커밋에 사용할 회사 이메일을 실행 중에 입력받아 전역 설정(`git config --global user.email`) — 이미 설정돼 있으면 묻지 않고 건너뜀 |
 | 🐦 Flutter · Dart | fvm(버전 관리자 · 공식 zip을 `%LOCALAPPDATA%\fvm-bin`에 설치)으로 **설치하는 시점의 최신 안정판** Flutter를 설치해 기본 버전으로 지정(Dart는 Flutter에 포함), DCM(Dart 코드 품질 검사 도구) |
 | 🎯 Dart 글로벌 패키지 | coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli(pub.dev 최신 베타/RC 버전 자동 조회), flutterfire_cli, marionette_mcp, mcp_server_dart, coarc(co_arc), cob(co-bricks) (⚠️ cob은 비공개 레포라 GitHub 인증 필요) · 나중에 이 목록만 다시 깔려면 `.\win-setup.ps1 -DartOnly` |
-| ☁️ 클라우드 | Google Cloud CLI (gcloud) |
+| ☁️ 클라우드 | Google Cloud CLI (gcloud), Firebase CLI (firebase) |
 | 🐍 언어 런타임 | Python 최신 3.x (pyenv-win), Node.js LTS + npm (nvm-windows — ⚠️ 설치에 관리자 권한 필요, 없으면 fnm으로 자동 대체) |
 | 💻 터미널 환경 | PowerShell 7, Oh My Posh(`powerlevel10k_rainbow` 테마), PSReadLine(자동 제안·구문 색상), MesloLGS NF 폰트 + Windows Terminal 폰트 자동 적용(설치 검증은 글꼴 파일과 등록 여부를 함께 확인), 팀 공용 PowerShell 프로필 블록 |
 
@@ -410,6 +411,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | <img src="assets/icons/docker.svg" width="20" height="20"> | Docker Desktop | 컨테이너 실행 환경. 맥의 colima + docker 자리를 대신합니다. winget `Docker.DockerDesktop` · ⚠ 재부팅 후 앱을 한 번 실행해야 `docker` 명령이 붙습니다. `docker compose`(하이픈 없음)가 내장돼 있어 따로 깔지 않습니다 |
 | | direnv | 폴더별로 필요한 환경 변수를 자동으로 불러와 주는 도구. winget `direnv.direnv` + PowerShell 프로필에 훅 한 줄 자동 등록 |
 | <img src="assets/icons/lefthook.svg" width="20" height="20"> | lefthook | 커밋·푸시 직전에 코드 정리·검사·테스트를 자동으로 돌려주는 **Git 훅 관리자**. winget `evilmartians.lefthook` · 이 스크립트는 도구만 설치하며, 실제로 켜는 건 레포마다 한 번씩입니다 — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install` |
+| <img src="assets/icons/cloudflare.svg" width="20" height="20"> | cloudflared | 내 컴퓨터에서 돌아가는 개발 서버를 Cloudflare 터널로 외부에서 접속할 수 있는 주소에 연결해 주는 도구. winget `Cloudflare.cloudflared` · 예: `cloudflared tunnel --url http://localhost:8080` · ⚠ 터널을 켜 둔 동안에는 주소를 아는 누구나 접속할 수 있으니, 다 쓰면 `Ctrl+C`로 꺼 주세요 · ⚠ 설치 중 관리자 승인(UAC) 창이 뜰 수 있고, ARM64 전용 빌드가 없어 ARM PC에서는 x64 버전이 에뮬레이션으로 실행됩니다 |
 | <img src="assets/icons/terraform.svg" width="20" height="20"> | terraform | 서버·네트워크 같은 클라우드 인프라를 코드로 관리하는 도구. winget `Hashicorp.Terraform` · 스크립트를 다시 실행하면 **최신 버전으로 업데이트**합니다. winget 밖에서 직접 관리 중이면 건드리지 않습니다 · ⚠ ARM64 전용 빌드가 없어 ARM PC에서는 x64 버전이 에뮬레이션으로 실행됩니다 |
 | <img src="assets/icons/openjdk.svg" width="20" height="20"> | JDK 17 (Temurin) | 자바 17 (안드로이드 빌드에 필요). winget `EclipseAdoptium.Temurin.17.JDK` — 설치 프로그램이 `JAVA_HOME`을 자동으로 잡아 주기 때문에 Microsoft OpenJDK 대신 이걸 씁니다 |
 | <img src="assets/icons/visualstudio.png" width="20" height="20"> | Visual Studio 2022 Build Tools | 윈도우 데스크톱 앱을 빌드할 때 필요한 C++ 도구 모음 (맥에서 Xcode가 필요한 것과 같은 역할). 무거운 Visual Studio 전체판은 필요 없습니다. winget `Microsoft.VisualStudio.2022.BuildTools` · ⚠ 수 GB 다운로드 |
@@ -445,6 +447,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | | 도구 | 용도 |
 |---|---|---|
 | <img src="assets/icons/gcloud.svg" width="20" height="20"> | gcloud (Google Cloud CLI) | Google Cloud를 터미널에서 다루는 도구. winget `Google.CloudSDK` → 실패하면 구글 공식 설치 파일로 자동 대체. 윈도우판은 Python이 함께 들어 있습니다 |
+| <img src="assets/icons/firebase.svg" width="20" height="20"> | firebase (Firebase CLI) | Firebase 배포·에뮬레이터·프로젝트 설정을 터미널에서 다루는 도구(`flutterfire configure`에도 필요). 6.1단계에서 `npm install -g firebase-tools`로 설치합니다. 최초 1회 `firebase login`이 필요합니다 |
 | <img src="assets/icons/python.svg" width="20" height="20"> | Python 최신 3.x | pyenv-win으로 설치되는 최신 안정 버전, `pyenv global`로 기본 지정 |
 | <img src="assets/icons/nodejs.svg" width="20" height="20"> | Node.js LTS + npm | nvm-windows로 설치, `nvm use lts`로 지정 · ⚠ 윈도우판은 `nvm install --lts`가 아니라 `nvm install lts`이고 `nvm alias default`가 없습니다 — `nvm use` 한 번이면 모든 창과 재부팅에 영구 적용됩니다 |
 
@@ -489,6 +492,7 @@ JWT·API 호출 방법과 필드 표는 [맥의 Cocode 조직 API 키 설명](..
 | Terminal.app 폰트 (AppleScript) | **Windows Terminal `settings.json`** | 둘 다 "폰트를 깔았어도 터미널이 그걸 쓰게 만들어야 한다"는 같은 문제를 해결합니다 |
 | Xcode + CocoaPods | **Visual Studio Build Tools** | 데스크톱 앱 빌드에 필요한 C++ 도구. iOS 빌드는 윈도우에서 불가능합니다 |
 | openjdk@17 (brew) | **Temurin JDK 17** | winget 설치 프로그램이 `JAVA_HOME`을 자동으로 잡아 줍니다 |
+| Firebase CLI (공식 스크립트 `firebase.tools`) | **npm `firebase-tools`** | 공식 스크립트가 윈도우를 지원하지 않고, winget 등록본은 버전이 크게 뒤처져 있습니다. Node.js(6단계)가 건너뛰어지면 이 단계도 함께 건너뜁니다 |
 | Orca 전체 디스크 접근 권한(9단계) | **개발자 모드 + 긴 경로 허용** | 윈도우에는 macOS의 TCC 같은 중앙 권한 게이트가 없습니다. 대신 윈도우에서 실제로 사람을 막는 항목으로 그 자리를 채웠습니다 |
 | `trail`(Trail-code) 설치·동작 확인 완료 (6.7단계) | 같은 npm 패키지를 같은 방식으로 설치하지만 **윈도우 PC에서의 동작은 아직 직접 확인되지 않았습니다** | 패키지에 OS 제한이 없고 네이티브 컴포넌트도 없는 것으로 보이지만, 시험은 맥에서만 했습니다. 설치가 안 돼도 경고만 남기고 건너뛰니, 문제가 있으면 알려 주세요. 6단계 Node.js(nvm-windows)가 관리자 권한이 없어 건너뛰어졌다면 npm이 없어 이 단계도 함께 건너뜁니다 |
 

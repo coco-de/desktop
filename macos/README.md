@@ -250,7 +250,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 <td align="center" width="100"><sub><b>maestro</b><br>(모바일 UI 자동화)</sub></td>
 <td align="center" width="100"><img src="assets/icons/trail.png" width="36" height="36" alt="Trail-code"><br><sub><b>trail</b><br>(코드 지도)</sub></td>
 <td align="center" width="100"><img src="assets/icons/terraform.svg" width="36" height="36" alt="Terraform"><br><sub><b>terraform</b><br>(최신 버전)</sub></td>
-<td align="center" width="100"></td>
+<td align="center" width="100"><img src="assets/icons/cloudflare.svg" width="36" height="36" alt="cloudflared"><br><sub><b>cloudflared</b><br>(Cloudflare 터널)</sub></td>
 <td align="center" width="100"></td>
 <td align="center" width="100"></td>
 </tr>
@@ -290,6 +290,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 <table>
 <tr>
 <td align="center" width="100"><img src="assets/icons/gcloud.svg" width="36" height="36" alt="Google Cloud CLI"><br><sub><b>gcloud</b></sub></td>
+<td align="center" width="100"><img src="assets/icons/firebase.svg" width="36" height="36" alt="Firebase CLI"><br><sub><b>firebase</b><br>(Firebase CLI)</sub></td>
 <td align="center" width="100"><img src="assets/icons/python.svg" width="36" height="36" alt="Python"><br><sub><b>Python</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/nodejs.svg" width="36" height="36" alt="Node.js"><br><sub><b>Node.js</b></sub></td>
 <td align="center" width="100"><img src="assets/icons/npm.svg" width="36" height="36" alt="npm"><br><sub><b>npm</b></sub></td>
@@ -320,7 +321,7 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 <td align="center" width="100"><img src="assets/icons/playwright.png" width="36" height="36" alt="Playwright MCP"><br><sub><b>Playwright MCP</b></sub></td>
 </tr></table>
 
-<sub>※ Atlassian의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다. Slack · Orca · Lumide · Stats · codex(OpenAI) · agy(Antigravity) · trail(Trail-code, 제작사 Trail의 로고)도 실제 브랜드 아이콘(파비콘)을 사용합니다. ego lite는 앱 번들(`ego lite.app`)에 들어 있는 공식 앱 아이콘을, Caffeine은 공식 사이트의 앱 아이콘을 사용합니다. awscli, pyenv, colima, direnv, jq, maestro, oh-my-zsh, powerlevel10k, MesloLGS NF, Pretendard는 공식 브랜드 아이콘이 없어 텍스트로만 표기했습니다. DCM · coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · marionette_mcp · mcp_server_dart · cob(co-bricks)는 Dart 아이콘, op는 1Password 아이콘, ccstatusline · awesome-statusline은 Claude 아이콘을 공용으로 사용합니다.</sub>
+<sub>※ Atlassian·cloudflared(Cloudflare 로고)의 SVG는 [Simple Icons](https://simpleicons.org), Mobbin·ZenHub·Playwright의 PNG는 공식 사이트 파비콘입니다. Law MCP(법제처)의 파비콘은 16px 하나뿐이라 MCP 표(20px)에만 쓰고 기술 스택 칸에는 이름만 적었습니다. Slack · Orca · Lumide · Stats · codex(OpenAI) · agy(Antigravity) · trail(Trail-code, 제작사 Trail의 로고)도 실제 브랜드 아이콘(파비콘)을 사용합니다. ego lite는 앱 번들(`ego lite.app`)에 들어 있는 공식 앱 아이콘을, Caffeine은 공식 사이트의 앱 아이콘을 사용합니다. awscli, pyenv, colima, direnv, jq, maestro, oh-my-zsh, powerlevel10k, MesloLGS NF, Pretendard는 공식 브랜드 아이콘이 없어 텍스트로만 표기했습니다. DCM · coverage · melos · mason_cli · flutter_gen · jaspr_cli · serverpod_cli · marionette_mcp · mcp_server_dart · cob(co-bricks)는 Dart 아이콘, op는 1Password 아이콘, ccstatusline · awesome-statusline은 Claude 아이콘을 공용으로 사용합니다.</sub>
 
 <br>
 
@@ -343,12 +344,12 @@ chmod +x mac-setup.sh && ./mac-setup.sh
 | 🧹 디스크 자동 정리 | **9.5단계**에서 macOS 예약 작업(launchd) 4개를 등록 — Flutter·Dart 테스트 임시 폴더(15분마다), self-hosted 러너 캐시·작업 폴더·안 쓰는 Flutter SDK(매일 04:10, 러너가 없는 맥은 할 일 없음), Colima 빌드 캐시·주인 없는 익명 볼륨·fstrim(매일 04:40), 여유 공간 기록과 부족 알림(1시간마다). 실행 중이거나 최근에 쓴 것은 건드리지 않습니다 ([무엇을 언제 지우나](#disk-cleanup)) |
 | 🧩 cocode-skills 팀 플러그인 | 사설 레포 `coco-de/skills`의 `install.sh`로 cc-* 플러그인 번들(marionette·dart·figma·dev-cycle·coui 등) 자동 동기화 (⚠️ GitHub 인증 필요 — 보통 위 단계에서 1Password로 자동 처리되며, 안 됐다면 `gh auth login` 수동 실행 후 재실행) |
 | 📱 Android SDK | cmdline-tools, platform-tools, build-tools, platforms, NDK, 에뮬레이터 시스템 이미지, AVD까지 전부 자동 설치·구성 (Android Studio 첫 실행 마법사 불필요) |
-| 🛠 CLI 도구 | go, pyenv, nvm, git, gh, jq, cocoapods, fastlane, awscli, colima, docker, docker-compose, zsh-syntax-highlighting, direnv, openjdk@17, lefthook(Git 훅 관리자 — 레포별로 최초 1회 `lefthook install` 필요), terraform(HashiCorp 공식 tap — **재실행할 때마다 최신 버전으로 업데이트**), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline(Claude Code 상태줄) → 실패 시 awesome-statusline(size: small)으로 자동 대체, codex, agy(Antigravity CLI), slack(Slack CLI), maestro(모바일 UI 자동화 CLI), op(1Password CLI), mas(App Store CLI — **Xcode.app이 없을 때만** 설치, Xcode 자동 설치용) |
+| 🛠 CLI 도구 | go, pyenv, nvm, git, gh, jq, cocoapods, fastlane, awscli, colima, docker, docker-compose, zsh-syntax-highlighting, direnv, openjdk@17, lefthook(Git 훅 관리자 — 레포별로 최초 1회 `lefthook install` 필요), cloudflared(Cloudflare 터널), terraform(HashiCorp 공식 tap — **재실행할 때마다 최신 버전으로 업데이트**), Claude Code, **trail**(Trail-code — AI 에이전트용 코드베이스 지도 CLI, 6.7단계 · 사용 통계는 끈 상태로 설치 · 레포 연결 `trail init`은 선택), ccstatusline(Claude Code 상태줄) → 실패 시 awesome-statusline(size: small)으로 자동 대체, codex, agy(Antigravity CLI), slack(Slack CLI), maestro(모바일 UI 자동화 CLI), op(1Password CLI), mas(App Store CLI — **Xcode.app이 없을 때만** 설치, Xcode 자동 설치용) |
 | ✉️ Git 설정 | 커밋에 사용할 회사 이메일을 실행 중에 입력받아 전역 설정(`git config --global user.email`) — 이미 설정돼 있으면 묻지 않고 건너뜀 |
 | 🌐 브라우저 번역 언어 | Chrome의 번역 대상 언어를 한국어로, "번역 안 함" 목록을 영어로 자동 설정(`chrome://settings/languages`를 매번 손으로 누를 필요 없음) — 브라우저가 실행 중이거나 macOS가 Chrome 설정 폴더 접근을 막으면 건너뛰고 경고만 표시 |
 | 🐦 Flutter · Dart | fvm(버전 관리자)으로 **설치하는 시점의 최신 안정판** Flutter를 설치해 글로벌(기본) 버전으로 지정(Dart는 Flutter에 포함), DCM(Dart 코드 품질 검사 도구 — CI 인증 키 `DCM_EMAIL`·`DCM_CI_KEY`는 1Password에서 자동 주입) |
 | 🎯 Dart 글로벌 패키지 | coverage, melos, mason_cli, flutter_gen, jaspr_cli, serverpod_cli(pub.dev 최신 베타/RC 버전 자동 조회), flutterfire_cli, marionette_mcp, mcp_server_dart, coarc(co_arc), cob(co-bricks) (⚠️ cob은 비공개 레포라 GitHub 인증 필요 — 보통 위 단계에서 1Password로 자동 처리되며, 안 됐다면 `gh auth login` 수동 실행 후 재실행) · 나중에 이 목록만 다시 깔려면 `./mac-setup.sh --dart-only` |
-| ☁️ 클라우드 | Google Cloud CLI (gcloud) |
+| ☁️ 클라우드 | Google Cloud CLI (gcloud), Firebase CLI (firebase) |
 | 🐍 언어 런타임 | Python 최신 3.x (pyenv), Node.js LTS + npm (nvm) |
 | 💻 터미널 환경 | oh-my-zsh, powerlevel10k 테마, zsh-autosuggestions, zsh-syntax-highlighting, MesloLGS NF 폰트 |
 | 🔐 앱 권한 | Orca의 **전체 디스크 접근 권한** 상태를 확인해, 아직 없으면 시스템 설정의 해당 창을 자동으로 열고 켜는 방법을 안내 (9단계 · 이미 켜져 있으면 건너뜀). 권한 자체는 macOS가 SIP로 잠가 두어 프로그램이 대신 켤 수 없으므로 마지막 토글은 직접 눌러야 합니다 — [설정 방법](#orca-full-disk-access) |
@@ -467,6 +468,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | | jq | JSON 형식의 데이터를 터미널에서 다루는 도구. 눈에 잘 안 띄지만 이 스크립트가 여러 곳에서 씁니다 — 브라우저 번역 언어 자동 설정(3.3단계), 팀 플러그인 설치(3.5단계), 상태줄 등록(6.5단계) |
 | | maestro | 모바일 앱 화면을 자동으로 조작·촬영하는 CLI. Claude Code의 pixel-loop MCP가 이 도구를 통해 실행 중인 앱 화면을 확인합니다 (공식 설치 스크립트 `get.maestro.mobile.dev`로 설치) |
 | <img src="assets/icons/lefthook.svg" width="20" height="20"> | lefthook | 커밋·푸시하기 직전에 코드 정리·검사·테스트를 자동으로 돌려주는 **Git 훅 관리자**([evilmartians/lefthook](https://github.com/evilmartians/lefthook)). 실수로 형식이 어긋나거나 깨진 코드가 올라가는 걸 미리 막아 줍니다. 이 스크립트는 도구만 설치하며, 실제로 켜는 건 레포마다 한 번씩입니다 — `lefthook.yml`이 있는 프로젝트 폴더에서 `lefthook install`을 실행하세요(설정 파일이 없는 레포에서는 할 일 없음) |
+| <img src="assets/icons/cloudflare.svg" width="20" height="20"> | cloudflared | 내 컴퓨터에서 돌아가는 개발 서버를 Cloudflare 터널로 외부에서 접속할 수 있는 주소에 연결해 주는 도구. 예: `cloudflared tunnel --url http://localhost:8080`. ⚠ 터널을 켜 둔 동안에는 주소를 아는 누구나 접속할 수 있으니, 다 쓰면 `Ctrl+C`로 꺼 주세요 |
 | <img src="assets/icons/terraform.svg" width="20" height="20"> | terraform | 서버·네트워크 같은 클라우드 인프라를 코드로 관리하는 도구. Homebrew 기본 저장소 버전은 1.5.7에 멈춰 있어 HashiCorp 공식 tap(`hashicorp/tap/terraform`)에서 설치하고, 스크립트를 다시 실행하면 **최신 버전으로 업데이트**합니다. 기본 저장소의 옛 버전이 깔려 있으면 공식 버전으로 교체하고, `tfenv` 등으로 직접 관리 중이면 건드리지 않습니다 |
 | <img src="assets/icons/claude.svg" width="20" height="20"> | Claude Code | 터미널에서 대화하듯 코드를 작성·수정하는 Claude CLI (공식 설치 스크립트 `claude.ai/install.sh`로 설치, `~/.local/bin`) |
 | <img src="assets/icons/trail.png" width="20" height="20"> | trail (Trail-code) | 코드베이스 '지도'를 만들어 AI 에이전트가 파일을 덜 뒤지고 바로 찾게 해 주는 CLI입니다(옛 이름 graft · [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code)). 6.7단계에서 `DO_NOT_TRACK=1 npm install -g @trailhq/trail-code`로 설치한 뒤 `trail telemetry disable`로 **사용 통계를 꺼 둡니다**(하루 한 번 새 버전을 npm에 묻는 확인은 남습니다). 명령은 `trail`입니다 — 옛 `graft` 명령은 없습니다. 이 스크립트는 설치까지만 하며, 레포에 연결하는 `trail init`은 **선택 사항**입니다([설치 후 14번](#after-install) 참고) |
@@ -503,6 +505,7 @@ Android Studio 앱만 설치하면 SDK는 비어 있어서, 원래는 앱을 한
 | | 도구 | 용도 |
 |---|---|---|
 | <img src="assets/icons/gcloud.svg" width="20" height="20"> | gcloud (Google Cloud CLI) | Google Cloud를 터미널에서 다루는 도구. `gcloud-cli` 설치 실패 시 `google-cloud-sdk`로 대체 시도 |
+| <img src="assets/icons/firebase.svg" width="20" height="20"> | firebase (Firebase CLI) | Firebase 배포·에뮬레이터·프로젝트 설정을 터미널에서 다루는 도구(`flutterfire configure`에도 필요). 구글 공식 스크립트(`curl -sL https://firebase.tools \| bash`)로 `/usr/local/bin`에 설치합니다(약 300MB · 맥 암호를 물을 수 있습니다). 공식 실행 파일은 Intel용뿐이라 Apple Silicon 맥에 Rosetta가 없으면 6.1단계에서 `npm install -g firebase-tools`로 대신 설치합니다. 최초 1회 `firebase login`이 필요합니다 |
 | <img src="assets/icons/python.svg" width="20" height="20"> | Python 최신 3.x | pyenv로 설치되는 최신 안정 버전, `pyenv global`로 기본 지정 |
 | <img src="assets/icons/nodejs.svg" width="20" height="20"> | Node.js LTS + npm | nvm으로 설치, `nvm alias default`로 기본 지정 |
 
@@ -622,6 +625,8 @@ codex   : ...
 agy(antigravity): ...
 slack   : ...
 lefthook: ...
+cloudflared: ...
+firebase: ...
 terraform: ...
 trail   : ...
 trail 통계: ...
