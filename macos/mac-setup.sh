@@ -406,7 +406,7 @@ fi
 #        안 되면 TTY에서 브라우저 로그인 · 이미 인증돼 있으면 건너뜀 · 아래 3.5·4단계 cob 설치가 이 인증을 그대로 사용)
 #   3.5. cocode-skills 팀 플러그인 (사설 레포 install.sh, gh 인증 필요 — 보통 3.4에서 자동 완료)
 #   3.6. AWS CLI 로그인 (aws login 브라우저 로그인 · TTY면 Enter, s로 건너뜀 · 이미 로그인돼 있으면 건너뜀)
-#   4.   Flutter/Dart(FVM) · Dart 글로벌 · gcloud · DCM · Android SDK/AVD
+#   4.   Flutter/Dart(FVM) · Dart 글로벌 · gcloud · Firebase CLI · DCM · Android SDK/AVD
 #        └ cob(co-bricks)도 비공개 레포라 gh 인증 필요 (3.4에서 자동 완료, 안 되면 건너뜀)
 #   5.   Python (pyenv)
 #   6.   Node.js (nvm)
@@ -1374,14 +1374,15 @@ fi
 # ------------------------------------------------------------
 # 3. CLI 도구 (go, pyenv, nvm, git 등)
 # ------------------------------------------------------------
-log "CLI 도구 설치 (go, pyenv, nvm, git, cocoapods, lefthook, terraform 등)"
+log "CLI 도구 설치 (go, pyenv, nvm, git, cocoapods, lefthook, cloudflared, terraform 등)"
 # zsh-syntax-highlighting, direnv, openjdk@17: 기존 .zshrc에서 참조하는 도구들
 # lefthook: 커밋·푸시 직전에 포맷/린트/테스트를 자동으로 돌려주는 Git 훅 관리자.
 #   팀 레포에 lefthook.yml 이 있으면 이 CLI가 깔려 있어야 훅이 동작한다
 #   (레포별로 최초 1회 `lefthook install` 필요 — 완료 안내 10번 참고).
-FORMULAE=(go pyenv nvm git gh jq cocoapods fastlane awscli colima docker docker-compose zsh-syntax-highlighting direnv openjdk@17 lefthook)
+# cloudflared: 내 컴퓨터의 개발 서버를 외부에서 접속할 수 있는 주소로 연결해 주는 Cloudflare 터널 도구.
+FORMULAE=(go pyenv nvm git gh jq cocoapods fastlane awscli colima docker docker-compose zsh-syntax-highlighting direnv openjdk@17 lefthook cloudflared)
 for f in "${FORMULAE[@]}"; do
-  # 실패해도 멈추지 않는다 — 하나가 안 깔린다고 나머지 15개까지 못 깔 이유가 없다.
+  # 실패해도 멈추지 않는다 — 하나가 안 깔린다고 나머지까지 못 깔 이유가 없다.
   # (가드가 없으면 set -e 때문에 스크립트 전체가 여기서 종료된다)
   brew list "$f" >/dev/null 2>&1 && echo "  ✓ $f 이미 설치됨" \
     || brew install "$f" || echo "  ⚠ $f 설치 실패 → 건너뜀 (수동 설치: brew install $f)"
@@ -1678,7 +1679,7 @@ unset BROWSER GH_BROWSER   # 로그인에만 ego lite 를 쓴다 — 이후 단�
 
 # ------------------------------------------------------------
 # 4. Flutter/Dart 및 SDK 일괄 (하위 단계는 각 log 라인 참고)
-#    4-a FVM+Flutter · 4-b Dart 글로벌 패키지 · 4-c gcloud · 4-d DCM · 4-e Android SDK/AVD
+#    4-a FVM+Flutter · 4-b Dart 글로벌 패키지 · 4-c gcloud·Firebase CLI · 4-d DCM · 4-e Android SDK/AVD
 # ------------------------------------------------------------
 # 4-a. FVM + 최신 안정판 Flutter 글로벌 설치
 #   재실행하면 그 시점의 최신 안정판이 설치되고 기본 버전도 그 버전으로 바뀐다(예전 버전은 fvm 에 그대로 남는다).
@@ -1715,6 +1716,23 @@ if have gcloud; then
   echo "  ✓ gcloud 이미 설치됨"
 else
   brew install --cask gcloud-cli 2>/dev/null || brew install --cask google-cloud-sdk || echo "  ⚠ gcloud 설치 실패 → 건너뜀"
+fi
+
+# 4-c-2. Firebase CLI (firebase) — Firebase 배포·에뮬레이터·프로젝트 설정 도구. flutterfire configure 도 이걸 쓴다.
+#   구글 공식 설치 스크립트로 /usr/local/bin 에 설치한다(맥 암호를 물을 수 있다).
+#   공식 실행 파일은 Intel용뿐이라 Apple Silicon 맥에서는 Rosetta 가 있어야 돌아간다.
+#   Rosetta 가 없으면 여기서는 건너뛰고, 6.1단계에서 npm 으로 설치한다.
+log "Firebase CLI 설치"
+if have firebase; then
+  echo "  ✓ firebase 이미 설치됨"
+elif [[ "$(sysctl -n hw.optional.arm64 2>/dev/null)" == "1" ]] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+  echo "  · Rosetta가 없어 공식 실행 파일을 쓸 수 없습니다 → Node.js 설치 뒤 6.1단계에서 npm으로 설치합니다"
+else
+  curl -fsSL https://firebase.tools | bash || true
+  hash -r 2>/dev/null || true
+  # 공식 스크립트는 일부 실패에서도 성공으로 끝나므로, 명령이 실제로 있는지로 판단한다.
+  have firebase && echo "  ✓ firebase 설치 완료 (최초 1회 firebase login 필요)" \
+    || echo "  ⚠ firebase 설치 실패 → 6.1단계에서 npm으로 다시 시도합니다"
 fi
 
 # 4-d. DCM (Dart Code Metrics)
@@ -1861,6 +1879,16 @@ if source "$(brew --prefix nvm)/nvm.sh" 2>/dev/null; then
   nvm alias default 'lts/*' || echo "  ⚠ Node.js 기본 버전 지정 실패 → 건너뜀 (수동 설정: nvm alias default 'lts/*')"
 else
   echo "  ⚠ nvm을 불러오지 못했습니다 → Node.js 설치 건너뜀 (3단계에서 nvm 설치가 실패했을 수 있습니다)"
+fi
+
+# 6.1. Firebase CLI 재시도 — 4-c-2단계에서 공식 스크립트로 못 깐 경우에만 npm 으로 설치한다.
+if ! have firebase; then
+  log "Firebase CLI 설치 (npm으로 다시 시도)"
+  if have npm; then
+    npm install -g firebase-tools || echo "  ⚠ firebase 설치 실패 → 건너뜀 (수동 설치: npm install -g firebase-tools)"
+  else
+    echo "  ⚠ npm 없음 → firebase 설치 건너뜀 (6단계 확인 후 재실행)"
+  fi
 fi
 
 # ------------------------------------------------------------
@@ -2932,6 +2960,8 @@ echo "  codex   : $(codex --version 2>/dev/null || echo '❌ (수동 설치: bre
 echo "  agy(antigravity): $(have agy && echo '✓ 설치됨 (최초 실행 시 agy 로 Google 로그인)' || echo '❌ (수동 설치: curl -fsSL https://antigravity.google/cli/install.sh | bash)')"
 echo "  slack   : $(slack --version 2>/dev/null || echo '❌ (수동 설치: curl -fsSL https://downloads.slack-edge.com/slack-cli/install.sh | bash)')"
 echo "  lefthook: $(lefthook version 2>/dev/null || echo '❌ (수동 설치: brew install lefthook)')"
+echo "  cloudflared: $(cloudflared --version 2>/dev/null || echo '❌ (수동 설치: brew install cloudflared)')"
+echo "  firebase: $(firebase --version 2>/dev/null || echo '❌ (수동 설치: curl -sL https://firebase.tools | bash 또는 npm install -g firebase-tools)')"
 echo "  terraform: $(have terraform && terraform version 2>/dev/null | head -1 || echo '❌ (수동 설치: brew install hashicorp/tap/terraform)')"
 echo "  trail   : $(trail --version 2>/dev/null || echo '❌ (수동 설치: DO_NOT_TRACK=1 npm install -g @trailhq/trail-code)')"
 # trail 사용 통계: 6.7단계에서 껐는지 확인한다(trail 이 없으면 줄을 건너뛴다).
